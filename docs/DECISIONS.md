@@ -6086,3 +6086,21 @@ Not checked or not done:
   a ship;
 - the decision page;
 - the review's last choice, between (c) and neither.
+
+Later the same day, `0c45914` was pushed and passed CI. On GitHub the suite
+gave 540 OK on each of 3.11 to 3.14, and semantic-diff-weaver's advisory review
+matched each of its seven test obligations to one of the new tests, by static
+mapping alone. Its two obligations for an old caller of `judge` or `_judge`, to
+keep working or fail plainly, are met by the `TypeError` such a call now
+raises. The user then shipped 0.3.7 with `ship.py`, which moved the release copy
+from `5bc8d88` to `0c45914` at 12:24:24 UTC. Read back, the copy is clean and
+holds what `0c45914` holds. Distiller's `plugin list` shows claim-ledger 0.3.7
+and the band 0.1.0, both enabled and both read from the release copy. By 12:25
+UTC no turn had run under it, and `errors.log` still had 154 lines, so C' has
+not yet been seen deciding a real turn.
+
+The review's last choice was then put to the user: whether to resume (c),
+parked since 14 November. Its readings and rules would trim what the pane lists,
+but they would not change the colours of the band the user reads, and nothing
+measured since has favoured it. The user chose to leave it parked: "Dejarlo
+aparcado". With that, every choice the review was to make has been made.
