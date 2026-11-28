@@ -6104,3 +6104,25 @@ parked since 14 November. Its readings and rules would trim what the pane lists,
 but they would not change the colours of the band the user reads, and nothing
 measured since has favoured it. The user chose to leave it parked: "Dejarlo
 aparcado". With that, every choice the review was to make has been made.
+
+Later still that day, at the user's request, the private repository's replay
+was changed so that it runs against this join. Its base stays the join as it
+was before 0.3.7, which it gets by telling the join that every record it is
+given is the turn's own. Beside its variants it runs the join as it is, which
+gives C' on every claim. It sets each claim against the join that recorded it:
+the old one for claims before the ship, the new one for claims after. With the
+cutoffs of 20 and 28 November it gives those days' figures unchanged. Run over
+every claim up to the afternoon of the 28th, it reproduces the 49 recorded
+under 0.3.7, from two turns of one session, and C' had moved none of them. The
+change is the private repository's `cfee62b`.
+
+At the user's request too, the decision page was brought up to the review as
+its version 22. It gives the review's three decisions with their answers. It
+shows what C' takes away, with mimo's 25 readings beside the three earlier
+readings, and distiller's use and verdicts counted again up to 11:05 UTC. It
+shows what the band showed, adds a card for 21 to 25 November, and puts mimo's
+figures of 22 November in the tables that lacked them. Nothing in this
+repository changed for it. Its tags were checked to close, its ids to be unique
+and its links to resolve. Its script, unchanged, was checked to parse under
+node, and the published file to equal the local copy. The page was not seen
+rendered, since the session had no way to preview it.
