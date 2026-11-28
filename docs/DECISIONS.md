@@ -6126,3 +6126,23 @@ repository changed for it. Its tags were checked to close, its ids to be unique
 and its links to resolve. Its script, unchanged, was checked to parse under
 node, and the published file to equal the local copy. The page was not seen
 rendered, since the session had no way to preview it.
+
+Later still, when the user asked whether the review was closed, C' was found
+to have taken its first labels in real use. By 15:06 UTC distiller had
+recorded 122 claims under 0.3.7, from eight turns of one session: 17
+`VERIFIED`, 22 `UNSUPPORTED` and 83 `NOT_CHECKABLE`. Two of the `UNSUPPORTED`
+carry the note. Both are `suite_passed` claims of the session's fourth turn,
+at 12:46 UTC, and both were decided by the `make verify` that passed in the
+third turn. The state is taken only where the table would verify, so under
+0.3.6 both would have been `VERIFIED`: C' took 2 of the 19 labels the old join
+would have given. One said that the hook had passed at the fourth turn's
+commit, which the old join reached only through the alias of `gitleaks`, on a
+check that says nothing of that hook. It is the case of five of the 21 that do
+not hold, and C' was right to take it. The other said that the commit held
+what that `make verify` had checked. The third turn's edits touched the four
+files the fourth turn committed, no write is recorded after the check, and the
+fourth turn ran only `git` commands. So it holds, like the four of mimo's 25
+that were accounts of earlier work, and C' lost it. Two claims are too few to
+say anything of the rule. They were judged from the session's log and
+`claims.jsonl`, without reading the transcript. `errors.log` still has 154
+lines.
