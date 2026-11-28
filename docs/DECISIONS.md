@@ -5568,6 +5568,48 @@ pass had 5 in 81; two are too few to say how often it will be. Not checked:
 how long the same report takes now, since its capture was not sent again,
 and the band as the Code tab drew it.
 
+Later still, at the user's request, the third turn the new route left
+`UNKNOWN` by its deadline was recorded, the first turn `UNKNOWN` under 0.3.7.
+It was found on 28 November, by 16:22 UTC, as distiller's state was about to
+be copied into the private repository at the user's word. `errors.log`, at
+154 lines since the deadline above, held a 155th for the first turn of
+`bc76487e`, `ExtractError: the model call passed its 20.0s deadline`. The
+session, opened in the desktop app, had hashed `668331c6a351` at 15:39:48 UTC,
+under 0.3.7, since the release copy has stood at `0c45914` from 12:24:24 UTC
+that day. The line carries 15:42:02 UTC, the moment the Stop handler began,
+and the transcript's `hook_success` row, at 15:42:22 UTC, gives 20,089
+milliseconds and exit 0: as for the two before, the call was abandoned at its
+deadline and the hook ended by itself, inside the turn's 23 seconds and the
+harness's 28. The transcript shows the turn's `UNKNOWN` line with that error
+and 0 checks seen, so I-9 held. Of the eleven appendices distiller's
+transcripts hold since 0.3.7 was shipped, it is the only `UNKNOWN` one, and
+the other ten turns were answered. Run on the transcript as it stood when the
+turn ended, which is all it held by 17:48 UTC, the release copy's `band.py`
+gives that line at its `error` level, the level the band draws in red. The
+report was of 3,603 characters, between the 153rd's 2,525 and the 154th's
+4,902. The turn before it in distiller, the tenth of `6c3dfbe8`, at 15:37 UTC,
+was answered in 14.6 seconds for a report of 803 characters with 2 claims,
+about thirteen times what the fast run of 17 October would have taken for its
+claims (`latency`'s `x fast`); the one before that, at 15:35 UTC, in 3.6
+seconds for 586 characters with 7 claims. No turn had followed by 17:48 UTC.
+That points to the endpoint slowing in those minutes rather than the answer
+growing, but the client keeps nothing of an abandoned call, so for this one it
+is not known. No measurement made here is known to have shared the endpoint
+then: no file under `corpus/` or this repository's sessions' scratchpads
+changed between 15:30 and 15:50 UTC, the private corpora repository's files
+dated from that window are distiller's own, copied there at 16:24 UTC with
+their timestamps, and no session here ran `tools/measure_route.py` that day.
+Of the 18 lines `errors.log` holds for a deadline, 15 are of the deadline of
+12 seconds, the last on 30 October, and 3 of the 20 seconds, all under mimo.
+At 17:46 UTC `tools/daily_use.py latency` gave, under `668331c6a351`, 159
+turns in twelve sessions: 153 answered, 2 empty, the one refused and these
+three past the deadline, the answered ones taking 3.3 seconds at the median,
+6.5 at the 90th percentile and 14.8 at most, 2.41 seconds for each 1,000
+characters of report. Three calls in the 158 that answered or ran out of time
+passed the deadline, about the share of the holdout's run of 22 November, 2
+in 105. Not checked: how long the same report takes now, since its capture
+was not sent again, and the band as the Code tab drew it.
+
 ### If an earlier turn's record could count only against a claim, 38 of the 45 `VERIFIED` labels of medium 3.5 that do not hold would go, and none that holds — 20 November 2026
 
 The user asked what to do next. The answer put first, for the review of 28
