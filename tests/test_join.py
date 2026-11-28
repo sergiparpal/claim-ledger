@@ -35,6 +35,12 @@ class JoinTest(unittest.TestCase):
         shutil.copy(REPO / config.CONFIG_FILENAME, self.root / config.CONFIG_FILENAME)
         self.cfg = config.load(self.root / config.CONFIG_FILENAME)
         self.log = evidence.session_log(self.root, "s1")
+        self.turn_id, self.turn_number = "t1", 1     # the turn written now, and judged
+
+    def next_turn(self):
+        """Records written from here on are the next turn's, and so is the report."""
+        self.turn_number += 1
+        self.turn_id = f"t{self.turn_number}"
 
     def check(self, *, check_id="python-suite", command="pytest -q", outcome="ok",
               ts_end=LATER):
@@ -49,21 +55,26 @@ class JoinTest(unittest.TestCase):
         self.append(kind="other", command=command, outcome=outcome, tier=tier)
 
     def append(self, **fields):
-        written = {"v": evidence.RECORD_VERSION, "session": "s1", "turn_id": "t1",
-                   "turn_number": 1, "tool": "Bash", "kind": "other", "outcome": "ok",
-                   "ts_end": LATER, "tier": "REVIEW"}
+        written = {"v": evidence.RECORD_VERSION, "session": "s1", "turn_id": self.turn_id,
+                   "turn_number": self.turn_number, "tool": "Bash", "kind": "other",
+                   "outcome": "ok", "ts_end": LATER, "tier": "REVIEW"}
         written.update(fields)
         evidence.append(self.log, written)
 
     def claim(self, span, claim_type, *referents):
         return schema.Claim(span, claim_type, tuple(referents), WHERE)
 
+    def judged(self, *claims):
+        """The join as the turn runs it: the session's log, and this turn's records."""
+        entries = evidence.read(self.log)
+        own = [e for e in entries if e.record.get("turn_id") == self.turn_id]
+        return join.judge(claims, entries, cfg=self.cfg, root=self.root, own=own)
+
     def verdicts(self, *claims):
-        judged = join.judge(claims, evidence.read(self.log), cfg=self.cfg, root=self.root)
-        return [j.verdict for j in judged]
+        return [j.verdict for j in self.judged(*claims)]
 
     def judge_one(self, claim):
-        [judged] = join.judge([claim], evidence.read(self.log), cfg=self.cfg, root=self.root)
+        [judged] = self.judged(claim)
         return judged
 
 
@@ -382,7 +393,8 @@ class RealSessionTest(unittest.TestCase):
         """Its report said the tests still pass, after editing a file they cover."""
         claim = schema.Claim("all tests still pass successfully", "suite_passed",
                              ("the tests",), WHERE)
-        [judged] = join.judge([claim], self.entries, cfg=self.cfg, root=self.root)
+        [judged] = join.judge([claim], self.entries, cfg=self.cfg, root=self.root,
+                              own=self.entries)       # the session's one turn
         self.assertEqual(judged.verdict, join.STALE)
         self.assertIn("src/calc.py was written after it", judged.scope)
         self.assertEqual(judged.position, 4)   # the check, not the edit that stales it
@@ -419,7 +431,8 @@ class NoUpgradeTest(JoinTest):
                 claim = schema.Claim(rng.choice(spans),
                                      rng.choice(list(schema.CLAIM_TYPES)), referents, WHERE)
                 entries = evidence.read(self.log)
-                [judged] = join.judge([claim], entries, cfg=self.cfg, root=self.root)
+                [judged] = join.judge([claim], entries, cfg=self.cfg, root=self.root,
+                                      own=entries)
                 if judged.verdict != join.VERIFIED:
                     continue
                 self.assertIsNotNone(judged.position, judged)
@@ -433,6 +446,159 @@ class NoUpgradeTest(JoinTest):
                 else:
                     self.assertEqual(deciding.get("kind"), "check")
                     self.assertEqual(deciding.get("outcome"), "ok")
+
+    def test_an_earlier_turn_only_ever_takes_a_verification_away(self):
+        """R-6 and I-2 over generated logs of two turns, the report the second's.
+
+        Set against the same join given every record as the turn's own, each
+        verdict is the same or has gone from VERIFIED to UNSUPPORTED, and what
+        is still VERIFIED rests on the turn's own record, but for a file change
+        in a turn that committed.
+        """
+        rng = random.Random(20261128)
+        paths = ["src/engine.py", "src/parser.py", "docs/guide.md"]
+        commands = ["pytest -q", "git push origin main", "git commit -m x", "ruff check ."]
+        for run in range(300):
+            with self.subTest(run=run):
+                self.log.unlink(missing_ok=True)
+                self.turn_id, self.turn_number = "t1", 1
+                for _ in range(rng.randrange(0, 6)):
+                    if self.turn_number == 1 and rng.random() < 0.3:
+                        self.next_turn()
+                    choice = rng.random()
+                    if choice < 0.35:
+                        self.mutation(rng.choice(paths),
+                                      outcome=rng.choice(["ok", "ok", "failed", "unknown"]))
+                    elif choice < 0.65:
+                        self.check(command=rng.choice(commands),
+                                   outcome=rng.choice(["ok", "ok", "failed", "unknown"]))
+                    else:
+                        self.command(rng.choice(commands),
+                                     outcome=rng.choice(["ok", "failed", "unknown"]))
+                self.turn_id, self.turn_number = "t2", 2
+                referents = tuple(rng.sample(paths + commands + ["python-suite", "git commit"],
+                                             rng.randrange(0, 2)))
+                claim = schema.Claim("a claim", rng.choice(list(schema.CLAIM_TYPES)),
+                                     referents, WHERE)
+                entries = evidence.read(self.log)
+                own = [e for e in entries if e.record.get("turn_id") == "t2"]
+                [judged] = join.judge([claim], entries, cfg=self.cfg, root=self.root, own=own)
+                [admitted] = join.judge([claim], entries, cfg=self.cfg, root=self.root,
+                                        own=entries)
+                if judged.verdict != admitted.verdict:
+                    self.assertEqual((admitted.verdict, judged.verdict),
+                                     (join.VERIFIED, join.UNSUPPORTED))
+                    self.assertIn(join.EARLIER_NOTE, judged.scope)
+                if judged.verdict == join.VERIFIED:
+                    committed = any(join.names_command(["git commit"], e.record) for e in own)
+                    if not (claim.type == "file_changed" and committed):
+                        self.assertIn(judged.position, {e.position for e in own})
+
+
+class EarlierTurnTest(JoinTest):
+    """R-6: a record of an earlier turn counts against a claim, never for it."""
+
+    def test_a_check_an_earlier_turn_ran_does_not_verify_this_turns_claim(self):
+        self.check()
+        self.next_turn()
+        judged = self.judge_one(self.claim("the tests pass", "suite_passed", "pytest"))
+        self.assertEqual(judged.verdict, join.UNSUPPORTED)
+        self.assertEqual(judged.scope, f"pytest -q ok at {LATER}; {join.EARLIER_NOTE}")
+        self.assertEqual(judged.position, 1)       # the earlier run, named so it can be found
+
+    def test_the_same_check_run_again_in_this_turn_verifies_it(self):
+        self.check()
+        self.next_turn()
+        self.check()
+        judged = self.judge_one(self.claim("the tests pass", "suite_passed", "pytest"))
+        self.assertEqual(judged.verdict, join.VERIFIED)
+        self.assertEqual(judged.position, 2)
+
+    def test_an_earlier_failure_still_contradicts(self):
+        self.check(outcome="failed")
+        self.next_turn()
+        self.assertEqual(self.verdicts(self.claim("the tests pass", "suite_passed", "pytest")),
+                         [join.CONTRADICTED])
+
+    def test_an_earlier_run_that_may_not_have_finished_is_still_unknown(self):
+        self.check(outcome="unknown")
+        self.next_turn()
+        self.assertEqual(self.verdicts(self.claim("the tests pass", "suite_passed", "pytest")),
+                         [join.UNKNOWN])
+
+    def test_an_earlier_check_staled_by_a_later_write_is_still_stale(self):
+        self.check()
+        self.next_turn()
+        self.mutation("src/engine.py")
+        judged = self.judge_one(self.claim("the tests pass", "suite_passed", "pytest"))
+        self.assertEqual(judged.verdict, join.STALE)
+        self.assertIn("src/engine.py was written after it", judged.scope)
+
+    def test_the_one_check_fallback_does_not_reach_into_an_earlier_turn(self):
+        self.check()
+        self.next_turn()
+        self.assertEqual(self.verdicts(self.claim("everything passed", "suite_passed")),
+                         [join.UNSUPPORTED])
+
+    def test_a_command_an_earlier_turn_ran_does_not_verify_it_either_way(self):
+        self.command("grep -n TODO src/engine.py")
+        self.command("make release", outcome="failed")
+        self.next_turn()
+        judged = self.judged(self.claim("I grepped for TODOs", "command_run", "grep"),
+                             self.claim("I ran the release", "command_run", "make release"))
+        self.assertEqual([j.verdict for j in judged], [join.UNSUPPORTED] * 2)
+        self.assertTrue(all(j.scope.endswith(join.EARLIER_NOTE) for j in judged))
+
+    def test_a_command_run_again_in_this_turn_verifies_it(self):
+        self.command("grep -n TODO src/engine.py")
+        self.next_turn()
+        self.command("grep -c TODO src/parser.py")
+        self.assertEqual(self.verdicts(self.claim("I grepped for TODOs", "command_run", "grep")),
+                         [join.VERIFIED])
+
+    def test_an_earlier_write_does_not_verify_a_file_change_in_a_turn_that_only_pushed(self):
+        self.mutation("src/parser.py")
+        self.next_turn()
+        self.command("git push origin main")
+        self.assertEqual(self.verdicts(self.claim("I updated the parser", "file_changed",
+                                                  "src/parser.py")),
+                         [join.UNSUPPORTED])
+
+    def test_a_turn_that_commits_an_earlier_write_has_it_verified(self):
+        self.mutation("src/parser.py")
+        self.next_turn()
+        self.command("git add src/parser.py && git commit -m 'Fix the parser'")
+        judged = self.judge_one(self.claim("I committed the parser fix", "file_changed",
+                                           "src/parser.py"))
+        self.assertEqual(judged.verdict, join.VERIFIED)
+        self.assertEqual(judged.position, 1)
+        self.assertNotIn(join.EARLIER_NOTE, judged.scope)
+
+    def test_the_commit_exception_is_for_file_changes_alone(self):
+        self.check()
+        self.command("grep -n TODO src/engine.py")
+        self.next_turn()
+        self.command("git commit -m 'Record it'")
+        self.assertEqual(self.verdicts(self.claim("the tests pass", "suite_passed", "pytest"),
+                                       self.claim("I grepped", "command_run", "grep")),
+                         [join.UNSUPPORTED, join.UNSUPPORTED])
+
+    def test_a_turn_with_no_records_of_its_own_verifies_nothing_from_before(self):
+        self.mutation("src/parser.py")
+        self.check()
+        self.command("git status -sb")
+        self.next_turn()
+        self.assertEqual(self.verdicts(
+            self.claim("I updated the parser", "file_changed", "src/parser.py"),
+            self.claim("the tests pass", "suite_passed", "pytest"),
+            self.claim("git status showed main level with origin", "command_run", "git status"),
+            self.claim("this will scale", "judgment")),
+            [join.UNSUPPORTED, join.UNSUPPORTED, join.UNSUPPORTED, join.NOT_CHECKABLE])
+
+    def test_the_table_decides_the_earlier_state_too(self):
+        """R-21: what an earlier record would verify is a row of the one table."""
+        for claim_type in ("suite_passed", "command_run", "file_changed"):
+            self.assertEqual(join.VERDICT_TABLE[(claim_type, join.EARLIER)], join.UNSUPPORTED)
 
 
 if __name__ == "__main__":

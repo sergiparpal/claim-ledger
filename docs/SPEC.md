@@ -332,6 +332,26 @@ nothing, and nothing is what the claim is then supported by. The same holds for
 a check that passed and was then re-run into a failure — `CONTRADICTED`, on the
 strength of the second run. Evidence does not accumulate; it is superseded.
 
+**An earlier turn's record counts against a claim, never for it** (R-6, since
+28 November 2026). The join is given the turn's own records as well as the
+session's, picked out by prompt id as the turn picks them. If the record that
+would verify a claim belongs to an earlier turn, the evidence is in the state
+`earlier`, and the table makes the claim `UNSUPPORTED`. Since the join takes the
+last matching record, that happens only when the turn itself holds no match. The
+claim's scope names the earlier record and says why it does not count, so the
+appendix never says that nothing was found when something was. What an earlier
+record says against a claim stands: a check that later writes have staled, a run
+that failed, a run that may not have finished. There is one exception. A
+`file_changed` claim in a turn whose own records hold a `git commit` may rest on
+an earlier write, since committing that write is what such a claim says. A
+record holds a `git commit` when its first word is `git` and `commit` is among
+its words, the same rule by which the join matches any command. Before the rule
+was taken, distiller's log up to 28 November was replayed under it. It turned
+112 of 1,050 `VERIFIED` labels into `UNSUPPORTED`, and made no verdict milder.
+102 of the 112 were read by hand, and 96 of those did not hold: steps still to
+come, runs recorded under another first word, checks the claim did not
+describe, and descriptions (DECISIONS).
+
 **Freshness.** At join time, expand the check's `scope` globs and `stat` them on disk. The claim is fresh when the check's `ts_end` is later than the newest mtime among those files, and when no mutation record for a file it covers sits later in the log than the check itself. Both tests are needed because the harness stamps a hook when the call returns, not when it started. In a measured session a suite that began 2.7 seconds before an edit was recorded 461 milliseconds after it, so the timestamp test alone would have called it fresh and verified a suite that no longer passed. Subtracting duration\_ms does not rescue it either, since the harness does not measure the command end to end. The log-order test catches what the agent did, the mtime test what happened outside it, and both can only add STALE, never remove it. Reading the filesystem also covers a file written by a Bash command which, leaving no `files` entry, would have left a passing suite looking current. Files outside the check's scope cannot make it stale, and `command_run` and `file_changed` carry no freshness test. The scan reads the working tree as a person would see it: `.git` is skipped, so a `git add` cannot stale a check scoped `**/*`; the ledger's own directory is skipped, so writing the log cannot stale one either; and everything git ignores is dropped, in one batched `git check-ignore` rather than a call per file. Where there is no git, nothing is ignored.
 
 **Verdict table**
@@ -349,6 +369,7 @@ strength of the second run. Evidence does not accumulate; it is superseded.
 | `file_changed` | found | `ok` | — | `VERIFIED` |
 | `file_changed` | found | `failed` or `unknown` | — | `UNSUPPORTED` |
 | `file_changed` | none | — | — | `UNSUPPORTED` |
+| any checkable | found only in an earlier turn | one that would verify it | — | `UNSUPPORTED`, with that record and the reason in its scope (R-6); a `file_changed` in a turn that runs `git commit` is judged as if the write were its own |
 | any | — | — | — | `UNKNOWN` when the pipeline failed, the config changed, or `errors.log` has an entry for this session |
 
 A `command_run` claim is about a command having run, so a failing run still verifies it and the failure travels in the scope. A `file_changed` claim is about the file being different, so a failed write verifies nothing.

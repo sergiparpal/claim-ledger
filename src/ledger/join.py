@@ -5,7 +5,7 @@ the lookup is the one table below: data, not branching. What the code around
 it does is decide which record the claim is about and what state that record
 is in, and both of those refuse to guess.
 
-Two rules keep the join from manufacturing a verification:
+Three rules keep the join from manufacturing a verification:
 
 - A referent that names something and resolves to nothing is UNSUPPORTED. It
   never falls back to the session's only check, because "the migration script"
@@ -16,6 +16,15 @@ Two rules keep the join from manufacturing a verification:
   second what happened outside it, and neither can remove staleness the other
   found. The timestamps compare as strings because every one of them is
   written in the same UTC format, to the millisecond.
+- A record of an earlier turn counts against a claim, never for it (R-6). It
+  can still find a claim stale, contradicted or unknown, but a claim that only
+  such a record would verify is UNSUPPORTED. Read by hand in distiller, the
+  VERIFIED labels an earlier turn decided were mostly steps still to come,
+  runs the recorder kept under another first word, and checks the claim did
+  not describe. One exception stands: a file change, in a turn whose own
+  records hold a `git commit`, may rest on an earlier write, since committing
+  that write is what such a claim says. The rule is a state of the evidence,
+  EARLIER, so the table below still decides every verdict.
 
 The second test reads the working tree, so it reads what a person would call
 the project: not .git, not the ledger's own writing, and nothing git ignores.
@@ -43,8 +52,10 @@ UNSUPPORTED = "UNSUPPORTED"
 NOT_CHECKABLE = "NOT_CHECKABLE"
 UNKNOWN = "UNKNOWN"
 
-#: What the log says about the evidence a claim points at.
+#: What the log says about the evidence a claim points at. EARLIER is a record
+#: that would verify the claim, from an earlier turn than the report's (R-6).
 NONE, OK, OUTDATED, FAILED, UNCLEAR = "none", "ok", "outdated", "failed", "unclear"
+EARLIER = "earlier"
 
 #: The whole mapping from claim type and evidence state to verdict (R-21).
 VERDICT_TABLE: Mapping[tuple[str, str], str] = {
@@ -53,17 +64,25 @@ VERDICT_TABLE: Mapping[tuple[str, str], str] = {
     ("suite_passed", OUTDATED): STALE,
     ("suite_passed", FAILED): CONTRADICTED,
     ("suite_passed", UNCLEAR): UNKNOWN,
+    ("suite_passed", EARLIER): UNSUPPORTED,
     ("command_run", NONE): UNSUPPORTED,
     ("command_run", OK): VERIFIED,      # it ran; the outcome travels in the scope
     ("command_run", FAILED): VERIFIED,
     ("command_run", UNCLEAR): UNKNOWN,
+    ("command_run", EARLIER): UNSUPPORTED,
     ("file_changed", NONE): UNSUPPORTED,
     ("file_changed", OK): VERIFIED,
     ("file_changed", FAILED): UNSUPPORTED,   # a write that failed changed nothing
     ("file_changed", UNCLEAR): UNSUPPORTED,
+    ("file_changed", EARLIER): UNSUPPORTED,
     ("judgment", NONE): NOT_CHECKABLE,
     ("intent", NONE): NOT_CHECKABLE,
 }
+
+#: What an UNSUPPORTED claim says when an earlier turn's record would verify it,
+#: after that record's own scope. The appendix shows it in place of "no matching
+#: command in this session", which would then be untrue.
+EARLIER_NOTE = "from an earlier turn, which counts against a claim, never for it (R-6)"
 
 
 @dataclass(frozen=True)
@@ -77,10 +96,26 @@ class Judged:
 
 
 def judge(claims: Iterable[schema.Claim], entries: Sequence[evidence.Entry], *,
-          cfg: config.Config, root: Path) -> tuple[Judged, ...]:
-    """A verdict for every claim, in the order they were made."""
+          cfg: config.Config, root: Path,
+          own: Sequence[evidence.Entry]) -> tuple[Judged, ...]:
+    """A verdict for every claim, in the order they were made.
+
+    `entries` is the session's log up to this turn, and `own` the turn's own
+    records among them, as the turn picks them out. There is no default for
+    `own`: without it the join cannot tell an earlier turn's record (R-6).
+    """
     tree = _Tree(root)
-    return tuple(_judge(claim, entries, cfg, tree) for claim in claims)
+    turn = _Turn(positions=frozenset(entry.position for entry in own),
+                 committed=any(names_command(["git commit"], entry.record) for entry in own))
+    return tuple(_judge(claim, entries, cfg, tree, turn) for claim in claims)
+
+
+@dataclass(frozen=True)
+class _Turn:
+    """What the join needs to know of the turn whose report it judges."""
+
+    positions: frozenset[int]    # where the turn's own records sit in the log
+    committed: bool              # whether one of them runs `git commit`
 
 
 class _Tree:
@@ -116,7 +151,7 @@ class _Tree:
 
 
 def _judge(claim: schema.Claim, entries: Sequence[evidence.Entry],
-           cfg: config.Config, tree: _Tree) -> Judged:
+           cfg: config.Config, tree: _Tree, turn: _Turn) -> Judged:
     if claim.type in ("judgment", "intent"):
         return Judged(claim, VERDICT_TABLE[(claim.type, NONE)], None, None)
     if claim.type == "suite_passed":
@@ -125,9 +160,27 @@ def _judge(claim: schema.Claim, entries: Sequence[evidence.Entry],
         entry, state, note = _command(claim, entries)
     else:
         entry, state, note = _file(claim, entries)
+    if _only_earlier(claim, entry, state, turn):
+        state, note = EARLIER, EARLIER_NOTE
     verdict = VERDICT_TABLE[(claim.type, state)]
     scope = _scope(entry.record, note) if entry is not None else None
     return Judged(claim, verdict, scope, entry.position if entry is not None else None)
+
+
+def _only_earlier(claim: schema.Claim, entry: evidence.Entry | None, state: str,
+                  turn: _Turn) -> bool:
+    """Whether the record that would verify this claim is an earlier turn's (R-6).
+
+    Only a state the table would verify is moved: what an earlier record says
+    against a claim, stale, failed or unclear, stands. The record found is the
+    last that matches, so it is an earlier turn's only when the turn itself
+    holds none.
+    """
+    if entry is None or entry.position in turn.positions:
+        return False
+    if VERDICT_TABLE[(claim.type, state)] != VERIFIED:
+        return False
+    return not (claim.type == "file_changed" and turn.committed)
 
 
 def check_ids_for(referents: Sequence[str], cfg: config.Config) -> tuple[set[str], bool]:

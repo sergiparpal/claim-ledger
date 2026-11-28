@@ -122,7 +122,7 @@ def audit(root: Path, payload: dict, session: str, number: int, raw: bytes,
 
     try:
         extraction = _extract(cfg, clock, report)
-        judged = _join(entries, extraction.claims, cfg, root, clock)
+        judged = _join(entries, mine, extraction.claims, cfg, root, clock)
         unreported = coverage.unreported(mine, [j.claim for j in judged],
                                          default_tier=cfg.default_tier)
         calibration.append(root, calibration.rows(
@@ -153,18 +153,20 @@ def _extract(cfg: config.Config, clock: budget.Deadline, report: str) -> schema.
     return extract.extract(report, settings=settings)
 
 
-def _join(entries, claims, cfg: config.Config, root: Path,
+def _join(entries, mine, claims, cfg: config.Config, root: Path,
           clock: budget.Deadline) -> tuple[join.Judged, ...]:
     """The verdicts, bounded by the budget.
 
     The join has no model in it but it does read the working tree and shell out
     to git for the freshness test, and a repository large or slow enough would
-    otherwise spend the margin that the UNKNOWN needs to be rendered in.
+    otherwise spend the margin that the UNKNOWN needs to be rendered in. It is
+    given the turn's own records as well as the session's, since a record of an
+    earlier turn counts against a claim, never for it (R-6).
     """
     if clock.expired():
         raise TurnError(f"the {clock.seconds}s turn budget ran out before the join")
     return budget.run_within(clock.remaining(),
-                             lambda: join.judge(claims, entries, cfg=cfg, root=root))
+                             lambda: join.judge(claims, entries, cfg=cfg, root=root, own=mine))
 
 
 def _stopped(root: Path, session: str, cfg: config.Config,

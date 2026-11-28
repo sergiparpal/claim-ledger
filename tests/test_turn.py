@@ -332,6 +332,13 @@ class PipelineTest(TurnTest):
             "outcome": outcome, "ts_end": "2026-09-20T11:00:00.000Z", "tier": tier,
             "files": [{"path": path, "mtime": "2026-09-20T09:00:00.000Z"}]})
 
+    def command(self, command, *, outcome="ok", turn_id=PROMPT, turn_number=1, tier="REVIEW"):
+        evidence.append(self.log, {
+            "v": evidence.RECORD_VERSION, "session": SESSION, "turn_id": turn_id,
+            "turn_number": turn_number, "tool": "Bash", "kind": "other",
+            "command": command, "outcome": outcome,
+            "ts_end": "2026-09-20T11:30:00.000Z", "tier": tier})
+
 
 class RouteAnswerTest(PipelineTest):
     def test_the_route_s_answer_goes_all_the_way_to_an_appendix(self):
@@ -413,17 +420,36 @@ class VerdictTest(PipelineTest):
                          [("sentence 2", "the report has 1 sentence")])
         self.assertIn("EXTRACTION DEFECTS", appendix.render(audited))
 
-    def test_the_join_sees_earlier_turns(self):
-        """R-6: evidence from earlier turns of the same session is admissible."""
+    def test_an_earlier_turns_record_counts_against_a_claim_never_for_it(self):
+        """R-6: an earlier turn's write does not verify this turn's claim, and the
+        appendix says what it found there rather than that it found nothing."""
         self.mutation("src/earlier.py", turn_id="an-earlier-prompt", turn_number=1)
         audited, _ = self.audit(self.answer((1, "file_changed", ["src/earlier.py"])),
                                 report="I updated src/earlier.py")
+        self.assertEqual([j.verdict for j in audited.judged], [join.UNSUPPORTED])
+        text = appendix.render(audited)
+        self.assertIn("  src/earlier.py written ok at 2026-09-20T11:00:00.000Z; "
+                      f"{join.EARLIER_NOTE}", text.splitlines())
+        self.assertNotIn(appendix.NOTHING_FOUND["file_changed"], text)
+
+    def test_an_earlier_turns_failed_check_still_contradicts(self):
+        """The other side of R-6: against a claim, an earlier record still counts."""
+        self.check(outcome="failed", turn_id="an-earlier-prompt")
+        audited, _ = self.audit(self.answer((2, "suite_passed", ["unit test"])))
+        self.assertEqual([j.verdict for j in audited.judged], [join.CONTRADICTED])
+
+    def test_a_turn_that_commits_an_earlier_write_has_it_verified(self):
+        """R-6's exception: committing an earlier write is what such a claim says."""
+        self.mutation("src/earlier.py", turn_id="an-earlier-prompt", turn_number=1)
+        self.command("git add src/earlier.py && git commit -m 'Change it'")
+        audited, _ = self.audit(self.answer((1, "file_changed", ["src/earlier.py"])),
+                                report="I committed the change to src/earlier.py")
         self.assertEqual([j.verdict for j in audited.judged], [join.VERIFIED])
 
     def test_coverage_asks_only_what_this_turn_left_out(self):
-        """R-22, and the other half of R-6. An earlier turn's file is admissible
-        evidence and is not this turn's silence: a turn that wrote nothing has
-        nothing to have left out, however much the session did before it."""
+        """R-22. An earlier turn's file is not this turn's silence: a turn that
+        wrote nothing has nothing to have left out, however much the session did
+        before it, and what an earlier turn did counts only against a claim (R-6)."""
         self.mutation("src/from_a_previous_turn.py", turn_id="an-earlier-prompt")
         self.mutation("src/from_this_turn.py")
         audited, _ = self.audit(self.answer(), report="Done.")

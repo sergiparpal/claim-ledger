@@ -5971,3 +5971,118 @@ repository, so on another machine or account it has to be made again
 Not checked: that a sweep keeps to the new value, which shows if `64907bb0`'s
 transcript is still there after 28 November; which process deleted the 31;
 and which entrypoints besides `claude-desktop` count as a desktop host.
+
+### The band is looked at, and a record of an earlier turn now counts against a claim, never for it — 28 November 2026
+
+The review agreed on 14 November (§ Distiller goes on with the observer as it
+is…) was held on its day. At the user's word its figures were counted, read
+only, up to 11:05 UTC, from distiller's ledger and transcripts and with the
+private repository's replay, while a distiller session was open. They were
+counted in the order the decision page set (§ The decision page is brought to
+the review…). The page itself is still the version of 20 November.
+
+Since 20 November `mimo-v2.6-pro` has run 143 turns in ten sessions. 138 were
+answered, and 2 came back empty, the two of 20 November. 3 were `UNKNOWN`: one
+on an HTTP 429 and two past the 20-second deadline. Those are `errors.log`'s
+lines 152 to 154, the last of them on 25 November. On answered turns the hook
+took 3.2 seconds at the median, 6.2 at the 90th percentile and 14.8 at most;
+the slowest was a turn of 28 November, on a report of 3,898 characters. The
+rows for medium 3.1 and 3.5 are as the entry of 20 November gives them.
+`tools/daily_use.py recording` checks 44 sessions and finds no hole. mimo's
+2,143 claims, in 138 turns, are 11% `VERIFIED`, 20% `UNSUPPORTED` and 69%
+`NOT_CHECKABLE`, with 6 `STALE` and no `CONTRADICTED`. `misplaced` flags 34 of
+its 243 `VERIFIED` labels.
+
+What the band drew was counted from distiller's transcripts. The release copy's
+`band.py` was applied to each transcript as it stood at the end of every
+main-loop turn since the ship of 21 November. Six of those cuts were also run
+through `band.py` as the mod runs it, one of each tone and three plain ones
+drawn at random, and each gave the same line. One session is a fork of another
+and holds copies of its first two turn ends, which were counted once. Of 96
+turn ends, 76 showed in the plain tone, 13 dim and 6 yellow, each of those for
+a single `STALE` claim. 1 showed red: the deadline of 25 November, which stood
+for about two hours until the next prompt. Writes in the agent's scratchpad were
+listed as `UNREPORTED` in 10 of the 96 appendices, and in 9 of them they were
+all that group held. Each of the 9 also listed `UNSUPPORTED`, so none changed
+the band's colour. This counts what the band was given to show, not what
+anyone saw, and nothing records whether `band.py` ran cleanly in the app at
+each turn.
+
+The question only the user could answer came first, since whether the band is
+read decides whether improving what it shows is worth anything (§ The appendix
+is kept in view by a band…). Asked whether they look at it, the user answered
+"Sí, la miro": yes.
+
+Rule C' came next (§ If an earlier turn's record could count only against a
+claim…). Replayed up to the cutoff, it takes 25 of mimo's 243 `VERIFIED`
+labels; on 20 November it had taken 3 of 17, which nobody read. Claude read all
+25 against the session logs, the transcripts and the captured reports. 21 do
+not hold:
+
+- 7 are verified on another run of the command they name. The run they
+  describe was in their own turn, under another first word.
+- 5 reach an earlier turn's `make verify` through the one-check fallback, while
+  describing a pre-commit hook or a CI run.
+- 5 reach it through the alias of `gitleaks`, while describing the hook that
+  ran at a commit.
+- 3 describe a file's contents.
+- 1 states a practice still to come.
+
+The other 4 hold, and each is a later turn's account of earlier work: a check
+that passed before a commit, a push and the status read after it, a merge that
+brought an earlier change into `main`, and a file said to be up to date. Under
+C' they become `UNSUPPORTED`. Three of the 25 were close calls. Over every route
+C' takes 112 of 1,050 `VERIFIED` labels and makes no verdict milder. 102 of the
+112 have been read: 96 do not hold and 6 do. The other 10, all medium 3.5's, are
+unread.
+
+Asked whether to change the join with C', though it touches
+`src/ledger/join.py`, which is frozen, and R-6, the user answered "Sí, aplica
+C'". The question was put with the note that a yes also answers the page's
+first question: a `VERIFIED` label resting on a record that says nothing of its
+claim counts as a false one. Phase 3's condition, under which no `VERIFIED` in
+the sample may be false, now counts such labels.
+
+R-6 now reads that evidence from earlier turns of the session counts against a
+claim, never for it. A record of an earlier turn can still find a claim stale,
+contradicted or unknown, but a claim that only such a record would verify is
+`UNSUPPORTED`. The exception is a `file_changed` claim in a turn whose own
+records hold a `git commit`.
+
+In `join.py` the rule is a state of the evidence, `earlier`, with three rows in
+the table, so the table still decides every verdict (I-3, R-21). The state is
+taken only where the table would verify. `judge` is given the turn's own
+records as well as the session's, picked out by prompt id as the turn picks
+them, and it has no default for them. A record holds a `git commit` by the same
+rule that matches any command. Such a claim's scope names the earlier record
+and says why it does not count, so the appendix no longer says no matching
+command was found in the session when one was. `turn.py` passes the turn's
+records to the join. SPEC § Join, verdicts and coverage gains the rule and a
+row of its verdict table, and OPERATING's table of groups gains the new meaning
+of `UNSUPPORTED`.
+
+Sixteen tests are new: thirteen on the rule and its exception, a property test
+over 300 generated logs of two turns, and two through the pipeline. The
+pipeline test that held the old R-6 now holds the new one. The suite gives 540
+OK on each of 3.11 to 3.14. Distiller's log up to the cutoff was replayed
+through the new join, with the tree put back as the replay puts it back. It
+gives C' on all 6,686 claims: 112 labels go from `VERIFIED` to `UNSUPPORTED`,
+each with the note, and nothing else moves.
+
+The version is 0.3.7, so that `ship.py` will move the release copy. The rule
+reaches distiller only when the user ships it, between sessions, from a
+terminal (OPERATING § Ship a version). After that, distiller's verdicts come
+from two joins, and a later count has to say which side of the ship a turn is
+on.
+
+Not checked or not done:
+
+- the 218 of mimo's `VERIFIED` labels that C' keeps;
+- the labels decided inside their own turn, which C' leaves alone (7 of 45
+  under medium 3.5);
+- the private repository's replay, which calls the join's internals and needs a
+  change before it can run against this join;
+- `misplaced`'s `earlier` pattern, which the join now rules out for turns after
+  a ship;
+- the decision page;
+- the review's last choice, between (c) and neither.
