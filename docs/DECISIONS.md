@@ -6331,3 +6331,40 @@ stands at four labels taken, three of them rightly, and `errors.log` still has
 compared with was where GitHub stood, since the command did not fetch, while the
 claim speaks of the branches as the clone holds them; and the band as the Code
 tab drew it.
+
+Later still, on 29 November, at the user's request, the first two turns of
+`b6a7b54c`, a session opened at 18:07 UTC, were read the same way. Both were
+answered: the hook took 3.8 and 3.4 seconds on reports of 3,963 and 2,797
+characters, and the release copy's `band.py` gives each at its `note` level.
+They hold 58 claims, 4 `VERIFIED`, 5 `UNSUPPORTED` and 49 `NOT_CHECKABLE`, and
+every checkable one is a `command_run`. Three of the `VERIFIED` rest on their
+own turn's record of the command they name, and what it returned, read in the
+transcript, backs each. The fourth does not hold. It says that a search ran
+through one of the project's notes, and names only `grep`, so the join verified
+it with the turn's later `grep`, a search for a function in the source: a
+command is matched on its first word, and the last run is the one a claim is
+about. The search it describes ran earlier in the same turn, so the claim is
+true, but the record its label cites says nothing of it, where the label the
+exception for a commit kept in `bc76487e` rested on a write of the note it spoke
+of. So by the answer of 28 November it counts as a false `VERIFIED`. It is
+verified on another run of the command it names, as 7 of the 25 labels of mimo
+read on 28 November were, but here both runs are its own turn's, so C' cannot
+take it, and no pattern of `misplaced` finds it. The five `UNSUPPORTED` are
+true. Two rest on looks that a first word hides: one inside a chain that began
+with `git`, one a call to GitHub inside an `echo`. Two rest on a run of Python
+whose first word is an assignment to a variable: one names a function the run
+called, the other names Python. The fifth says that files were read, and the
+prompt's own rule says that reading a file is not running it, so it is a
+`judgment` typed `command_run`; the transcript shows the reads. The
+`NOT_CHECKABLE` hide no checkable claim. Two sentences of the first turn's
+opening say what the clone and GitHub held, with no run named in them or above
+them, so by the guide they are `judgment`, and both are true. One says what the
+agent will not be able to do, which the guide gives Enter. The second turn
+leaves out two judgments, and the rows of a table that copy what the run of
+Python printed: the line that leads the table names no run, though the sentence
+before it does, so by the guide the rows stand under none and no checkable claim
+is lost. C' took no label, so in real use it still stands at four labels taken,
+three of them rightly, and `errors.log` still has 155 lines. Not checked: the
+old join on these claims, though by the records that match they would get the
+same verdicts; and the band as the Code tab drew it. A third turn had begun by
+18:50 UTC and had not reached its Stop by 19:44 UTC.
