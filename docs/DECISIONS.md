@@ -6014,6 +6014,40 @@ Not checked: that a sweep keeps to the new value, which shows if `64907bb0`'s
 transcript is still there after 28 November; which process deleted the 31;
 and which entrypoints besides `claude-desktop` count as a desktop host.
 
+Later, on 28 November, at the user's request, the first of the things left
+unchecked above was looked at. At 23:40 UTC that day all ten terminal
+transcripts were still there, unchanged since their last writes of 28 October
+to 2 November, and three were past their thirty days: `64907bb0` since
+23:25:57 UTC on 27 November, `9bd082ea` since 08:42:20 UTC on 28 November and
+`eac2658b` since 14:38:09 UTC. Since the first of those times fifteen
+sessions of Claude Code had begun, in six projects: the first at 23:55:48 UTC
+on 27 November, half an hour after `64907bb0` became eligible, fourteen after
+`9bd082ea` did and three after `eac2658b` did, the last at 15:40:08 UTC on
+28 November. Had any of them swept at thirty days, `64907bb0` would be gone,
+and had any of the last three, all three would. Of the 339 transcripts then
+under `~/.claude/projects/`, these three are the only ones the desktop app did
+not write that were last written more than thirty days before; 183 of the
+desktop app's are as old. `~/.claude/settings.json` still sets
+`"cleanupPeriodDays": 3650`, and was last written at 10:42:52 UTC on
+25 November. No other settings file sets it or
+`desktopSessionCleanupPeriodDays`, neither `~/.claude/settings.local.json` nor
+any of the six projects' own, and there is no `/etc/claude-code/` for managed
+settings. So the sweep keeps to the new value, within two limits. All fifteen
+sessions were the desktop app's, at 2.1.331, the version whose code was read
+above. No session has begun from a terminal since 20:11 UTC on 1 November, and
+the three begun through the SDK (`sdk-cli`), at 2.1.316, between 23:02 and
+23:12 UTC on 25 November, came before any of the ten was eligible, so for the
+terminal's Claude Code nothing is shown. And a sweep that deletes nothing
+leaves no trace, so that each of the fifteen starts swept at all is not seen.
+That the desktop app's do is suggested by the twelve transcripts of 22 to 25
+October, which went between the counts of 21 and 25 November while no session
+but the desktop app's began, as far as the transcripts left show; a command of
+Claude Code's that opens no session could also have deleted them. Not checked:
+which process deleted the 31, still; whether a terminal start keeps to the new
+value, which shows if `64907bb0`'s transcript is still there after the next
+session begun from a terminal; and which entrypoints besides `claude-desktop`
+count as a desktop host.
+
 ### The band is looked at, and a record of an earlier turn now counts against a claim, never for it — 28 November 2026
 
 The review agreed on 14 November (§ Distiller goes on with the observer as it
