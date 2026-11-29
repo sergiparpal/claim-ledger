@@ -6368,3 +6368,48 @@ three of them rightly, and `errors.log` still has 155 lines. Not checked: the
 old join on these claims, though by the records that match they would get the
 same verdicts; and the band as the Code tab drew it. A third turn had begun by
 18:50 UTC and had not reached its Stop by 19:44 UTC.
+
+Later still, on 29 November, at the user's request, the third and fourth turns
+of `b6a7b54c`, which ended at 20:39 and 20:43 UTC, were read the same way. In
+the third the agent committed a rule for counting a set of runs the replay had
+rejected, counted them with a script and committed the count; in the fourth it
+pushed the branch and opened a pull request. Both were answered: the hook took
+10.8 and 3.0 seconds on reports of 3,914 and 1,046 characters, and the release
+copy's `band.py` gives each at its `note` level. They hold 54 claims, 8
+`VERIFIED`, 15 `UNSUPPORTED` and 31 `NOT_CHECKABLE`. Seven of the `VERIFIED`
+hold on their own turn's records: a fetch and a new branch, `make verify` with
+the figures the claim gives, three claims of files changed, a push and the
+opening of the pull request. One of the three says what the turn's first commit
+held, and its label cites the later of the turn's two writes of that note, which
+the second commit took. It is a write of the very file the claim names, in its
+own turn, so, as with the label the exception for a commit kept in `bc76487e`,
+the claim is true and the label is not a false `VERIFIED` as REQUIREMENTS counts
+one, though its record is not the write the claim describes. The eighth does not
+hold. It says that the script, run first on the records already evaluated, gave
+each the verdict it had, which is true, but it was typed `suite_passed`, though
+a script run to see what it does is not a check, and with `make verify` the
+turn's only check, the one-check fallback verified it with a run that says
+nothing of it. By the answer of 28 November it counts as a false `VERIFIED`.
+`misplaced` flags it, as its `fallback` pattern is meant to: mimo's line now
+counts 16 such labels, where it counted 15. The fifteen `UNSUPPORTED` are true.
+Most name nothing a record can match: nothing at all, a commit's hash, a branch,
+a test's path, the script's modes or a function it called, or a linter and a
+type checker that ran from the project's virtual environment, under their paths.
+One says where a shell redirection wrote the script's output, which the log
+keeps as a command and not as a write. Two say that auto-merge was turned on and
+that the app confirmed it, which the agent did with the app's own tools for pull
+requests, and the recorder sees none of those. Four are typed wrongly: two
+sentences, one saying that a count was made and one that the pull request is
+open, name no run, so the guide makes them `judgment`, and two that say what the
+pull request's description holds were typed `file_changed`. The `NOT_CHECKABLE`
+hide no checkable claim: the figures of the count, which match what the script
+printed, stand under headings that name no run, so by the guide they are
+`judgment`. The one entry under `UNREPORTED` is a write in the agent's
+scratchpad, the kind the review counted, and with `UNSUPPORTED` beside it it
+does not change the band's colour. C' took no label, so in real use it still
+stands at four labels taken, three of them rightly, and `errors.log` still has
+155 lines. Over the session's four turns 12 labels are `VERIFIED`, and 10 hold:
+of the two that do not, the one verified on another run of the command it names
+is found by no pattern, and the one the fallback verified is found. Not checked:
+the old join on these claims, though every deciding record is its own turn's;
+and the band as the Code tab drew it.
