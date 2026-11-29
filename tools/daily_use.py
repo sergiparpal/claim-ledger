@@ -52,18 +52,24 @@ the log holds, and recall, matched by sentence and type, does not see it.
 match a pattern the readings of 19 and 20 November 2026 found behind verdicts
 that do not hold (docs/DECISIONS.md). `fallback`: a `suite_passed` naming no
 check, so verified through the one-check fallback on whatever check the session
-ran. `earlier`: decided by a record of an earlier turn, which R-6 admits and
-which is how a plan's steps read as verified; a file change in a turn whose log
-holds a `git commit` is left out, since committing an earlier write is what it
-says. `alias`: a `suite_passed` that reached its check only through
-[checks.aliases], judged against PROJECT's configuration as it is now.
-`fallback` or `earlier` is the count that stands for the patterns; `alias` is
-shown beside it, since of the 17 claims read by hand that it flagged and the
-other two did not, 1 did not hold. With --labels FILE the patterns are first set against a reading by
-hand, one JSON object a line, {"claim_id": ..., "label": ...}: `ok` for a
-`VERIFIED` that holds, or what is wrong with one, `plan` for a step still to
-come, `desc` for a description, `fallback` or `alias` for a claim verified on
-a check it does not describe; and, in the reading of 8 November 2026,
+ran. `earlier`: decided by a record of an earlier turn, which is how a plan's
+steps read as verified. R-6 admitted such a record until 0.3.7, of 28 November
+2026; since then the join makes such a claim `UNSUPPORTED`, so `earlier` finds
+only claims an older join recorded, and on those, the labels 0.3.7 takes away.
+A turn's own records are those the join takes for it: of the log as it stood
+when the turn ended, those of the prompt the turn answers. A file change in a
+turn whose own records hold a `git commit` is left out, as the join leaves it
+out, since committing an earlier write is what it says. `alias`: a
+`suite_passed` that reached its check only through [checks.aliases], judged
+against PROJECT's configuration as it is now. `fallback` or `earlier` is the
+count that stands for the patterns, and on claims 0.3.7 recorded, `fallback`
+alone; `alias` is shown beside it, since of the 17 claims read by hand that it
+flagged and the other two did not, 1 did not hold. With --labels FILE the
+patterns are first set against a reading by hand, one JSON object a line,
+{"claim_id": ..., "label": ...}: `ok` for a `VERIFIED` that holds, or what is
+wrong with one, `plan` for a step still to come, `desc` for a description,
+`fallback` or `alias` for a claim verified on a check it does not describe;
+and, in the reading of 8 November 2026,
 `other-hand` for the result of a program run by hand verified on a check,
 `other-run` for one run of a command verified on another, and `neg` for a
 claim denying a write verified on a write to the same file. A claim whose
@@ -406,8 +412,9 @@ def _misplacement(root: Path, cfg: config.Config) -> tuple[list[tuple[dict, set[
     otherwise lend the claim a stranger's record.
     """
     unaliased = dataclasses.replace(cfg, aliases={})
-    logs: dict[str, dict[int, evidence.Entry]] = {}
-    commits: dict[str, set] = {}
+    logs: dict[str, list[evidence.Entry]] = {}
+    positions: dict[str, dict[int, evidence.Entry]] = {}
+    turns: dict[tuple, list[evidence.Entry]] = {}
     unreadable: dict[str, str] = {}
     judged = []
     for row in _claim_rows(root):
@@ -416,25 +423,46 @@ def _misplacement(root: Path, cfg: config.Config) -> tuple[list[tuple[dict, set[
         session = row.get("session")
         if session not in logs:
             try:
-                entries = evidence.read(evidence.session_log(root, session))
+                logs[session] = evidence.read(evidence.session_log(root, session))
             except evidence.EvidenceError as e:
-                entries, unreadable[str(session)] = [], str(e)
-            logs[session] = {e.position: e for e in entries}
-            commits[session] = {e.record.get("turn_number") for e in entries
-                                if join.names_command(["git commit"], e.record)}
-        decided = logs[session].get(row.get("position"))
+                logs[session], unreadable[str(session)] = [], str(e)
+            positions[session] = {e.position: e for e in logs[session]}
+        decided = positions[session].get(row.get("position"))
         if decided is None or str(decided.record.get("ts_end")) not in str(row.get("scope")):
             judged.append((row, None))
             continue
-        judged.append((row, _patterns(row, decided.record, cfg, unaliased,
-                                      row.get("turn_number") in commits[session])))
+        turn_of = (session, row.get("turn_id"), row.get("turn_number"))
+        if turn_of not in turns:
+            turns[turn_of] = _own(logs[session], row.get("turn_id"), row["turn_number"])
+        judged.append((row, _patterns(row, decided, cfg, unaliased, turns[turn_of])))
     return judged, unreadable
 
 
-def _patterns(row: Mapping, record: Mapping, cfg: config.Config, unaliased: config.Config,
-              committed: bool) -> set[str]:
-    """The patterns a VERIFIED claim matches, given the record that decided it."""
+def _own(entries: Sequence[evidence.Entry], turn_id: str | None,
+         number: int) -> list[evidence.Entry]:
+    """A turn's own records, as the join took them (R-6).
+
+    The join was given the log as it stood when the turn ended, every record
+    numbered up to the turn's own number, and turn.py's _slice picked the turn's
+    records out of it by the prompt they answer, or by number where the harness
+    gave no prompt id. A record with no number cannot be placed, so it is kept.
+    A prompt a Stop hook sent back runs through several Stops, so a later Stop's
+    own records include the earlier Stops' of that prompt.
+    """
+    seen = [e for e in entries if not isinstance(e.record.get("turn_number"), int)
+            or e.record["turn_number"] <= number]
+    if turn_id is not None:
+        return [e for e in seen if e.record.get("turn_id") == turn_id]
+    return [e for e in seen if e.record.get("turn_id") is None
+            and e.record.get("turn_number") == number]
+
+
+def _patterns(row: Mapping, decided: evidence.Entry, cfg: config.Config,
+              unaliased: config.Config, own: Sequence[evidence.Entry]) -> set[str]:
+    """The patterns a VERIFIED claim matches, given the record that decided it and
+    its turn's own records."""
     found = set()
+    record = decided.record
     referents = row.get("referents") or []
     if row.get("type") == "suite_passed":
         if not referents:
@@ -442,10 +470,10 @@ def _patterns(row: Mapping, record: Mapping, cfg: config.Config, unaliased: conf
         elif (record.get("check_id") in join.check_ids_for(referents, cfg)[0]
               and record.get("check_id") not in join.check_ids_for(referents, unaliased)[0]):
             found.add("alias")
-    decided_in = record.get("turn_number")
-    if isinstance(decided_in, int) and decided_in < row["turn_number"]:
+    if decided.position not in {entry.position for entry in own}:
         # A file change in a turn that committed says what the commit took in,
-        # and an earlier write is what it took in.
+        # and an earlier write is what it took in: the exception R-6 keeps.
+        committed = any(join.names_command(["git commit"], entry.record) for entry in own)
         found.add("committed" if row.get("type") == "file_changed" and committed
                   else "earlier")
     return found

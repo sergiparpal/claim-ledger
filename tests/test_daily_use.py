@@ -7,8 +7,9 @@ splitlines() breaks on, a turn's ending misread or paired with the next turn's
 hook, a turn summed up under a configuration its session did not open with or
 timed though it was not answered, a verdict candidate missed, a pattern of
 misplaced verdicts read off a record other than the one that decided the
-claim, a reading by hand misread, and a span shown to someone who did not ask
-for spans. Every project and transcript here is built in a temporary folder.
+claim or off a turn told otherwise than the join tells it, a reading by hand
+misread, and a span shown to someone who did not ask for spans. Every project
+and transcript here is built in a temporary folder.
 """
 
 import contextlib
@@ -328,6 +329,8 @@ class MisplacedTest(DailyUseCase):
 
     EARLY = {"model": "mistralai/mistral-medium-3.1", "prompt_version": "extract-6c+bf5a552b"}
     LATE = {"model": "mistralai/mistral-medium-3-5", "prompt_version": "extract-6c+bf5a552b"}
+    MIMO = {"model": "xiaomi/mimo-v2.6-pro", "prompt_version": "extract-6c+bf5a552b"}
+    PROMPT = "3b241101-e2bb-4255-8caf-4136c566a962"
     RAN, WROTE, COMMITTED = ("2026-11-17T10:01:00.000Z", "2026-11-17T10:02:00.000Z",
                              "2026-11-19T10:03:00.000Z")
     SPAN = "Los tests pasan."
@@ -369,6 +372,46 @@ class MisplacedTest(DailyUseCase):
         path = self.project / "labels.jsonl"
         path.write_text("".join(f"{line}\n" for line in lines), encoding="utf-8")
         return str(path)
+
+    def prompted(self, number, index, kind, referents, position, scope):
+        """A claim of the one prompt that, sent back by a Stop hook, ran through
+        several Stops, each with its own turn number."""
+        return {**self.claim(number, index, kind, referents, position, scope),
+                "turn_id": self.PROMPT, "route": self.MIMO,
+                "ts": f"2026-11-28T13:0{number}:30.000Z"}
+
+    def test_a_turn_is_told_by_its_prompt_id_as_the_join_tells_it(self):
+        # Turn 3 answers another prompt; turns 4 and 5 are one prompt's two Stops, so
+        # turn 5's report rests on a run of its own turn, as the join sees it (R-6).
+        status, suite = "2026-11-28T13:03:00.000Z", "2026-11-28T13:04:00.000Z"
+        self.record(SESSION, "toolu_4", command="git status", turn_id="another-prompt",
+                    turn_number=3, ts_end=status)
+        self.record(SESSION, "toolu_5", kind="check", check_id="python-suite",
+                    command="pytest", turn_id=self.PROMPT, turn_number=4, ts_end=suite)
+        self.claims(
+            self.prompted(5, 0, "suite_passed", ["pytest"], 5, f"pytest ok at {suite}"),
+            self.prompted(5, 1, "command_run", ["git status"], 4, f"git status ok at {status}"))
+        code, shown = self.run_tool("misplaced")
+        self.assertEqual(code, 0)
+        self.assertIn("xiaomi/mimo-v2.6-pro, extract-6c+bf5a552b, 2026-11-28 to 2026-11-28, "
+                      "1 turn: 2 VERIFIED\n      fallback 0, earlier 1 (not counting 0 file "
+                      "changes in a turn that ran git commit), alias 0; fallback or earlier "
+                      "1 of 2 (50%)", shown)
+
+    def test_a_commit_counts_only_once_the_turn_has_run_it(self):
+        # Turns 6 and 7 are one prompt's two Stops, and the commit came in turn 7:
+        # turn 6's join saw no commit of its own, turn 7's did.
+        self.record(SESSION, "toolu_6", command="git commit -m app", turn_id=self.PROMPT,
+                    turn_number=7, ts_end="2026-11-28T13:07:00.000Z")
+        wrote = f"src/app.py written ok at {self.WROTE}"
+        self.claims(self.prompted(6, 0, "file_changed", ["src/app.py"], 2, wrote),
+                    self.prompted(7, 0, "file_changed", ["src/app.py"], 2, wrote))
+        code, shown = self.run_tool("misplaced")
+        self.assertEqual(code, 0)
+        self.assertIn("xiaomi/mimo-v2.6-pro, extract-6c+bf5a552b, 2026-11-28 to 2026-11-28, "
+                      "2 turns: 2 VERIFIED\n      fallback 0, earlier 1 (not counting 1 file "
+                      "change in a turn that ran git commit), alias 0; fallback or earlier "
+                      "1 of 2 (50%)", shown)
 
     def test_each_pattern_is_read_off_the_record_that_decided_the_claim(self):
         code, shown = self.run_tool("misplaced")

@@ -6268,3 +6268,35 @@ what the commands returned, which the log does not keep; the replay, since the
 note the join adds under R-6 marks the two labels C' took; whether the
 exception kept a label of this kind in `6c3dfbe8`; and the band as the Code tab
 drew it.
+
+Later still, on 29 November, at the user's request, `misplaced`'s `earlier`
+pattern, which the list above leaves not done, was brought to R-6 as it now
+reads. `tools/daily_use.py` had said of the pattern that R-6 admits a record of
+an earlier turn, and it told a turn by its number, where the join tells it by
+the prompt it answers (§ If an earlier turn's record could count only against a
+claim…). Now a turn's own records are those the join takes for it, the records
+of the prompt the turn answers in the log as it stood when the turn ended, and
+the exception for a commit looks for a `git commit` among the same records. So
+on claims a join before 0.3.7 recorded, `earlier` flags the labels C' takes
+away, and on claims 0.3.7 recorded it can flag none, so that there the count
+stands on `fallback` alone. Two tests are new. One holds a prompt that a Stop
+hook sent back through two Stops, and failed until the change. The other holds
+a commit made only at the later Stop, and passed before the change as well: it
+is there so that the count never reads the log past a turn's end. The suite
+gives 542 OK on each of 3.11 to 3.14. Run read only over distiller's log as it
+stands, the count as it was and the count as it is differ in one line, medium
+3.1 with `extract-3`, a row of the table of 20 November (§ A count takes over
+from the readings…): `earlier` goes from 2 to none, and `fallback` or `earlier`
+from 9 of 100 to 7. Those are the two labels of 28 October where the two ways
+of telling a turn differ, each decided at an earlier Stop of its own prompt,
+which C' keeps. Set against the five files of readings by hand in the private
+repository, the patterns fare as before on every claim read, and only that line
+moves. With the join's rule, `earlier` flags 112 labels recorded before the
+ship, and they are the 112 that the private repository's replay finds C'
+taking, claim for claim. Of the 30 `VERIFIED` labels recorded since, it flags
+none, and 2 rest on the exception for a commit, the two of `bc76487e` above; so
+in `6c3dfbe8`, which the paragraph above left unchecked, the exception kept no
+label. The change touches no file the hooks run, so distiller is as it was. Not
+done: the count still gives each route one line, so for a route that runs
+across the ship, as `mimo-v2.6-pro` does, it does not say which join recorded
+which label.
