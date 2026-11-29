@@ -6300,3 +6300,34 @@ label. The change touches no file the hooks run, so distiller is as it was. Not
 done: the count still gives each route one line, so for a route that runs
 across the ship, as `mimo-v2.6-pro` does, it does not say which join recorded
 which label.
+
+Later still, on 29 November, at the user's request, the eighth turn of
+`bc76487e`, which came at 16:07 UTC, was read the same way. It was answered: the
+hook took 1.8 seconds on a report of 991 characters, and the release copy's
+`band.py` gives it at its `note` level. It holds 10 claims, 4 `UNSUPPORTED` and
+6 `NOT_CHECKABLE`, and no `VERIFIED`, so neither `misplaced` nor the exception
+for a commit has anything to look at. The four `UNSUPPORTED` are `command_run`
+claims, and all four are true. The turn ran one shell command, which chained
+four looks: `git status`, the size of one file, whether another existed, and the
+open pull requests. One claim says only that the agent had just checked. Of the
+other three, one says that the branch matched its upstream at a commit it names,
+with nothing left uncommitted, one that a file was empty and another did not
+exist, and one that no pull request was open. What the command returned, read in
+the transcript, backs each, and the commit named is where the branch and its
+upstream had stood since the seventh turn's pull, by distiller's reflog. A
+command is matched on its first word, here `git`, so none of the four could be:
+two name nothing, one names two branches and one two paths. No record of any
+turn of the session matches them, so C' took no label and the old join would
+have given each the same verdict; the appendix says of each that no command in
+the session matches it. The first of the four is the line the other three stand
+under, and it ends in a colon. It names nothing that can be checked, and
+`docs/ANNOTATING.md` gives such a line Enter, as it does a heading, so it is one
+claim too many. The six `NOT_CHECKABLE` are `judgment` and hide no checkable
+claim. Of the two sentences left out, one tells the user what to do, which is
+not a claim, and the other might have been a `judgment`. So in real use C' still
+stands at four labels taken, three of them rightly, and `errors.log` still has
+155 lines. Not checked: the old join was not run on these claims, since for a
+`command_run` it needs a matching record; whether the upstream the agent
+compared with was where GitHub stood, since the command did not fetch, while the
+claim speaks of the branches as the clone holds them; and the band as the Code
+tab drew it.
