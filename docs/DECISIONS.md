@@ -6222,3 +6222,49 @@ that were accounts of earlier work, and C' lost it. Two claims are too few to
 say anything of the rule. They were judged from the session's log and
 `claims.jsonl`, without reading the transcript. `errors.log` still has 154
 lines.
+
+Later still, on 29 November, at the user's request, the second to sixth turns
+of `bc76487e` were read the same way, in the session whose first turn passed
+the model call's deadline (§ `mimo-v2.6-pro` finds as much as medium 3.5 at a
+twelfth of the cost…). They ran from 23:41 UTC on 28 November to 11:04 UTC on
+29 November, under 0.3.7 and mimo, and all five were answered: the hook took
+1.8 to 6.0 seconds, 3.7 at the median, on reports of 712 to 2,989 characters,
+and the release copy's `band.py`, run on the transcript as it stood at the end
+of each, gives every one at its `note` level. They hold 102 claims: 12
+`VERIFIED`, 11 `UNSUPPORTED` and 79 `NOT_CHECKABLE`. C' took two labels, and
+both would have been misplaced. One said that a check with `git` had shown a
+draft's date and that a decision the draft cites was not yet written. The old
+join would have verified it with the first turn's `git fetch` and `git status`,
+which show neither. The turn's own record of that check begins with `grep`, and
+a command is matched on its first word, so it is a run kept under another first
+word. The other said that the gitleaks hook had passed at the fifth turn's
+commit, which the old join would have verified with the fourth turn's
+`make verify` through the alias of `gitleaks`: the case of the first of the two
+above. So in real use C' has taken four labels, three of them rightly, still
+too few to say anything of the rule. The exception for a commit kept two labels
+on an earlier turn's write. In the fifth turn one said what that turn's commit
+held, and the commit adds those files: the case the exception is for. In the
+fourth, one said that a note held the full result of a count, and it rests on
+the third turn's write of that note, when the note held only the count's rule.
+The result was added in the fourth turn by a shell command appending to the
+note, which the log keeps as a command and not as a write, and the commit that
+let the exception apply was the rule's, made before the result existed. The
+claim is true, since the fifth turn's commit holds the note with the result, so
+it is not a false `VERIFIED` as REQUIREMENTS counts one; but the record its
+label cites does not show what it says. The exception asks only that the turn
+hold a `git commit`, not that the commit hold the write the claim describes.
+Nothing was changed for it. The other ten `VERIFIED` rest on their own turns'
+records and hold. The other nine `UNSUPPORTED` are backed by their own turns'
+records, or at least not contradicted by them, or say what GitHub or a commit
+holds, which the table does not reach: their referents are neither a command's
+first word nor a path written, or there are none, or a pull request was typed
+as a file change. Read through, the `NOT_CHECKABLE` show no checkable claim
+typed otherwise, and the steps still to come were typed `intent`. A sixth turn
+came at 11:29 UTC while they were read, with 7 claims, its one `VERIFIED`
+holding and no label taken by C'. `errors.log` has 155 lines. They were judged
+from the session's log, `claims.jsonl` and the history of the note in
+distiller, without reading the conversation in the transcript. Not checked:
+what the commands returned, which the log does not keep; the replay, since the
+note the join adds under R-6 marks the two labels C' took; whether the
+exception kept a label of this kind in `6c3dfbe8`; and the band as the Code tab
+drew it.
