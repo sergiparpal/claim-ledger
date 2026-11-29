@@ -112,17 +112,20 @@ This is phase 1: the ledger records, audits and reports. It never blocks.
 ## What it does not do yet
 
 - **The extractor does not clear phase 1, and phase 1 stays an observer.**
-  With the prompt the hook sends since 5 November 2026, `extract-6c`, the
-  route in use reaches recall 0.78 on checkable claims over the annotated
-  corpus, where phase 1 needs 0.90 over at least 50 annotated reports. The
+  The route in use since 20 November 2026, `mimo-v2.6-pro` on `deepinfra/fp8`,
+  with the prompt the hook has sent since 5 November, `extract-6c`, reaches
+  recall 0.78 on checkable claims over the annotated corpus by its worst pass,
+  790 of 1,019, where phase 1 needs 0.90 over at least 50 annotated reports;
+  `mistral-medium-3.1`, the route until 17 November, reached the same. The
   corpus was annotated again on 3 November 2026, under a guide that types what
   a program run by hand returned as `command_run`, on 4 November, under one
   that also types each item of a list under a check's result, and on 5
   November, under one that leaves a description unmarked wherever it stands
   and says when a line stands under a run. `extract-6c` carries the rules of 3
   and 4 November and not those of 5 November; `extract-5c`, the prompt before
-  it, carries only the rule of 3 November, and reaches 0.74 against the
-  annotation of 5 November ([docs/DECISIONS.md](docs/DECISIONS.md)). The reference is a
+  it, carries only the rule of 3 November, and reached 0.74 against the
+  annotation of 5 November on `mistral-medium-3.1`
+  ([docs/DECISIONS.md](docs/DECISIONS.md)). The reference is a
   model's annotation. Annotated twice under the guide of 5 November, 40
   reports drawn at random agree with themselves at a spurious share of 0.04
   to 0.06, under the 0.10 phase 1 allows, where the guide of 4 November gave
@@ -135,11 +138,14 @@ This is phase 1: the ledger records, audits and reports. It never blocks.
   reports of another project, `semantic-diff-weaver`, rebuilt from its
   transcripts and annotated blind by the same person, five and then twelve
   more, it found 59 of the person's 66 checkable claims (0.89), and 57 of its
-  72 were the person's, while the route's passes found 39 to 40 of the 66
-  (0.59 to 0.61). On the five alone it had found 21 of 22 and the route 16;
-  the twelve are harder for both, 38 of 44 for it and 23 to 24 for the route.
-  On 27 reports captured after the corpus was frozen the route reaches 0.85,
-  where `extract-5c` reached 0.77, `extract-4` 0.68 and `extract-3` 0.45.
+  72 were the person's, while the route finds 39 of the 66 (0.59) by each
+  set's worst pass. On the five alone it had found 21 of 22 and the route 16;
+  the twelve are harder for both, 38 of 44 for it and 23 for the route, as for
+  `mistral-medium-3.1`. On the 35 reports captured after the corpus was
+  frozen the route reaches 0.83 by its worst pass, 596 of 714, where
+  `mistral-medium-3.1` reached 0.85. On 27 of them `mistral-medium-3.1`
+  reached 0.85 with `extract-6c`, 0.77 with `extract-5c`, 0.68 with
+  `extract-4` and 0.45 with `extract-3`.
   Read the appendix as an instrument that, measured so, misses about a fifth
   of the checkable claims on the corpus and the reports captured after it,
   and two in five on those of `semantic-diff-weaver` the person annotated.
@@ -277,7 +283,12 @@ Tests above for the versions the suite is declared to pass on.
   inside the turn budget, and one that passes it is `UNKNOWN`. The deadline is
   20 seconds since 31 October 2026. At 12, 4 of the first 20 turns with
   `extract-3` passed it in daily use, each a report of more than 130
-  sentences, whose answer can run past 3,000 tokens. Measured, every answer to
-  a report of 120 sentences or more came inside 20 seconds; at half the speed
-  seen, by estimate, about three in four would. See
+  sentences, whose answer can run past 3,000 tokens. Measured then, on
+  `mistral-medium-3.1`, every answer to a report of 120 sentences or more came
+  inside 20 seconds; at half the speed seen, by estimate, about three in four
+  would. The route since 20 November, `mimo-v2.6-pro`, varies in speed within
+  the hour and more from day to day: over the annotated corpus none of its
+  calls passed 20 seconds in two passes, 5 of 81 did in a third, and 28 of 81
+  in a pass on 6 November. In daily use, up to 28 November, 3 of the 158 calls
+  that answered or ran out of time passed it. See
   [docs/DECISIONS.md](docs/DECISIONS.md).
