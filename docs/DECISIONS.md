@@ -6259,7 +6259,7 @@ records, or at least not contradicted by them, or say what GitHub or a commit
 holds, which the table does not reach: their referents are neither a command's
 first word nor a path written, or there are none, or a pull request was typed
 as a file change. Read through, the `NOT_CHECKABLE` show no checkable claim
-typed otherwise, and the steps still to come were typed `intent`. A sixth turn
+typed otherwise, and the steps still to come were typed `intent`. A seventh turn
 came at 11:29 UTC while they were read, with 7 claims, its one `VERIFIED`
 holding and no label taken by C'. `errors.log` has 155 lines. They were judged
 from the session's log, `claims.jsonl` and the history of the note in
