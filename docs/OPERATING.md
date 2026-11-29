@@ -228,14 +228,18 @@ or a terminal session's transcript lasts a month.
 
 Nothing in this repository holds a report's text: the corpus and the holdout are
 distiller's reports, which their annotations and the runs' answers name. A copy
-of distiller's `.claude/claim-ledger/` as it stood on 7 November 2026, its 117
-reports, `claims.jsonl`, `errors.log` and session logs, is kept in
+of distiller's `.claude/claim-ledger/`, its reports, `claims.jsonl`,
+`errors.log` and session logs, is kept in
 `~/code/claim-ledger-corpora/distiller`, with distiller's `claim-ledger.toml`
-and a sha256 manifest. `--root` takes that folder as it takes distiller, except
-where a tool looks among the project's own files. `~/code/claim-ledger-corpora`,
-which also holds `semantic-diff-weaver`'s rebuilt reports and annotations, is a
-git repository of its own, private on GitHub: what changes there is committed
-and pushed there, never here (DECISIONS).
+and a sha256 manifest. It was made on 7 November 2026 and is brought up to date
+from time to time, each time at the user's leave: its `README.txt` gives the
+date of the last copy, what the folder held then and how it was checked, and the
+earlier copies are in that repository's history. `--root` takes that folder as
+it takes distiller, except where a tool looks among the project's own files.
+`~/code/claim-ledger-corpora`, which also holds `semantic-diff-weaver`'s rebuilt
+reports and annotations and the readings of distiller's live verdicts, is a git
+repository of its own, private on GitHub: what changes there is committed and
+pushed there, never here (DECISIONS).
 
 ## Counting what you have
 
