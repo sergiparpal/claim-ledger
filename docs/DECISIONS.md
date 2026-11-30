@@ -6413,3 +6413,47 @@ of the two that do not, the one verified on another run of the command it names
 is found by no pattern, and the one the fallback verified is found. Not checked:
 the old join on these claims, though every deciding record is its own turn's;
 and the band as the Code tab drew it.
+
+Later still, on 30 November, at the user's request, the fifth and sixth turns of
+`b6a7b54c`, which ended at 07:18 and 07:20 UTC the next morning, were read the
+same way. In the fifth the agent found that the pull request had been merged,
+brought `main` up to it and deleted the branch; in the sixth it said the work
+was closed, from what it already knew, with no tool call. Both were answered:
+the hook took 6.8 and 3.6 seconds on reports of 1,048 and 877 characters, and
+the release copy's `band.py` gives each at its `note` level. They hold 17
+claims, 2 `VERIFIED`, 7 `UNSUPPORTED` and 8 `NOT_CHECKABLE`. Both `VERIFIED`
+hold on their own turn's records: a fetch that pruned the remote branch,
+followed by a fast-forward, and the deletion of the merged branch, each matched
+to the command that did it. The fifth turn's three `UNSUPPORTED` are true. Two
+say where a branch stands and that a branch was deleted, and were typed
+`file_changed`, whose records are writes of files, not branches; the third says
+what the fetch showed, but names the fetch without `git`, and a command is
+matched on its first word, so the record of that fetch, which shows it, cannot
+match. In the sixth turn one claim carries the note the join adds under R-6, the
+fifth in real use. It says that a correction stands in two of the project's
+files, and it is true: the third turn's edits wrote it in both. Before 0.3.7 the
+join would have verified it with the third turn's last write of one of the two,
+an edit made a tenth of a second after the one that wrote the correction, which
+says nothing of it. As with the label the exception for a commit kept in
+`bc76487e`, that record is a write of the very file the claim names, so the
+label would not have been a false `VERIFIED` as REQUIREMENTS counts one, though
+its record is not the write the claim describes: a close call, and C' lost it.
+So in real use C' has taken five labels, three of them rightly. Another claim
+says that the agent had checked, in the turn before, what the item it ends
+states: that the count was on `main`, that `main` matched GitHub, that no branch
+or pull request was open, and that a file was empty. The turn before checked the
+first three. Of the pull requests it looked only at the one it had opened, and
+the file had been looked at in the first turn; the transcript holds no other
+command or read in the turn before. All five are true, but the claim of having
+checked them is true only in part. It names no run, so the guide makes it a
+`judgment`; typed `command_run`, it matched no record and stayed `UNSUPPORTED`,
+so the appendix did not vouch for it. The sixth turn's other two `UNSUPPORTED`
+are true and were typed `file_changed`: one says where a note stands, the other
+that a note was left as it was. The `NOT_CHECKABLE` hide no checkable claim, and
+the sixth turn leaves out two lines that lead a list and four items of a list of
+what is left to do, none of them checkable. `misplaced` flags neither label of
+the fifth turn, and its line for mimo is unchanged but for its total.
+`errors.log` still has 155 lines. While they were read, a new session's first
+turn came at 07:28 UTC, with 44 claims; it is unread. Not checked: the old join
+on the claim C' took, though the record its note names is the one that join
+would have used; and the band as the Code tab drew it.
