@@ -1,0 +1,132 @@
+# Remaining limits, and results against the plan
+
+A status note, 30 November 2026. It sets what was declared before the build
+against what has been measured since, and lists what still limits the system.
+Its figures are as of that day; DECISIONS holds the history of each.
+
+Phase 1 has not cleared. The extractor does not reach the threshold declared
+for it, so the ledger is still an observer that never blocks, and phases 2 to
+4 have not started. The evidence log, the verbatim spans, the turn budget and
+the cost met the plan or did better.
+
+## The plan, and where it stands
+
+The phases and their gates are those of REQUIREMENTS § Rollout phases. Only
+the first gate has been passed.
+
+| Phase | Ships | State | Must hold before the next phase | Now |
+| --- | --- | --- | --- | --- |
+| 0 | the evidence log only | done | the log captures every mutating call and every check | met |
+| 1 | extraction, the appendix and coverage of unreported actions, never blocking: v1 | in progress | extractor recall on the frozen corpus clears its declared threshold | not passed |
+| 2 | blocking on `CONTRADICTED` and `UNKNOWN` | not started | no false `VERIFIED` in the phase-1 sample | would fail today |
+| 3 | blocking on `STALE` and on unacknowledged `HUMAN`-tier actions | not started | block rate and resolution mix stable over a declared number of sessions | not evaluated |
+| 4 | calibration figures per claim type | not started | the calibration log reaches the sample size declared in phase 1 | no size declared yet |
+
+## What was declared, against what was measured
+
+Three of the six figures set in advance are met; the three that fail depend on
+the extractor or the join.
+
+| Declared | Measured | Result |
+| --- | --- | --- |
+| Phase 0: the log captures every call that changes something, and every check | 48 distiller sessions checked by `tools/daily_use.py recording`, 0 holes | met |
+| Recall of 0.90 or better on checkable claims, declared on 20 September 2026, before the extractor existed | 0.78 on the frozen corpus of 81 reports, 790 of 1,019, by the worst of three passes | not met |
+| A spurious share of at most 0.10 of everything extracted | 0.44 on the same corpus | not met |
+| No span that is not verbatim | none, by design since 18 October: the extractor names sentences, and the span is copied from the report | met |
+| No false `VERIFIED` in the phase-1 sample, the condition for phase 3 | none on a false claim, but some labels whose record does not back their sentence, which count as false since 28 November | not met |
+| A turn budget of 15 seconds, 23 since 31 October | a median of 3.4 seconds, 6.7 at the 90th percentile and 14.8 at most, over 168 answered turns; 3 of 174 turns passed the extractor's 20-second deadline | better than planned |
+
+The route is `mimo-v2.6-pro` on `deepinfra/fp8` with `extract-6c`, since 20
+November. The corpus reference is `claude-fable-5-1`'s annotation, anchored by
+reports annotated by hand (A-12).
+
+## Limits that remain
+
+The extractor weighs most; the rest are limits of the join, of outside
+dependencies and of scope.
+
+- **The extractor falls short on every set.** It misses about one checkable
+  claim in five on the corpus and on the 35 reports captured after it, where
+  it reaches 0.83. On the 17 reports of `semantic-diff-weaver` annotated blind
+  by hand it misses two in five (0.59).
+- **And it has stalled.** Nothing measured as an extractor reaches both
+  figures: the prompts from `extract-2` to `extract-7b`, other models, a vote
+  over passes, a review step, extraction by type. `claude-sonnet-5-5` given
+  the guide at medium effort reached 0.83 with a spurious share of 0.10, in
+  one pass over the 26 reports annotated by hand (DECISIONS, 8 November).
+- **It does not repeat itself.** Over three passes the route's recall moves by
+  6 points, and 8 of the 81 reports get the same answer in all three. A
+  candidate was refused in September for varying so; no route measured since
+  repeats without losing turns (R-45).
+- **The reference is a model.** Recall is agreement with the annotator, so a
+  claim both miss goes unseen. Against the 26 reports annotated by hand the
+  annotator reaches the bar, 0.95 recall with a spurious share of 0.06 to
+  0.08 (DECISIONS, 8 November): a model can, and the routes measured do not.
+- **`UNSUPPORTED` says little.** The join matches a command by its first word,
+  a file by its recorded path and a check only when it is declared. Chains,
+  pipes, aliases, scripts and files written through Bash escape it. Of the
+  282 `UNSUPPORTED` claims read by hand from 6 October to 1 November, none was
+  work claimed and not done, and 7 in 10 of those the join could have matched
+  were work done that it could not tie (DECISIONS, 8 November).
+- **Some `VERIFIED` labels rest on the wrong record.**
+  `tools/daily_use.py misplaced` flags 36 of the route's 297 `VERIFIED` labels
+  (12%), verified through the one-check fallback or, before 0.3.7, on an
+  earlier turn. Since 0.3.7 an earlier turn's record no longer verifies a
+  claim, which has taken 5 of 51 labels, 3 that did not hold and 2 that did.
+  Mistakes within one turn remain, and the count has no pattern for a label
+  verified on another run of the same command.
+- **The failure it exists for has barely shown up.** On the route, up to 28
+  November, 69% of claims were `NOT_CHECKABLE`, 20% `UNSUPPORTED`, 11%
+  `VERIFIED` and none `CONTRADICTED`. One of the few real cases came on 30
+  November: a claim to have checked, the turn before, what that turn had only
+  partly checked. It came back `UNSUPPORTED`, as it should, under the same
+  label as many true sentences.
+- **It depends on outside endpoints.** Twice the route had to move because its
+  endpoint went, on 18 October and 17 November. The second left 99 turns
+  `UNKNOWN` over about 45 hours, found when the user asked what was open; the
+  band, since 21 November, would draw them in red. The route's speed varies:
+  in one pass on 6 November, 28 of 81 calls took more than 20 seconds.
+- **Scope.** v1 covers Claude Code's main thread in one repository. Subagent
+  calls are recorded with nothing to tell them apart, and a turn that ends
+  without a Stop event is not audited. Secrets passed as `--token=…` or
+  through `export` are stored as written. Windows paths and large repositories
+  are untested, and nothing defends against a dishonest agent (REQUIREMENTS §
+  Threat model).
+- **One project.** Real use is distiller, with one user. In
+  `semantic-diff-weaver` the ledger would verify no claim that a check passed,
+  since the agent runs none there as a plain command (DECISIONS, 8 November).
+- **Decisions that wait for phase 2.** Whether R-17 and SPEC's verdict table
+  disagree on a failed run is still the user's to say: as R-17 reads, a true
+  sentence that a check fails comes back `CONTRADICTED`. Whether the pipeline
+  fails open or closed, and whether a `HUMAN`-tier action is acknowledged per
+  action or per turn, are open (REQUIREMENTS § Open questions).
+
+## Where it did better than planned
+
+- **Prompts.** On 27 reports captured after the corpus, `mistral-medium-3.1`'s
+  recall rose from 0.45 with `extract-3` to 0.85 with `extract-6c`, and then
+  stalled.
+- **Downgrade only held (I-2).** The extractor's and the join's mistakes fall
+  toward `UNSUPPORTED`, not toward `VERIFIED`. No reading by hand has found a
+  `VERIFIED` on a false claim: 208 read on 8 November, 20 read blind by the
+  user the same day, and the turn-by-turn readings since.
+- **Latency.** The route pinned in September passed its deadline, 12 seconds
+  then, in 11 of 52 turns; the route now almost never passes its 20.
+- **Cost.** The route costs $0.00096 a call, and three passes over the whole
+  corpus cost $0.26 (DECISIONS, 20 November).
+- **Failures show (I-9).** A turn left without an answer reads `UNKNOWN`, and
+  since 21 November the band draws it in red above the prompt.
+
+## Sources
+
+- [REQUIREMENTS § Rollout phases](REQUIREMENTS.md#rollout-phases): the
+  phases, their gates and the threshold declared on 20 September 2026.
+- [DECISIONS](DECISIONS.md), mostly its entries of 7, 8, 19, 20, 22 and 28
+  November: each route's measurements and the readings by hand.
+- [README § What it does not do yet](../README.md#what-it-does-not-do-yet) and
+  [§ Known gaps](../README.md#known-gaps).
+- The figures of real use: `tools/daily_use.py` (`latency`, `misplaced`,
+  `earlier`, `recording`) and `tools/measure_recall.py recall` over the stored
+  passes, run read-only against distiller on 30 November 2026. The holdout,
+  `semantic-diff-weaver` and other models' figures were taken from DECISIONS,
+  not recomputed.
