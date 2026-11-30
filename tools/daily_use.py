@@ -7,6 +7,7 @@
     python3 tools/daily_use.py defects [--root PROJECT] [--spans]
     python3 tools/daily_use.py referents [--root PROJECT]
     python3 tools/daily_use.py misplaced [--root PROJECT] [--labels FILE]
+    python3 tools/daily_use.py earlier [--root PROJECT] [--since TS] [--labels FILE] [--spans]
 
 `recording` sets every tool call in a session's Claude Code transcript beside
 the session's evidence log. A call the recorder's matcher covers that left no
@@ -75,12 +76,25 @@ and, in the reading of 8 November 2026,
 claim denying a write verified on a write to the same file. A claim whose
 record the log no longer holds is counted apart.
 
+`earlier` lists the claims the join made `UNSUPPORTED` because only a record
+of an earlier turn would have verified them: the labels 0.3.7 takes away in
+daily use, now that R-6 counts such a record against a claim, never for it.
+join.py writes its note after such a claim's scope, so they are read off
+claims.jsonl as recorded, and no join is replayed. claims.jsonl does not say
+which version recorded a row, so --since TS, the time the project's release
+copy moved to 0.3.7, counts only the claims recorded from TS on, and the
+`VERIFIED` ones among them, to give the share taken of what an earlier join
+would have verified, which is those two together. With --labels FILE each is
+set against a reading by hand in `misplaced`'s words, said of the `VERIFIED`
+an earlier join would have given it: `ok` for one that would have held, so a
+label lost, and any other for one that would not have, so rightly taken.
+
 Transcripts are read from where Claude Code keeps them for PROJECT, or from
 --transcripts. Nothing is written anywhere.
 
-`verdicts` and `defects` print the extractor's spans only with --spans:
-without it, `verdicts` shows claim ids, referents and the record that decided,
-and `defects` only the text that changed. A report read beside the extractor's
+`verdicts`, `defects` and `earlier` print the extractor's spans only with
+--spans: without it, `verdicts` and `earlier` show claim ids, referents and the
+record that decided, and `defects` only the text that changed. A report read beside the extractor's
 list is annotated against it (docs/ANNOTATING.md), so ask for the spans on
 reports already annotated, or knowingly.
 """
@@ -96,6 +110,7 @@ import statistics
 import sys
 from collections import Counter, defaultdict
 from collections.abc import Iterable, Mapping, Sequence
+from datetime import datetime
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[1]
@@ -112,6 +127,9 @@ SIZES = ((0, 3000), (3000, 6000), (6000, 10000), (10000, 1_000_000))
 LABELS = ("ok", "plan", "desc", "fallback", "alias",   # what a reading by hand may say
           "other-hand", "other-run", "neg")
 FLAGGED = {"fallback", "earlier"}                      # the patterns the count stands on
+#: What join.py writes after the scope of a claim that only a record of an
+#: earlier turn would verify (R-6), and after no other.
+EARLIER_SUFFIX = "; " + join.EARLIER_NOTE
 
 
 class LabelError(Exception):
@@ -538,6 +556,99 @@ def _hand_labels(path: Path) -> dict[str, str]:
     return found
 
 
+def earlier(args) -> int:
+    labels = _hand_labels(args.labels) if args.labels else None
+    since = args.since or ""
+    claims = [row for row in _claim_rows(args.root) if row.get("row") == "claim"
+              and str(row.get("ts", "")) >= since]
+    taken = [row for row in claims if _taken(row)]
+    print("claims the join made UNSUPPORTED because only a record of an earlier turn would "
+          "verify them (R-6, since 0.3.7)" + (f", recorded from {since} on" if since else "")
+          + f": {len(taken)}" + (f", in {_turns(taken)}" if taken else ""))
+    routes = defaultdict(list)
+    for row in claims if since else taken:
+        route = row.get("route") or {}
+        routes[(route.get("model", "?"), route.get("prompt_version", "?"))].append(row)
+    for (model, prompt), group in sorted(routes.items(), key=lambda kv: min(
+            str(row.get("ts", "")) for row in kv[1])):
+        mine = [row for row in group if _taken(row)]
+        days = sorted(str(row.get("ts", ""))[:10] for row in group)
+        kinds = Counter(str(row.get("type")) for row in mine)
+        took = f"{len(mine)} taken" + (
+            f" in {_count(len({_turn_of(row) for row in mine}), 'turn')} ("
+            + ", ".join(f"{kind} {n}" for kind, n in sorted(kinds.items())) + ")"
+            if mine else "")
+        if not since:
+            print(f"  {model}, {prompt}, {days[0]} to {days[-1]}: {took}")
+            continue
+        verified = sum(1 for row in group if row.get("verdict") == join.VERIFIED)
+        would = verified + len(mine)        # C' moves only labels the table would verify
+        print(f"  {model}, {prompt}, {days[0]} to {days[-1]}, "
+              f"{_count(len({_turn_of(row) for row in group}), 'turn')}: {verified} VERIFIED, "
+              f"{took}" + (f", so {len(mine)} of the {would} an earlier join would have "
+                           f"verified ({len(mine) / would:.0%})" if would else ""))
+    if labels is not None:
+        _set_against(taken, labels, args.labels)
+    for row in taken:
+        said = ("" if labels is None else f"  read: {labels[row['claim_id']]}"
+                if row["claim_id"] in labels else "  not read")
+        print(f"  {row['claim_id']}  {row.get('type')}  referents {row.get('referents')}{said}")
+        print(f"      {str(row['scope'])[:-len(EARLIER_SUFFIX)]}")
+        if args.spans:
+            print(f"      {row.get('span')!r}")
+    return 0
+
+
+def _taken(row: Mapping) -> bool:
+    """Whether the join made this claim UNSUPPORTED for want of a record of its
+    own turn, a record of an earlier one being all that would verify it."""
+    return (row.get("verdict") == join.UNSUPPORTED
+            and str(row.get("scope") or "").endswith(EARLIER_SUFFIX))
+
+
+def _set_against(taken: Sequence[Mapping], labels: Mapping[str, str], path: Path) -> None:
+    """How the labels the join took away fare against a reading by hand, read as
+    said of the VERIFIED an earlier join would have given them."""
+    read = [labels[row["claim_id"]] for row in taken if row["claim_id"] in labels]
+    wrong = Counter(label for label in read if label != "ok")
+    stray = sorted(set(labels) - {row["claim_id"] for row in taken})
+    print(f"against {path.name}, said of the VERIFIED an earlier join would have given: "
+          f"{len(read)} of the {len(taken)} read by hand; {sum(wrong.values())} would not "
+          "have held"
+          + (" (" + ", ".join(f"{k} {n}" for k, n in wrong.most_common()) + ")" if wrong else "")
+          + f", so rightly taken, and {read.count('ok')} would have held, so lost")
+    print(f"  not read by hand: {len(taken) - len(read)}")
+    if stray:
+        print(f"  labels naming no claim counted here: {len(stray)}"
+              + "".join(f"\n    {claim_id}" for claim_id in stray))
+
+
+def _moment(text: str) -> str:
+    """A time given on the command line, written as every record and claim row
+    writes one, so that the two compare as strings."""
+    try:
+        moment = datetime.fromisoformat(text)
+    except ValueError:
+        moment = None
+    if moment is None or moment.tzinfo is None:
+        raise argparse.ArgumentTypeError(
+            f"{text!r} wants a time with its zone, as 2026-11-28T12:24:24Z")
+    return record.iso(moment)
+
+
+def _turn_of(row: Mapping) -> tuple:
+    return (row.get("session"), row.get("turn_number"))
+
+
+def _turns(rows: Sequence[Mapping]) -> str:
+    return (f"{_count(len({_turn_of(row) for row in rows}), 'turn')} of "
+            f"{_count(len({row.get('session') for row in rows}), 'session')}")
+
+
+def _count(n: int, word: str) -> str:
+    return f"{n} {word}{'' if n == 1 else 's'}"
+
+
 def defects(args) -> int:
     rows = [row for row in _claim_rows(args.root) if row.get("row") == "defect"]
     kinds = Counter()
@@ -789,12 +900,19 @@ def main(argv: Sequence[str]) -> int:
     common(counted)
     counted.add_argument("--labels", type=Path,
                          help="a reading by hand to set the patterns against")
+    took = commands.add_parser("earlier",
+                               help="claims R-6 made UNSUPPORTED: the labels 0.3.7 takes away")
+    common(took, spans=True)
+    took.add_argument("--since", type=_moment, metavar="TS",
+                      help="count only claims recorded from TS on, when 0.3.7 came in")
+    took.add_argument("--labels", type=Path,
+                      help="a reading by hand to set the claims taken against")
 
     args = parser.parse_args(list(argv[1:]))
     try:
         return {"recording": recording, "latency": latency, "verdicts": verdicts,
                 "defects": defects, "referents": referents,
-                "misplaced": misplaced}[args.command](args)
+                "misplaced": misplaced, "earlier": earlier}[args.command](args)
     except (OSError, config.ConfigError, evidence.EvidenceError, turn.TurnError,
             LabelError) as e:
         print(e, file=sys.stderr)

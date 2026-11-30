@@ -8,8 +8,9 @@ hook, a turn summed up under a configuration its session did not open with or
 timed though it was not answered, a verdict candidate missed, a pattern of
 misplaced verdicts read off a record other than the one that decided the
 claim or off a turn told otherwise than the join tells it, a reading by hand
-misread, and a span shown to someone who did not ask for spans. Every project
-and transcript here is built in a temporary folder.
+misread, a label the join took away under R-6 missed or set beside the claims
+of another time, and a span shown to someone who did not ask for spans. Every
+project and transcript here is built in a temporary folder.
 """
 
 import contextlib
@@ -22,7 +23,7 @@ import unittest
 from datetime import datetime, timezone
 from pathlib import Path
 
-from ledger import evidence, record, turn
+from ledger import calibration, config, evidence, join, record, schema, turn
 
 REPO = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(REPO / "tools"))
@@ -496,6 +497,129 @@ class MisplacedTest(DailyUseCase):
         for args in (["misplaced"], ["misplaced", "--labels", self.labels(label)]):
             _, shown = self.run_tool(*args)
             self.assertNotIn(self.SPAN, shown)
+
+
+class EarlierTest(DailyUseCase):
+    """Claims as 0.3.7 records them, three of them made UNSUPPORTED under R-6, and
+    so carrying the join's note after their scope, beside one recorded before."""
+
+    MIMO = {"model": "xiaomi/mimo-v2.6-pro", "prompt_version": "extract-6c+bf5a552b"}
+    OTHER = {"model": "mistralai/mistral-medium-3-5", "prompt_version": "extract-6c+bf5a552b"}
+    RAN, SHIPPED = "2026-11-28T12:00:00.000Z", "2026-11-28T12:24:24.000Z"
+    SPAN = "Los tests pasan."
+
+    def setUp(self):
+        super().setUp()
+        ran, note = f"pytest ok at {self.RAN}", f"; {join.EARLIER_NOTE}"
+        self.claims(
+            self.claim(1, 0, "VERIFIED", ran, ts="2026-11-28T12:00:30.000Z"),  # before 0.3.7
+            self.claim(2, 0, "UNSUPPORTED", ran + note, ts=self.SHIPPED),       # taken, on the dot
+            self.claim(2, 1, "UNSUPPORTED", None, "command_run", ["git status"]),
+            self.claim(2, 2, "UNSUPPORTED", f"src/app.py written failed at {self.RAN}",
+                       "file_changed", ["src/app.py"]),
+            self.claim(2, 3, "STALE", f"{ran}; src/app.py was written after it"),
+            self.claim(2, 4, "VERIFIED", ran),
+            self.claim(2, 5, "UNSUPPORTED", f"src/app.py written ok at {self.RAN}{note}",
+                       "file_changed", ["src/app.py"]),                         # taken
+            self.claim(3, 0, "UNSUPPORTED", f"git status ok at {self.RAN}{note}", "command_run",
+                       ["git status"], session=EARLIER),                         # taken
+            self.claim(3, 1, "VERIFIED", ran, session=EARLIER),
+            self.claim(4, 0, "VERIFIED", ran, session=EARLIER, route=self.OTHER))
+
+    def claim(self, number, index, verdict, scope, kind="suite_passed", referents=("pytest",),
+              *, session=SESSION, route=MIMO, ts=None):
+        return {"row": "claim", "ts": ts or f"2026-11-29T10:0{number}:30.000Z",
+                "session": session, "turn_number": number,
+                "claim_id": f"{session}-{number}-{index}", "span": self.SPAN, "type": kind,
+                "referents": list(referents), "verdict": verdict, "scope": scope,
+                "position": 1, "route": route}
+
+    def labels(self, *lines):
+        path = self.project / "labels.jsonl"
+        path.write_text("".join(f"{json.dumps(line)}\n" for line in lines), encoding="utf-8")
+        return str(path)
+
+    def test_only_the_claims_carrying_the_joins_note_are_taken(self):
+        code, shown = self.run_tool("earlier")
+        self.assertEqual(code, 0)
+        self.assertIn("(R-6, since 0.3.7): 3, in 2 turns of 2 sessions\n"
+                      "  xiaomi/mimo-v2.6-pro, extract-6c+bf5a552b, 2026-11-28 to 2026-11-29: "
+                      "3 taken in 2 turns (command_run 1, file_changed 1, suite_passed 1)\n",
+                      shown)
+        for listed in (f"{SESSION}-2-0  suite_passed  referents ['pytest']\n"
+                       f"      pytest ok at {self.RAN}\n",
+                       f"{SESSION}-2-5  file_changed  referents ['src/app.py']\n"
+                       f"      src/app.py written ok at {self.RAN}\n",
+                       f"{EARLIER}-3-0  command_run  referents ['git status']\n"
+                       f"      git status ok at {self.RAN}\n"):
+            self.assertIn(listed, shown)
+        for other in ("1-0", "2-1", "2-2", "2-3", "2-4"):
+            self.assertNotIn(f"{SESSION}-{other}", shown)
+        for other in ("3-1", "4-0"):
+            self.assertNotIn(f"{EARLIER}-{other}", shown)
+        self.assertNotIn(join.EARLIER_NOTE, shown)     # the first line says it for them all
+
+    def test_since_sets_the_taken_beside_what_an_earlier_join_would_have_verified(self):
+        code, shown = self.run_tool("earlier", "--since", "2026-11-28T12:24:24Z")
+        self.assertEqual(code, 0)
+        self.assertIn(f"recorded from {self.SHIPPED} on: 3, in 2 turns of 2 sessions", shown)
+        # the VERIFIED claim of turn 1 came before, and the one taken on the dot does not
+        self.assertIn("  xiaomi/mimo-v2.6-pro, extract-6c+bf5a552b, 2026-11-28 to 2026-11-29, "
+                      "2 turns: 2 VERIFIED, 3 taken in 2 turns (command_run 1, file_changed 1, "
+                      "suite_passed 1), so 3 of the 5 an earlier join would have verified (60%)\n"
+                      "  mistralai/mistral-medium-3-5, extract-6c+bf5a552b, 2026-11-29 to "
+                      "2026-11-29, 1 turn: 1 VERIFIED, 0 taken, so 0 of the 1 an earlier join "
+                      "would have verified (0%)\n", shown)
+
+    def test_the_taken_are_set_against_a_reading_by_hand(self):
+        code, shown = self.run_tool("earlier", "--labels", self.labels(
+            {"claim_id": f"{SESSION}-2-0", "label": "ok"},
+            {"claim_id": f"{EARLIER}-3-0", "label": "other-run"},
+            {"claim_id": f"{SESSION}-2-4", "label": "ok"}))
+        self.assertEqual(code, 0)
+        for line in ("against labels.jsonl, said of the VERIFIED an earlier join would have "
+                     "given: 2 of the 3 read by hand; 1 would not have held (other-run 1), so "
+                     "rightly taken, and 1 would have held, so lost\n"
+                     "  not read by hand: 1\n"
+                     f"  labels naming no claim counted here: 1\n    {SESSION}-2-4\n",
+                     f"{SESSION}-2-0  suite_passed  referents ['pytest']  read: ok\n",
+                     f"{EARLIER}-3-0  command_run  referents ['git status']  read: other-run\n",
+                     f"{SESSION}-2-5  file_changed  referents ['src/app.py']  not read\n"):
+            self.assertIn(line, shown)
+
+    def test_spans_are_shown_only_when_asked_for(self):
+        _, shown = self.run_tool("earlier")
+        self.assertNotIn(self.SPAN, shown)
+        _, shown = self.run_tool("earlier", "--spans")
+        self.assertIn(f"      git status ok at {self.RAN}\n      {self.SPAN!r}\n", shown)
+
+    def test_a_time_without_its_zone_is_refused(self):
+        for given in ("2026-11-28T12:24:24", "28 November"):
+            told = io.StringIO()
+            with contextlib.redirect_stderr(told), self.assertRaises(SystemExit) as stopped:
+                self.run_tool("earlier", "--since", given)
+            self.assertEqual(stopped.exception.code, 2)
+            self.assertIn(f"{given!r} wants a time with its zone", told.getvalue())
+
+    def test_a_claim_the_join_itself_took_is_found(self):
+        # Judged by the join and written by calibration.py, as the hook does: the
+        # note is read as join.py writes it, not as a test copies it.
+        shutil.copy(REPO / "claim-ledger.toml", self.project / "claim-ledger.toml")
+        cfg = config.load(self.project / "claim-ledger.toml")
+        self.record(SESSION, "toolu_1", command="git status", turn_id="t5", turn_number=5,
+                    ts_end=self.RAN)
+        claim = schema.Claim("Miré git status.", "command_run", ("git status",),
+                             schema.Provenance(self.MIMO["prompt_version"], self.MIMO["model"],
+                                               "https://openrouter.ai/api/v1", "DeepInfra"))
+        judged = join.judge([claim], evidence.read(evidence.session_log(self.project, SESSION)),
+                            cfg=cfg, root=self.project, own=[])
+        calibration.append(self.project, calibration.rows(
+            judged, (), session=SESSION, turn_id="t6", turn_number=6,
+            now=datetime(2026, 11, 30, 10, 0, tzinfo=timezone.utc)))
+        _, shown = self.run_tool("earlier")
+        self.assertIn(": 4, in 3 turns of 2 sessions", shown)
+        self.assertIn(f"{SESSION}-6-0  command_run  referents ['git status']\n"
+                      f"      git status ok at {self.RAN}\n", shown)
 
 
 class DefectsTest(DailyUseCase):

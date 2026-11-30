@@ -6457,3 +6457,41 @@ the fifth turn, and its line for mimo is unchanged but for its total.
 turn came at 07:28 UTC, with 44 claims; it is unread. Not checked: the old join
 on the claim C' took, though the record its note names is the one that join
 would have used; and the band as the Code tab drew it.
+
+Later still, on 30 November, at the user's request, a count took over from the
+readings for what C' takes, as one did on 20 November for the labels that do not
+hold (§ A count takes over from the readings…). `tools/daily_use.py earlier`
+lists the claims the join made `UNSUPPORTED` because only a record of an earlier
+turn would have verified them. The join writes its note after such a claim's
+scope, so they are read off `claims.jsonl` as recorded, and no join is replayed.
+`claims.jsonl` does not say which version wrote a row, so `--since` takes the
+time the release copy moved to 0.3.7 and counts only what came after, with the
+`VERIFIED` labels beside them; since C' moves only a label the table would
+verify, the two together are what the old join would have verified. With
+`--labels` each claim is set against a reading by hand in `misplaced`'s words,
+said of the `VERIFIED` the old join would have given it: `ok` for one that would
+have held, so a label lost, and any other for one that would not have, so
+rightly taken; and it says how many are still unread, which are the only ones
+left to read. Six tests are new. One judges a claim with the join itself and
+writes its row as the hook does, so that the note looked for is the one
+`join.py` writes; five of the six fail when the note looked for is another, and
+two when the time given to `--since` is compared as typed. The suite gives 548
+OK on 3.11 to 3.14, and the README names the command. Run on distiller with
+`--since 2026-11-28T12:24:24Z`, it finds the five labels the readings above
+found, and no other: two in the fourth turn of `6c3dfbe8`, two in the second and
+fifth turns of `bc76487e`, and one in the sixth turn of `b6a7b54c`. The two
+turns of `738230e0`, which ended at 07:28 and 07:36 UTC and are unread, hold
+none. Since the ship 25 turns in four sessions hold 441 claims, 46 of them
+`VERIFIED`, and C' took 5 of the 51 labels the old join would have given, a
+tenth, as in the replay, where it took 25 of mimo's 243 up to the review. The
+readings above, written out as `labels-earlier.jsonl` beside the other readings
+in the private repository, give 3 that would not have held, 2 reached through
+the alias of `gitleaks` and 1 on another run of the command it names, and 2 that
+would have held, so lost; none is unread. A turn now needs reading for C' only
+when the count lists a label not yet read. The count does not replace the
+readings of the `VERIFIED` labels that stand: those are `misplaced`'s to count,
+and it has no pattern for a label verified on another run of the command it
+names, like the one in the second turn of `b6a7b54c`. It touches no file the
+hooks run, so distiller is as it was. Not checked: the private replay was not
+run again; and the count looks for the note as `join.py` words it now, so a
+later change to that wording would hide the claims recorded before it.
