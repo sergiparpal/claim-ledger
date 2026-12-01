@@ -6495,3 +6495,115 @@ names, like the one in the second turn of `b6a7b54c`. It touches no file the
 hooks run, so distiller is as it was. Not checked: the private replay was not
 run again; and the count looks for the note as `join.py` words it now, so a
 later change to that wording would hide the claims recorded before it.
+
+### An outside survey of similar projects, read against the code, leaves test cases, three small changes, and an overclaim the vocabulary does not reach — 1 December 2026
+
+On 1 December the user brought a survey, written by a chatbot, of what
+similar projects do about the limits `docs/limits-and-results.md` lists, and
+asked what of it holds against the code. Only what is worth keeping is written
+down here. Its figures are this file's. Much of what it proposes the ledger
+already does or has measured: each record keeps its `tool_use_id`; a command
+with a shell operator is never a check, so a run piped to `tail` cannot verify
+a suite, and a check is an exact invocation, so a run of part of a suite is
+not one; coverage lists a failed check the report leaves out; the extractor is
+sent the whole report, headings and lead lines included, and showing it which
+lines stand under a run was measured on 8 November (§ Which lines stand under
+a run…); a label whose record does not back its sentence counts as a false
+`VERIFIED` since the user's answer of 28 November; and a turn that ends in
+`StopFailure` is a known gap (SPEC § Hook wiring). Nothing changed.
+
+**Pipes are not where distiller's untied work is.** The survey's first
+proposal was to read pytest's own report, the last event `pytest-reportlog`
+writes (`SessionFinish`, with `exitstatus`), and tie it to its call, so that a
+run piped to `tail` could verify a claim. It aims at `semantic-diff-weaver`,
+where the plugin is not installed (§ Distiller goes on with the observer as it
+is…), and it would mean installing a pytest plugin in the project observed and
+rewriting the agent's commands to add `--report-log`, which an observer does
+not do. In distiller's transcripts up to 8 November, 68% of the commands that
+run a check are plain, and of the 171 unsupported claims that were work done
+(§ Distiller's unsupported claims are work its log cannot tie…), 14 are checks
+run with a pipe, a redirection or a chain. The largest share, 87, are test
+results in sentences that name no suite: in 69 the session had run several
+checks, so the join would not pick one, and in 18 none, and most are results
+of `make test-red`, of mutants or of a reference implementation. `pytest` is
+not one of distiller's declared checks either, which is the user's
+configuration (I-8), not a gap in the log. For `semantic-diff-weaver` the
+cheap route is still the one the entry of 8 November gave: asking the agent,
+in that project's `AGENTS.md`, to run its checks without a pipe (§ In
+semantic-diff-weaver the agent runs no check as a plain command…).
+
+**The overclaim the ledger exists for can land in `NOT_CHECKABLE`.** The one
+claim of real use to overstate a check, in the sixth turn of `b6a7b54c`, read
+on 30 November (§ The band is looked at…), came back `UNSUPPORTED` only
+because it was typed `command_run`. It says the agent had checked, the turn
+before, what its item states, and it names no run, so by the guide it is a
+`judgment`, which is never checked and is counted, not listed. A claim of
+having checked something that names no run is the optimistic report of
+REQUIREMENTS § Threat model, and no type of the vocabulary carries it:
+`behaviour_checked` was left out on purpose (REQUIREMENTS § Definitions). Nor
+can real use say how often the ledger catches such claims, since none of the
+282 `UNSUPPORTED` claims read up to 1 November was work claimed and not done.
+What could measure it is a contrast set: pairs of reports over one recorded
+trace that differ in one claim, such as part of the suite passed against the
+whole suite passed, the first attempt failed against the last one failed, the
+check ran against the check is still to run, and checked against checked in
+part. For the join they are fixtures with no model call, so they can sit in
+the suite; for the extractor they need the route, so they go with
+`tools/measure_route.py`.
+
+**Where its cases can come from.** `VectorInstitute/backcheck` (Apache-2.0,
+read-only since 24 October 2026) reads Claude Code's transcripts with no model
+and parses each runner's output, since transcripts hold no exit codes. Its
+tests hold cases a contrast set can take: a linter's "All checks passed!"
+taken as the test run's evidence
+(`each_check_is_parsed_against_its_own_output`), runs of part of a suite (`-k`,
+a node id, a named file) and wrappers (`uv run`, `poetry run`, `python -m`).
+`cobusgreyling/claim-ledger` (MIT, four commits on 21 October 2026, under this
+project's name) ships nine transcripts with twelve claims, under the verdicts
+`inflated`, `late` and `omitted`. Of these, `omitted` is the ledger's coverage
+already, and `late` does not arise in that form, since the ledger reads only
+the report that ends the turn; `inflated`, a count higher than the output
+gives, would be new, and needs the output, which R-7 keeps out of the log.
+
+**A piped run's outcome is the pipeline's.** A `command_run` claim is matched
+on its first word, so "I ran pytest" is `VERIFIED` against `pytest -q 2>&1 |
+tail -5`, and its scope reads `ok`, which is `tail`'s exit: checked on 1
+December with `join.names_command` and `join._scope` on a record made by hand.
+The verdict is right, since the claim is that it ran, but the scope can be
+read as the tests passing. A scope that named every run of the command in the
+turn, each with its outcome, would also let a reader find the run that a claim
+about a first attempt describes when its label rests on a later one (§ No
+verified claim of real use read is false…), a case `misplaced` has no pattern
+for. Either change touches `join.py`, which is frozen, and is the user's to
+decide.
+
+**Three small changes outside the frozen files.** The recorder masks the value
+of a leading `NAME=value` only; masking the value of `--token=…`,
+`--password=…`, `export NAME=…`, `env NAME=…` and an assignment after `&&`
+would close README § Known gaps' entry on secrets and keep the command, which
+every scope needs (I-4). Claude Code fires `StopFailure` instead of `Stop`
+when a turn ends on an API error, with `error`, an optional `error_details`
+and an optional `last_assistant_message`, and ignores what the hook returns
+but `terminalSequence`: a handler could record the turn and capture its
+report, so that it counts as `UNKNOWN` in the figures, but it could show
+nothing, and the band already says when a turn left no appendix. A user's
+interrupt fires no `Stop`, and the reference ties `StopFailure` to API errors
+only. The reference also lists `agent_id` and `agent_type` among the common
+input fields when a hook fires inside a subagent; recording them would tell a
+subagent's calls from the main thread's (README § Known gaps), but subagent
+turns are out of scope in v1 (REQUIREMENTS § Scope), so that one is the
+user's to decide.
+
+Set aside, with their reasons: tracing the agent's processes to tie a file to
+the Bash command that wrote it, for 7 of the 171, when freshness already reads
+mtimes; a file-system monitor for large trees, with no slowness measured, a
+median of 3.4 seconds a turn; and a local extractor of patterns as a fallback
+when the endpoint goes, which would put two routes in one sample, when what
+failed in the outage of 17 November was that nobody saw the 99 `UNKNOWN`
+turns, which the band answers. Not checked: the survey's other sources,
+OverclaimBench, named without a link, Claimify, FEVER's scorer,
+OpenTelemetry's redaction processor and persistent queue, ReproZip and Git's
+fsmonitor, were not read; backcheck, `cobusgreyling/claim-ledger`,
+`pytest-reportlog` and the hooks reference were read through agents, and none
+was run; whether `agent_id` reaches `PostToolUse` inside a subagent was not
+seen in a real payload; and no figure was recomputed.
