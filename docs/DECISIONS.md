@@ -6496,6 +6496,43 @@ hooks run, so distiller is as it was. Not checked: the private replay was not
 run again; and the count looks for the note as `join.py` words it now, so a
 later change to that wording would hide the claims recorded before it.
 
+Later still, on 1 December, the count listed three labels not yet read, all
+in session `b1ce68ce`, whose third, fourth and fifth turns ended at 15:55,
+16:30 and 16:33 UTC. At the user's word Claude read them against the
+session's log, its transcript and the captured reports. The third turn
+committed the second turn's edits, and one of its claims says that the
+pre-commit hook passed at that commit. It is true: the commit's output shows
+the hook that looks for secrets passing. The old join would have verified it
+on the second turn's `make verify`, reached only through the alias of
+`gitleaks`, so C' took it rightly, as it took the two of `6c3dfbe8` and
+`bc76487e`. A claim of the fourth turn says that after a fetch the agent
+fast-forwarded `main` to the merge of its pull request. That is true too, and
+the turn did it at 16:30 UTC, but in a chain led by `gh`, and a command is
+matched on its first word, so the turn's own record could not match. The old
+join would have verified it on the second turn's fetch, about 45 minutes
+earlier and before the pull request existed, which brought nothing new:
+another run of the command, so taken rightly. The fifth turn ran no command.
+One of its claims says that what is left for later stands in one of the
+project's files, and lists three items the second turn had written there. It
+is true: the second turn wrote them in two edits a tenth of a second apart,
+the third committed them, and the merge brought them to `main` as written.
+The old join would have verified it on the later of the two edits, which
+wrote two of the three items, so the label would have held, and C' lost it,
+as it lost the one of the sixth turn of `b6a7b54c`, whose record said less of
+its claim. The readings of 20 November marked some sentences that say what a
+file holds as descriptions that do not hold; this one follows the reading of
+30 November, the latest in the same file. So in real use C' has taken eight
+labels, five of them rightly, three reached through the alias of `gitleaks`
+and two on another run of the command they name, and lost three. All three
+claims read here are true. Since the ship 34 turns in six sessions hold 698
+claims, 77 of them `VERIFIED`, and C' took 8 of the 85 labels the old join
+would have given, 9%. `labels-earlier.jsonl` in the private repository gains
+the three readings, and `tools/daily_use.py earlier` lists none unread.
+`errors.log` still has 155 lines. Not checked: the other `VERIFIED` labels of
+those turns, which are `misplaced`'s to count; the band as the Code tab drew
+them; and the first turn of a later session, which ended at 19:55 UTC, which
+C' cannot touch, since a first turn has no earlier one, and which is unread.
+
 ### An outside survey of similar projects, read against the code, leaves test cases, three small changes, and an overclaim the vocabulary does not reach — 1 December 2026
 
 On 1 December the user brought a survey, written by a chatbot, of what
