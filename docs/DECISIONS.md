@@ -7630,3 +7630,71 @@ the 29 claims chains would newly match, read but not all judged; whether a
 referent's part in its sentence, which the `file_changed` losses turn on, can
 be asked for at all without a sixth field; and the 25 `file_changed` labels the
 rule takes, of which 7 were read under mimo and 18 were not.
+
+### Asked for the kinds, the route finds as much on the frozen corpus and answers past the deadline far more often — 2 December 2026
+
+The entry above left `extract-6c-kinds` on the frozen corpus as the measurement
+the rest waits on, since a prompt that splits sentences differently moves the
+figures phase 1 is judged by. At the user's word it ran the same evening, in the
+copy of the tree, with the key loaded from the user's own environment file into
+the run's process alone: `tools/measure_route.py run`, the route file of 20
+November, `corpus/routes/mimo-v2.6-pro.toml` (sha256 `9ad48a03de95`, unchanged),
+the default seed, a wall clock of 150 seconds, three passes over the 81 reports
+of `corpus/annotations.jsonl` and the fixed report every tenth call, 269 calls
+from 21:00 to 22:06 UTC. A kinds list that does not pair one kind with each
+referent was dropped from its claim rather than refused, since a claim without
+kinds is judged as before; refusing it would have failed the whole answer and
+mixed the prompt's effect with the copy's strictness. One list of 5,470 was
+dropped. The baseline was scored again the same way first, and gave the figures
+of 20 November to the claim.
+
+| Against `corpus/annotations.jsonl`, 1,019 checkable claims | Recall, each pass | Spurious share, each pass | Turns `UNKNOWN`, of 81 | Over 20 s, of 243 | Three passes |
+| --- | --- | --- | --- | --- | --- |
+| `extract-6c`, 20 November | 0.78, 0.84, 0.81 | 0.44, 0.40, 0.41 | 0, 0, 5 | 5 | $0.26 |
+| `extract-6c-kinds`, 2 December | 0.81, 0.81, 0.80 | 0.42, 0.42, 0.42 | 19, 4, 18 | 38 | $0.38 |
+
+**Over the answers it gives, it finds as much and marks a little less that
+matches nothing.** Its worst pass is 0.80 at 0.42 against 0.78 at 0.44, and its
+passes lie closer together. But recall is counted over the answers a pass got,
+and in its first pass four reports got none: three calls returned HTTP 429 and
+one passed the 150 seconds. Counting those reports as finding nothing, its
+passes are 749, 800 and 812 of 1,019, a worst of 0.735 against 0.775.
+
+**And it answers late four times as often, which is the prompt's and not the
+provider's.** The median first byte is 3.03 seconds against 3.02 on 20 November,
+and the fixed report's 1.70 against 1.53, so the endpoint was no slower. What
+grew is the answer: 983 output tokens at the median against 672, so the time
+after the first byte doubled, 5.08 seconds against 2.55, the 90th percentile of
+a call went from 14.1 to 29.4 seconds, and 38 of 243 answers came past the
+hook's 20 against 5. In the hook each of those turns is `UNKNOWN`: 23% of them
+in the worst pass against 6%. The answers hold as many claims as before, 35 to
+38 to an answered report in every pass of both runs, so on real reports the extra length is
+not more claims but the kinds field itself, sent with every claim.
+
+**Most of what it sends is never read.** A claim with fewer than two referents
+is judged the same with kinds or without: one referent of the kind its type is
+matched on is matched as before, and one of another kind falls back to the rule
+as it is. `judgment` and `intent` read no kind at all. Of mimo's 3,912 claims in
+distiller's log, 245 are of a checkable type with two referents or more, 6% of
+the claims and 660 of the 2,752 referents, 24%; the other three quarters of the
+kinds the prompt asks for change no verdict, and the key the enforced shape
+requires is sent on every claim, the half that names no referent included.
+
+So `extract-6c-kinds` as written is not a candidate for the hook: what it gains
+on the contrast set it would pay for in turns lost to the deadline. A narrower
+prompt that asks for the kinds only on a checkable claim with two referents or
+more, with the field optional in the enforced shape and its absence read as no
+kinds, would send about a quarter of them, and whether it keeps the splitting
+that closed `checked-in-part` is not known. It is not measured, and it is the
+next run if the thread goes on. The schema change stands as the entry above
+left it: inert until a route fills it.
+
+No turn of distiller ended while the run went on, and `errors.log` stayed at 156
+lines. Nothing in `src/`, the prompt, the schema, the join or the tests of this
+repository changed; the run and the prompt are in this session's scratch
+directory with the rest of the copy.
+
+Not checked: the narrower prompt; recall by type, which this run did not
+print; whether the three HTTP 429 were the key's rate or the provider's; what
+the three answers past 150 seconds held; and the same prompt at another hour,
+though the first byte says the hour is not what moved.
