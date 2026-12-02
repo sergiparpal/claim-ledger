@@ -53,8 +53,13 @@ dependencies and of scope.
 - **And it has stalled.** Nothing measured as an extractor reaches both
   figures: the prompts from `extract-2` to `extract-7b`, other models, a vote
   over passes, a review step, extraction by type. `claude-sonnet-5-5` given
-  the guide at medium effort reached 0.83 with a spurious share of 0.10, in
-  one pass over the 26 reports annotated by hand (DECISIONS, 8 November).
+  the guide reached 0.83 with a spurious share of 0.10 in one pass over the 26
+  reports annotated by hand (DECISIONS, 8 November), but judged by its worst of
+  three, as a candidate is, it is 0.78 at 0.10 there, the route's recall at a
+  quarter of its share, and a higher effort moves the share and not the recall
+  (DECISIONS, 2 December). A route of Claude's family cannot be measured on the
+  frozen corpus at all: every annotation in this repository is the annotator's
+  own, which A-12 rules out as a reference for its family.
 - **It does not repeat itself.** Over three passes the route's recall moves by
   6 points, and 8 of the 81 reports get the same answer in all three. A
   candidate was refused in September for varying so; no route measured since

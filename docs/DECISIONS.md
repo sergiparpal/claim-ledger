@@ -7268,3 +7268,122 @@ about a program run by hand — can be written as patterns from the log at all;
 and the 113 `suite_passed` and `command_run` labels whose span holds a word of
 failure while every run their referents reach passed, which no pattern touches,
 of the 124 such labels in all.
+
+### Judged by its worst of three, Sonnet with the guide has the route's recall at a quarter of its spurious share, and more effort buys none of it — 2 December 2026
+
+On 2 December, asked again what was open, the user chose a route of Claude's
+family for the extractor. What November left unmeasured its "not checked"
+named twice: more passes at medium effort, the one configuration whose single
+pass had come near both figures at once, and a higher effort for it (§ Sonnet
+with the guide holds over three passes, and the routes it could take accept no
+temperature, § On twelve more reports annotated blind…). Three medium passes
+were run on 2 December and one at high effort, through the same CLI.
+
+**The frozen corpus is closed to a route of this family.** A-12 asks that the
+reference be a model of another family than any route measured against it, and
+every annotation in this repository is `claude-fable-5-1`'s: the 81 of
+`corpus/annotations.jsonl`, the 35 of the holdout, and each dated variant of
+both, 25 files read on 2 December. So a route of this family can be set only
+against the user's own annotations, as the probes of 7 and 8 November were,
+which A-12 allows since it rules out only a reference of the route's family.
+Those are 26 reports and the threshold asks for 50, so nothing measured here
+can clear phase 1: it screens a candidate and no more. Measuring one of this
+family over 50 reports or more would need the corpus annotated again by an
+annotator of another family, which is a change to a frozen artifact, and the
+user's.
+
+**The runs.** The sender is not in this repository, as November's was not. It
+builds the hook's own request with `extract.build_request`, sends it through
+the Claude Code CLI, 2.1.316, in print mode with no tools, no MCP and no
+settings, from an empty folder, as the annotator's requests go, with the guide
+as the system prompt, the report's numbered sentences as the user turn and the
+answer's schema passed as the CLI's own, and reads each answer through
+`measure_route.call`, as any route's. The prompt is `extract-guide+35709cd6`,
+November's. The 26 reports are the 9 of distiller the user annotated and the 17
+of `semantic-diff-weaver`, staged into one root from distiller's tree and the
+private repository. Before any call the denominators were checked against
+November's: 29 on the anchor, 22 on the five, 44 on the twelve, 99 on the
+fourteen, 143 on the 26 and 151 with the twelve adjudicated. The scorer was
+checked the same way: over November's stored pass it prints 119 of 143 and
+0.10, the figures of the entry of 8 November. All 104 answers were usable, with
+no defect, and the rows carry sentence numbers and types and no text.
+
+| `claude-sonnet-5-5` with the guide, against the user's 26 (143 checkable) | Recall | Spurious | Median; slowest; over 20 s |
+| --- | --- | --- | --- |
+| Medium, pass 1, of 7 November | 119 of 143 (0.83) | 0.10 | 11.9 s; 26.1 s; 2 of 26 |
+| Medium, pass 2, 2 December | 113 of 143 (0.79) | 0.10 | 9.4 s; 18.5 s; none |
+| Medium, pass 3, 2 December | 111 of 143 (0.78) | 0.08 | 9.3 s; 17.8 s; none |
+| Medium, pass 4, 2 December | 112 of 143 (0.78) | 0.10 | 10.3 s; 19.8 s; none |
+| Medium, worst of the three of 2 December | 0.78 | 0.10 | none |
+| High, one pass, 2 December | 115 of 143 (0.80) | 0.06 | 12.7 s; 20.9 s; 1 of 26 |
+| `extract-6c` on `mistral-medium-3.1`, the route, worst of its three stored passes | 107 of 143 (0.75) | 0.41 | 2.5 s; 19.0 s; none |
+| The annotator, `claude-fable-5-1` given the guide | 136 of 143 (0.95) | 0.08 | not measured |
+
+**November's single pass was its best, not its typical.** Judged as phase 1
+judges a candidate, by its worst pass, medium effort has recall 0.78 and a
+spurious share of 0.10, where the one pass of 7 November read 0.83. The three
+passes of 2 December are 0.79, 0.78 and 0.78, so the worst of three is the same
+whether November's is counted with them or not, and the figure does not rest on
+mixing two dates. Against the twelve as the user adjudicated them, 151
+checkable claims, the worst of the three is 0.74. So what this configuration
+has over the route is its spurious share, 0.10 against 0.41 on the same
+reports, and its recall is the route's within three points: 0.78 against 0.75.
+
+**It repeats itself less than the route.** Among the three passes of 2
+December, two give a report the same answer on 4, 5 and 6 of the 26, the same
+answer in all three on 4, and the same number of claims in all three on 8.
+Between November's pass and each of these it is 3, 3 and 5. The route, at
+temperature 0, gives two passes the same claims on 14 to 40 of the 78 or 79
+corpus reports both answered (§ extract-7 and extract-7b…, as corrected on 8
+November), 18 to 51 in a hundred, where these are 15 to 23. The CLI pins no
+temperature and the endpoints that could serve this model declare none, so the
+candidate SPEC would judge by its worst pass is the less repeatable of the two,
+and R-45's reason for calling the present route provisional — that an extractor
+which does not repeat itself cannot carry a recall figure — tells against it
+more than against the route. Whether such a candidate may be taken at all is
+still the user's question, left open on 14 November; it now has a number.
+
+**The shortfall is instability more than ceiling, and its stable part is the
+route's own.** Of the 143 checkable claims, 42 are missed in at least one of the
+four medium passes, 17 in all three of 2 December and 13 in all of the first
+three, so most of what is lost moves from pass to pass rather than lying beyond
+the model. The 17 that do not move are ten sentences that tell what a run
+returned as a fact about what it found, three that state work done as an aside
+or a state, two lead lines that end in a colon, and two test results in a
+sentence that names no suite. That is the profile the entry of 8 November gave
+for the route's own misses on these reports, a run's results typed otherwise. A cheap model of another family
+and Sonnet given the whole guide lose the same kinds, which says the remaining
+recall is held by the reports and the guide rather than by the model, and
+supports what 14 November concluded: a change of design improves the appendix
+and brings phase 2 no nearer.
+
+**More effort buys precision, not recall.** High effort found 115 of 143,
+between the medium passes' 111 and 119, and brought the spurious share to 0.06,
+the lowest of any extractor measured on these reports. Its answers ran to 1,835
+output tokens at the median against medium's 1,214, took 12.7 seconds against
+9.3 to 10.3, and one of 26 passed 20 seconds, where none of the medium passes
+of 2 December did and November's had two. So the recall of this family with this
+guide sits between 0.78 and 0.83 whatever the effort, and what effort moves is
+the share. The reference itself reaches 0.95 at 0.08 on these reports, so a
+model can; A-12 keeps that one out of any route measured against it.
+
+Nothing in the hook, the route, the prompt, the schema or the join changed, and
+phase 1 stays an observer. The suite is 592 tests on 3.11, 3.12, 3.13 and 3.14.
+The three medium passes were added to
+`cli-claude-sonnet-5-5-medium-extract-guide+35709cd6.jsonl` in `corpus/runs/`,
+which now holds four, and the high-effort pass is
+`cli-claude-sonnet-5-5-high-extract-guide+35709cd6.jsonl`. The 105 calls kept
+of 2 December cost 215,943 input tokens and 153,030 output tokens on the user's
+subscription through the CLI, which is not a route and bills nothing to the
+extractor's key; three further calls were made and thrown away, when the first
+attempt at a run was killed with its parent shell after three answers.
+
+Not checked: three passes at high effort, so its 0.80 is a best case and its
+worst of three is unknown, where medium's best overstated its worst by five
+points; `xhigh` and `max`, which the CLI also takes; Haiku at either effort
+beyond November's single low pass; whether `claude-sonnet-5-5` resolved to the
+same snapshot on 7 November and 2 December, which the CLI does not say, so
+November's pass is a fourth pass of uncertain provenance rather than a
+comparable one; the time through a Vertex or Bedrock route, for which the CLI's
+times only stand in; and what an annotator of another family would cost and
+score on the 81, which is what measuring this family on the corpus would need.
