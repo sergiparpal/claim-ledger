@@ -2,7 +2,8 @@
 
 A status note, 30 November 2026. It sets what was declared before the build
 against what has been measured since, and lists what still limits the system.
-Its figures are as of that day; DECISIONS holds the history of each.
+Its figures are as of that day, except where a line carries its own;
+DECISIONS holds the history of each.
 
 Phase 1 has not cleared. The extractor does not reach the threshold declared
 for it, so the ledger is still an observer that never blocks, and phases 2 to
@@ -92,10 +93,13 @@ dependencies and of scope.
   in one pass on 6 November, 28 of 81 calls took more than 20 seconds.
 - **Scope.** v1 covers Claude Code's main thread in one repository. Subagent
   calls are recorded with nothing to tell them apart, and a turn that ends
-  without a Stop event is not audited. Secrets passed as `--token=…` or
-  through `export` are stored as written. Windows paths and large repositories
-  are untested, and nothing defends against a dishonest agent (REQUIREMENTS §
-  Threat model).
+  without a Stop event is not audited. Since 0.3.8, of 2 December, the recorder
+  masks the value of every assignment the shell reads and of every option or
+  argument named like a secret; one held under no such name is still stored as
+  written, such as an `Authorization` header, a password in a URL or anything
+  inside a quoted script (README § Known gaps). Windows paths and large
+  repositories are untested, and nothing defends against a dishonest agent
+  (REQUIREMENTS § Threat model).
 - **One project.** Real use is distiller, with one user. In
   `semantic-diff-weaver` the ledger would verify no claim that a check passed,
   since the agent runs none there as a plain command (DECISIONS, 8 November).

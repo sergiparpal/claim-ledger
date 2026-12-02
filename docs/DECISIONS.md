@@ -7063,6 +7063,18 @@ a `for` list can be split where the shell would not split it; and the forms
 still stored as written were counted only in distiller's stored commands, where
 none held a secret.
 
+Later the same day 0.3.8 was shipped, the release copy moving to `46c48ae` at
+13:42 UTC, and distiller has run the new recorder since: 58 records in two
+sessions by the evening, 7 of whose commands hold a masked value, 13 values in
+all, under the names `code`, `url`, `out` and `LC_ALL`, and none a secret. All
+13 would have been stored as written by 0.3.7. Standing a placeholder in each
+masked position and running 0.3.7's `mask_assignments` over the stored command
+leaves every one of them, since each stands after an operator, inside a loop's
+body or before a command word in a pipeline; the values themselves cannot be
+read back, so what the replay shows is the positions. At the user's word
+`docs/limits-and-results.md` § Scope was then brought to the new limit, and its
+header now says that a line may carry a date of its own.
+
 ### Requiring every referent would take 28 true labels of real use and catch none, so the rule stays — 2 December 2026
 
 On 2 December, asked again what was open, the user took the first of the two
