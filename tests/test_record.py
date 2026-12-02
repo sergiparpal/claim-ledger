@@ -12,6 +12,7 @@ payload on stdin. Nothing here makes a network call.
 
 import json
 import os
+import random
 import re
 import shutil
 import subprocess
@@ -179,7 +180,15 @@ class CommandTruncationTest(RecorderTest):
         self.assertEqual((written["command"], written["kind"]), ("pytest -q", "check"))
 
 
-class AssignmentMaskTest(RecorderTest):
+class SecretMaskTest(RecorderTest):
+    def assertMasked(self, cases):
+        for command, masked in cases:
+            with self.subTest(command=command):
+                self.assertEqual(record.mask_secrets(command), masked)
+
+    def assertKept(self, commands):
+        self.assertMasked([(command, command) for command in commands])
+
     def test_leading_assignment_values_are_masked(self):
         cases = [
             ("API_KEY=sk-123 curl https://x", "API_KEY=<redacted> curl https://x"),
@@ -197,15 +206,129 @@ class AssignmentMaskTest(RecorderTest):
             ("X=1;echo hi", "X=<redacted>;echo hi"),
             ('X="never closed cmd', "X=<redacted>"),
         ]
-        for command, masked in cases:
-            with self.subTest(command=command):
-                self.assertEqual(record.mask_assignments(command), masked)
+        self.assertMasked(cases)
+
+    def test_every_assignment_the_shell_reads_is_masked_whatever_its_name(self):
+        self.assertMasked([
+            ("cd app && TOKEN=s3cr3t deploy", "cd app && TOKEN=<redacted> deploy"),
+            ("make || DEBUG=1 make", "make || DEBUG=<redacted> make"),
+            ("a; B=2 c", "a; B=<redacted> c"),
+            ("a;B=2 c", "a;B=<redacted> c"),
+            ("ls | X=1 wc -l", "ls | X=<redacted> wc -l"),
+            ("ls |& X=1 cat", "ls |& X=<redacted> cat"),
+            ("sleep 1 & X=1 cmd", "sleep 1 & X=<redacted> cmd"),
+            ("(X=1 cmd)", "(X=<redacted> cmd)"),
+            ("diff <(X=1 cmd) f", "diff <(X=<redacted> cmd) f"),
+            ("{ X=1 cmd; }", "{ X=<redacted> cmd; }"),
+            ("if X=1 a; then Y=2 b; elif Z=3 c; else W=4 d; fi",
+             "if X=<redacted> a; then Y=<redacted> b; elif Z=<redacted> c; "
+             "else W=<redacted> d; fi"),
+            ("while X=1 a; do Y=2 b; done", "while X=<redacted> a; do Y=<redacted> b; done"),
+            ("until X=1 a; do :; done", "until X=<redacted> a; do :; done"),
+            ("! X=1 cmd", "! X=<redacted> cmd"),
+            ("time X=1 cmd", "time X=<redacted> cmd"),
+            ("n=$(wc -l < f); echo $n", "n=<redacted>; echo $n"),
+            ("cd a && ARR=(x y) cmd", "cd a && ARR=<redacted> cmd"),
+            ("> out X=1 cmd", "> out X=<redacted> cmd"),
+            ("2>/dev/null X=1 cmd", "2>/dev/null X=<redacted> cmd"),
+            ("X=1 a && Y=2 b", "X=<redacted> a && Y=<redacted> b"),
+            ("export TOKEN=s3cr3t", "export TOKEN=<redacted>"),
+            ("export PYTHONPATH=src A=1 && pytest", "export PYTHONPATH=<redacted> A=<redacted> && pytest"),
+            ("declare -x A=1", "declare -x A=<redacted>"),
+            ("typeset A=1", "typeset A=<redacted>"),
+            ("local A=1", "local A=<redacted>"),
+            ("readonly A=(1 2)", "readonly A=<redacted>"),
+            ("env TOKEN=s3cr3t deploy", "env TOKEN=<redacted> deploy"),
+            ("env -i HOME=/tmp A=1 cmd", "env -i HOME=<redacted> A=<redacted> cmd"),
+            ("cat f | env A=1 cmd", "cat f | env A=<redacted> cmd"),
+        ])
+
+    def test_options_and_arguments_named_like_a_secret_are_masked(self):
+        self.assertMasked([
+            ("deploy --token=s3cr3t", "deploy --token=<redacted>"),
+            ("deploy --token s3cr3t --prod", "deploy --token <redacted> --prod"),
+            ('deploy --password "a b" x', "deploy --password <redacted> x"),
+            ("tool -token=s3cr3t", "tool -token=<redacted>"),
+            ("openssl enc -pass s3cr3t", "openssl enc -pass <redacted>"),
+            ("cli --api-key=k --apiKey=k --authToken k",
+             "cli --api-key=<redacted> --apiKey=<redacted> --authToken <redacted>"),
+            ("aws --secret-access-key=k --client-secret k --credentials k",
+             "aws --secret-access-key=<redacted> --client-secret <redacted> "
+             "--credentials <redacted>"),
+            ("docker run -e API_KEY=k -e DEBUG=1 img", "docker run -e API_KEY=<redacted> -e DEBUG=1 img"),
+            ("make deploy GITHUB_TOKEN=k V=1", "make deploy GITHUB_TOKEN=<redacted> V=1"),
+            ("docker build --build-arg=NPM_TOKEN=k --build-arg=MODE=x .",
+             "docker build --build-arg=NPM_TOKEN=<redacted> --build-arg=MODE=x ."),
+            ("run SECRET_KEY_BASE=k PGPASSWORD=k KEY2=k oauth=k",
+             "run SECRET_KEY_BASE=<redacted> PGPASSWORD=<redacted> KEY2=<redacted> "
+             "oauth=<redacted>"),
+            ("deploy --token \\\ns3cr3t", "deploy --token <redacted>"),
+        ])
+
+    def test_what_is_not_named_like_a_secret_is_stored_as_written(self):
+        self.assertKept([
+            "", "pytest -q", "pytest -q --maxfail=1", "1X=2 cmd",
+            "git commit --author 'A <a@b>' -m x",
+            "make test V=1 PYTEST_ADDOPTS=-x",
+            "docker login --username u",
+            "echo then X=1",
+            "cmd > out X=1",
+            "deploy --token -",
+            "deploy --token",
+            "deploy --token && next",
+            "deploy --token > out",
+        ])
 
     def test_the_known_limits_are_stored_as_written(self):
-        for command in ["deploy --token=s3cr3t", "export TOKEN=s3cr3t", "env TOKEN=s3cr3t deploy",
-                        "cd app && TOKEN=s3cr3t deploy", "1X=2 cmd", "pytest -q"]:
-            with self.subTest(command=command):
-                self.assertEqual(record.mask_assignments(command), command)
+        self.assertKept([
+            'curl -H "Authorization: Bearer s3cr3t" https://x',
+            "git clone https://u:s3cr3t@host/r",
+            "curl -u user:s3cr3t https://x",
+            "gh secret set NAME --body s3cr3t",
+            "gh auth login --with-token <<< s3cr3t",
+            "echo s3cr3t | gh auth login --with-token",
+            'bash -c "TOKEN=s3cr3t deploy"',
+            "echo $(TOKEN=s3cr3t deploy)",
+            "grep -rn 'TOKEN=s3cr3t' src",
+        ])
+
+    def test_lines_after_the_first_are_left_as_they_are(self):
+        self.assertMasked([
+            ("X=1 a\nY=2 b --token s3cr3t", "X=<redacted> a\nY=2 b --token s3cr3t"),
+            ("X=1 a\r\nb --token s3cr3t", "X=<redacted> a\r\nb --token s3cr3t"),
+            ('echo "a\nb" && T=1 c', 'echo "a\nb" && T=<redacted> c'),
+        ])
+
+    def test_masking_never_raises_and_keeps_every_name(self):
+        """Whatever the command, the recorder must not fail on it: a lost
+        record makes every later turn of its session UNKNOWN. No name here can
+        be named like a secret, so every marker follows the = of a name kept."""
+        rng = random.Random(20261202)
+        alphabet = "ab_X=-$()`'\"\\ \t\n;&|<>{}!#019"
+        for _ in range(5000):
+            command = "".join(rng.choice(alphabet) for _ in range(rng.randrange(40)))
+            try:
+                masked = record.mask_secrets(command)
+            except Exception as error:  # report the input, not just the error
+                self.fail(f"{command!r}: {error!r}")
+            rest = iter(command)
+            self.assertTrue(all(char in rest for char in masked.replace("<redacted>", "")),
+                            f"{command!r} became {masked!r}")
+            for marker in re.finditer("<redacted>", masked):
+                self.assertEqual(masked[marker.start() - 1], "=", f"{command!r} became {masked!r}")
+
+    def test_the_hook_masks_an_assignment_after_an_operator_and_tiers_the_whole_command(self):
+        payload = self.payload("post_tool_use_bash")
+        payload["tool_input"]["command"] = ("cd app && DEPLOY_TOKEN=CHAIN-SENTINEL "
+                                            "git push origin main --token TOKEN-SENTINEL")
+        self.run_recorder(payload)
+        [written] = self.records()
+        self.assertEqual(written["command"],
+                         "cd app && DEPLOY_TOKEN=<redacted> git push origin main --token <redacted>")
+        self.assertEqual(written["tier"], "HUMAN")
+        text = self.state_text()
+        self.assertNotIn("CHAIN-SENTINEL", text)
+        self.assertNotIn("TOKEN-SENTINEL", text)
 
     def test_the_hook_stores_the_masked_first_line_and_tiers_the_whole_command(self):
         payload = self.payload("post_tool_use_bash")

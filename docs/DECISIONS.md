@@ -6980,3 +6980,85 @@ names no run as a `command_run`; another route or prompt; whether the Spanish
 sentences read as distiller's agent writes them; and the scope each `VERIFIED`
 of the run carries, which the extractor's half does not print. Nothing in the
 join, the schema, the guide or the prompt changed.
+
+### The recorder now masks every assignment the shell reads and every value named like a secret, and in distiller's commands that hides 927 ordinary values and no secret — 2 December 2026
+
+On 2 December, asked what was still open, Claude put first, among the tasks
+that need no decision of the user's, the first of the three small changes
+outside the frozen files that the entry of 1 December named (§ An outside
+survey of similar projects…): masking the secrets that README § Known gaps said
+the recorder stored as written. The user said to build it. Until then
+`mask_assignments` replaced the value of each leading `NAME=value` with
+`<redacted>`, keeping the name, and stored `--token=…`, `export NAME=…`,
+`env NAME=…` and an assignment after `&&` as written.
+
+`mask_secrets` reads the first line of a command as the shell does, as far as
+masking needs: quotes, escapes, `$( )` and an array's parentheses stay inside
+their word, and a line break outside them ends the reading, since nothing after
+it is stored. It keeps every name, option and command word, which every scope
+needs (I-4), and masks two kinds of value. Whatever its name, it masks the
+value of every assignment the shell reads: before the command word of each
+simple command, so after `&&`, `||`, `;`, `|`, `&` and `(` and after the
+reserved words `if`, `then`, `elif`, `else`, `do`, `while`, `until`, `time`,
+`!` and `{`, as the leading rule did at the start of the line, and every
+`NAME=value` given to `export`, `declare`, `typeset`, `local`, `readonly` or
+`env`. When its name looks like a secret's, it masks the value of an option,
+`--name=value` or `--name value` with one dash or two, and of a `NAME=value`
+argument of any other command, such as `docker run -e API_KEY=…`, alone or as
+an option's value. A name looks like a secret's when a part of it, split at `-`
+and `_`, ends in `token`, `password`, `passwd`, `passphrase`, `pass`, `secret`,
+`key`, `auth`, `authorization` or `credential`, plural or numbered or not:
+`API_KEY`, `--auth-token`, `--apiKey` and `PGPASSWORD` do, and `--author` does
+not. The word after a bare option is masked unless it starts with `-`, so
+`--token -` keeps its dash. A harmless value masked costs a scope a little, and
+a secret missed stays in the log, so the list leans wide.
+
+What has no such name is still stored as written, and README § Known gaps now
+says so: an `Authorization` header, a password in a URL, `curl -u user:pass`,
+`gh secret set NAME --body …`, a here-string, and anything inside a quoted
+script or a `$( )`. Check and tier resolution still read the command before it
+is masked or cut. Masking still comes before the cut, so a masked value that
+spans lines takes its line breaks with it, and the stored line runs on to the
+next one. SPEC § Evidence log and the recorder's docstring say the same;
+`docs/limits-and-results.md` still names the old limit, as of the day it was
+written.
+
+`SecretMaskTest` holds nine tests, six of them new: each place the shell reads
+an assignment in, each form of an option or argument named like a secret, what
+is kept, the limits README lists, the lines after the first, the hook's own run
+on a chained command, and 5,000 random strings of shell characters, none of
+which may make the recorder fail, since a lost record makes every later turn of
+its session `UNKNOWN`. Each of sixteen mutations fails them. The suite gives
+585 OK on 3.11 to 3.14, and none of the 330 strings of the contrast set
+changes, so its traces record what they did. The plugin moves to 0.3.8, not yet
+shipped.
+
+Real use had shown no secret in these forms. Distiller's 88 session logs, read
+the same day, held 3,657 stored commands, 418 of them with a leading value
+masked. Through the gap, two values named like a secret followed an operator,
+both test values of one and four characters, and no option named like a secret,
+no token of a known shape, no `Authorization` header and no password in a URL
+appeared. Replayed over the 6,256 Bash calls in distiller's transcripts up to
+12:58 UTC, the new recorder stores 543 commands otherwise than 0.3.7 did, with
+927 more values masked: 891 assignments before a command word, of variables
+such as `S`, `PYTHONPATH`, `PATH` and `LC_ALL`, and 36 arguments of `export`
+and the like, none of them masked for its name. Masking the slowest command
+took 0.3 milliseconds. One command whose `$( )` value ran over several lines
+now stores the rest of its line. In `claims.jsonl`, up to 13:08 UTC, 5 of the
+712 `VERIFIED` labels that carry a command would show it with a value masked,
+and each still matches its record by `names_command`; the six claims whose
+referents hold such a value are two judgments and four `UNSUPPORTED` claims.
+The replay's scripts are not in this repository.
+
+One choice in it is the user's to reverse. After an operator the value of every
+assignment is masked whatever its name, as the leading rule always did, which
+costs those 891 values, none of them a secret. Masking there only the names
+that look like a secret's would keep them all, and would store as written a
+secret held under another name, such as `T=…` before a `curl`.
+
+Not checked: no session has run the new recorder, since 0.3.8 is not shipped;
+the join was not replayed over the commands it would store; the shell's reading
+is followed only as far as masking needs, so a `${X:-a b}`, a `case` pattern or
+a `for` list can be split where the shell would not split it; and the forms
+still stored as written were counted only in distiller's stored commands, where
+none held a secret.

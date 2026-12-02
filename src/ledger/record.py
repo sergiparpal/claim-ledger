@@ -22,10 +22,12 @@ there is nothing to commit, so it records as usual.
   command's output, which can hold file contents and environment values (R-7).
 - command is the Bash command line cut at its first line break and at
   log.max_command_chars, which keeps heredoc bodies out of the log (R-7). The
-  value of each leading NAME=value assignment is replaced by a marker, keeping
-  the name. A secret passed any other way (--token=..., export, env, or after
-  &&) is stored as written: a known limit. Check and tier resolution see the
-  whole, unmasked command.
+  value of every assignment the shell reads is replaced by a marker, keeping
+  the name, and so is the value of an option or NAME=value argument named like
+  a secret (mask_secrets). A secret passed any other way, as a plain argument,
+  a header, a URL's password, or inside a quoted script or $( ), is stored as
+  written: a known limit. Check and tier resolution see the whole, unmasked
+  command.
 - turn_id is the harness's prompt id and nothing else, null when the payload
   carries none. turn_number is the session's own count of turns, read from
   sessions/<session>.turn, which the Stop handler advances; the recorder only
@@ -46,6 +48,7 @@ import math
 import os
 import re
 import sys
+from collections.abc import Iterator
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -65,8 +68,25 @@ ERRORS_LOG = evidence.STATE_DIR / "errors.log"
 _LINE_BREAK = re.compile(r"[\r\n]")
 _TURN_COUNTER = re.compile(r"[1-9][0-9]*\n?")
 _MAX_ERROR_CHARS = 500
-ASSIGNMENT_MARKER = "<redacted>"
+#: What a masked value is replaced with. The name or option before it stays.
+SECRET_MARKER = "<redacted>"
 _ASSIGNMENT = re.compile(r"[A-Za-z_][A-Za-z0-9_]*\+?=")
+_OPTION = re.compile(r"--?[A-Za-z][A-Za-z0-9_-]*")
+#: A name is named like a secret when one of its parts, split at - and _, ends
+#: in one of these words, as API_KEY, --auth-token, --apiKey, PGPASSWORD and
+#: SECRET_KEY_BASE do. A harmless value masked costs a scope a little; a
+#: secret missed is in the log for good.
+_SECRET_PART = re.compile(r"(?:token|password|passwd|passphrase|pass|secret|key|auth"
+                          r"|authorization|credential)s?[0-9]*$", re.IGNORECASE)
+#: Reserved words after which the shell still reads assignments.
+_KEYWORDS = frozenset({"!", "{", "if", "then", "elif", "else", "do", "while", "until", "time"})
+#: Commands whose NAME=value arguments set variables, whatever the name.
+_SETTERS = frozenset({"export", "declare", "typeset", "local", "readonly", "env"})
+#: Operators after which a new simple command starts.
+_CONTROL = frozenset({"&&", "||", ";;", "|&", ";", "&", "|", "(", ")"})
+#: Operators whose next word is a file or a here-document's delimiter.
+_REDIRECT = frozenset({"&>>", "&>", "<<<", "<<-", "<<", ">>", ">&", "<&", ">|", "<>", "<", ">"})
+_OPERATORS = sorted(_CONTROL | _REDIRECT, key=len, reverse=True)
 
 
 class RecordError(Exception):
@@ -136,7 +156,7 @@ def build(payload: dict, cfg: config.Config, root: Path, *,
             raise RecordError("Bash tool_input has no command string")
         check_id = cfg.check_for(command)
         record["kind"] = "check" if check_id else "other"
-        record["command"] = _cut(mask_assignments(command), cfg.log.max_command_chars)
+        record["command"] = _cut(mask_secrets(command), cfg.log.max_command_chars)
         if check_id:
             record["check_id"] = check_id
         if outcome == "ok" and not _ran_to_end(tool_input, payload.get("tool_response")):
@@ -226,25 +246,97 @@ def read_turn_counter(counter: Path) -> int:
     return int(text)
 
 
-def mask_assignments(command: str) -> str:
-    """command with the value of each leading NAME=value replaced by the marker.
+def mask_secrets(command: str) -> str:
+    """command with the values that can hold a secret replaced by the marker.
 
-    Leading means before the first word that is not an assignment, which is
-    where the shell reads assignments as the command's environment. A value
-    that never closes its quote runs to the end of the command and is masked
-    whole.
+    Masked whatever the name: every assignment the shell reads, before the
+    command word of each simple command of the line, and every NAME=value
+    argument of export, declare, typeset, local, readonly and env. Masked when
+    named like a secret: the value of an option, --name=value, -name=value or
+    --name value, and of a NAME=value argument of any other command, alone or
+    as an option's value. The names, the options and the command words stay,
+    since every scope needs them (I-4). A value that never closes its quote
+    runs to the end of the command and is masked whole. Lines after the first
+    are left as they are: they are never stored.
     """
-    out, i = [], 0
-    while True:
-        start = i
-        while start < len(command) and command[start] in " \t":
-            start += 1
-        name = _ASSIGNMENT.match(command, start)
-        if not name:
-            break
-        out.append(command[i:name.end()] + ASSIGNMENT_MARKER)
-        i = _word_end(command, name.end())
-    return "".join(out) + command[i:]
+    spans: list[tuple[int, int]] = []
+    starts, setter, target, secret_next = True, False, False, False
+    for start, end, operator in _tokens(command):
+        if operator:
+            starts = starts or operator in _CONTROL
+            target, secret_next = operator in _REDIRECT, False
+            continue
+        word = command[start:end]
+        if target:  # the file or delimiter a redirection names
+            target = False
+            continue
+        if secret_next:
+            secret_next = False
+            if not word.startswith("-"):
+                spans.append((start, end))
+                continue
+        name = _ASSIGNMENT.match(word)
+        if starts:
+            if name:
+                spans.append((start + name.end(), end))
+            elif word not in _KEYWORDS and not (word.isdigit()
+                                                and command.startswith(("<", ">"), end)):
+                starts, setter = False, word in _SETTERS
+            continue
+        if name and (setter or _named_like_a_secret(name.group())):
+            spans.append((start + name.end(), end))
+            continue
+        option = _OPTION.match(word)
+        if not option:
+            continue
+        rest = word[option.end():]
+        if _named_like_a_secret(option.group()):
+            if not rest:
+                secret_next = True
+            elif rest.startswith("="):
+                spans.append((start + option.end() + 1, end))
+        elif rest.startswith("="):
+            inner = _ASSIGNMENT.match(word, option.end() + 1)
+            if inner and _named_like_a_secret(inner.group()):
+                spans.append((start + inner.end(), end))
+    out, last = [], 0
+    for begin, finish in spans:
+        out.append(command[last:begin] + SECRET_MARKER)
+        last = finish
+    return "".join(out) + command[last:]
+
+
+def _named_like_a_secret(name: str) -> bool:
+    """Whether a part of the name, split at - and _, ends like a secret's.
+
+    name may carry an option's dashes or an assignment's = or +=.
+    """
+    return any(_SECRET_PART.search(part) for part in re.split(r"[-_+=]", name))
+
+
+def _tokens(command: str) -> Iterator[tuple[int, int, str | None]]:
+    """(start, end, operator or None) for each word and operator of the first line.
+
+    As far as masking needs the shell's reading: quotes, escapes, $( ) and an
+    array's parentheses stay inside their word. The line ends at the first line
+    break outside them, since nothing after it is stored.
+    """
+    i = 0
+    while i < len(command):
+        char = command[i]
+        if char in " \t":
+            i += 1
+        elif char in "\r\n":
+            return
+        elif char in ";&|()<>":
+            operator = next(op for op in _OPERATORS if command.startswith(op, i))
+            yield i, i + len(operator), operator
+            i += len(operator)
+        else:
+            name = _ASSIGNMENT.match(command, i)
+            end = max(_word_end(command, name.end() if name else i), i + 1)
+            yield i, end, None
+            i = end
 
 
 def _word_end(text: str, i: int) -> int:

@@ -257,9 +257,15 @@ Tests above for the versions the suite is declared to pass on.
 
 - **Cancelled tool calls leave no record.** A call the user cancels fires
   neither hook.
-- **Secrets passed any way but a leading assignment are stored.** The value of
-  a leading `NAME=value` is masked. `--token=…`, `export NAME=…`,
-  `env NAME=…` and assignments after `&&` are stored as written.
+- **A secret passed as a plain argument is stored.** The value of every
+  assignment the shell reads is masked, wherever it stands on the line, and
+  so is every `NAME=value` given to `export`, `declare`, `typeset`, `local`,
+  `readonly` or `env`. An option or a `NAME=value` argument named like a
+  secret, such as `--token=…`, `--password …` or `-e API_KEY=…`, has its
+  value masked too. A secret under no such name is stored as written: an
+  `Authorization` header, the password in a URL, `curl -u user:pass`,
+  `gh secret set NAME --body …`, a here-string, or anything inside a quoted
+  script or a `$( )`.
 - **Turns that end without a Stop event get no appendix.** This covers a user
   interrupt, and an API error, which fires StopFailure instead. Those turns are
   recorded in the evidence log like any other, and are simply never audited:
