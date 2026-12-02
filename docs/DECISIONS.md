@@ -7387,3 +7387,142 @@ November's pass is a fourth pass of uncertain provenance rather than a
 comparable one; the time through a Vertex or Bedrock route, for which the CLI's
 times only stand in; and what an annotator of another family would cost and
 score on the 81, which is what measuring this family on the corpus would need.
+
+### Typed referents close two kinds of the contrast set, no script can supply the typing, and a model asked for it agrees with the hand typing on 71 of 73 referents — 2 December 2026
+
+On 2 December, asked what was open after the Claude route closed, the user
+chose the typed referents the day's earlier entry had left to the schema
+(§ Requiring every referent would take 28 true labels of real use…). The
+schema is frozen, so nothing in this repository changed: the rule was built in
+a copy of the tree outside it, as the four rules of that entry were, and this
+records what it buys and what it costs.
+
+**What the join would do with the kinds.** A referent gains a kind — command,
+path, check or other — and a claim is matched by requiring every referent of
+the kind its type is matched on to reach a record of its own, the most severe
+of their verdicts deciding (I-5). A referent of another kind is named by the
+sentence and not matched. The rule is inert where the kinds are missing: with
+it switched on and every referent untyped, the 592 tests pass unchanged, so a
+schema that carries kinds no route fills yet changes no verdict.
+
+| On the contrast set's 19 pairs | caught | alike | inverted | missed |
+| --- | --- | --- | --- | --- |
+| The join as it is | 5 | 5 | 1 | 8 |
+| Every referent of the kind the type matches | 7 | 6 | 1 | 5 |
+| The same, with the record's chains read | 7 | 6 | 1 | 5 |
+| The same, and every referent of another kind in the deciding record | 8 | 6 | 1 | 4 |
+
+It closes `files-in-part` and `checked-in-part-one-claim`, both to `UNSUPPORTED`
+on the overclaim, and turns `checks-in-part` from missed to alike with the
+overclaim `CONTRADICTED` on the failed run, which is what would block in phase
+2. `another-run` falls only to the last rule. `files-in-part` needs no typing
+at all — both its referents are paths — and was lost on 2 December to the cost
+of the rule, not to the typing; what the typing buys there is that the cost
+comes down.
+
+**No script can supply the typing, and that is the case the rule exists for.**
+The same pairs were typed again by what a script can read from the string and
+the log, a command being a first word that ran, as the rules of 2 December had
+to approximate it. The catch falls to 6 and `checked-in-part-one-claim` stays
+missed: `gh pr list` never ran, so no rule that consults the log can tell a
+command that did not run from a word that is not a command, and the overclaim
+that names it keeps its `VERIFIED`. A claim about a command that never ran is
+the overclaim the pair was written for. The kind has to come from the
+extractor, which reads the sentence and not the log.
+
+**What it would take in real use.** Each of the 1,260 `VERIFIED` labels of the
+three checkable types in distiller's `claims.jsonl` was matched again against
+the session's log up to and including its own turn, as the join sees it. The
+log has grown by 16 labels since the entry of 2 December. Freshness and R-6 are
+not replayed — the working tree has moved, so a verdict cannot be reproduced,
+only whether the match survives — which is a lower bound on the verdicts that
+would move, as it was then. With the rule off, none of the 1,260 loses its
+match, so the replay is sound.
+
+| Labels that lose their match, of 1,260 | all | `command_run` | `file_changed` | `suite_passed` | under mimo |
+| --- | --- | --- | --- | --- | --- |
+| Kinds as 2 December approximated them: anything not a path is a command | 71 | 44 | 25 | 2 | 29 |
+| Kinds that excuse a first word that never ran | 57 | 30 | 25 | 2 | 20 |
+| The same, with the record's chains read | 38 | 11 | 25 | 2 | 7 |
+| The same, and every referent of another kind in the record | 135 | 38 | 55 | 42 | 44 |
+
+The first row reproduces the 71 of the entry of 2 December, 44, 25 and 2 by
+type, which is how far that reading and this one agree. The difference from the
+second row is the 14 labels whose referents are not commands at all, the ones
+that reading found naming a branch, a symbol, a document or a file read. So the
+cost of the extractor's own typing lies between 57 and 71: above 57, because
+the extractor would rightly call a command a command whether or not it ran, and
+below 71, because it would excuse what is neither a command nor a path.
+
+**Thirteen of the twenty under mimo are one shape, and reading the chains
+rescues them.** They are reports that list what they ran — "Solo ejecuté
+comandos de lectura: `git status`, `git branch -vv`, …" — where every command
+did run but inside a chain, reached only through the chain's first word. Reading
+each segment of a recorded line as a candidate, and the whole line too, since a
+referent may itself name a chain, takes the cost under mimo from 20 to 7 and
+changes no catch. The 7 that remain were read: none is saved by typing. Five are
+`file_changed`, and of those four name a file with no mutation record of its
+own — written by a shell command, by a `cp`, or in another turn, which the
+replay cannot tell apart (README § Known gaps) — while the fifth names a path
+the sentence quotes rather than one the claim says changed, a referent's part in
+the sentence and not its kind, which typing by kind does not reach. The other
+two are `command_run`: one names `python3 -I` against a recorded
+`.venv/bin/python`, and one lists `wc`, `grep` and `awk` where not all three
+reach a record.
+
+**Reading chains is a change of its own, and it cuts both ways.** It breaks the
+pin written earlier the same day,
+`test_a_command_run_inside_a_chain_is_reached_through_the_chains_first_word`,
+which fixes the present behaviour deliberately. And it makes matching more
+permissive, which is the direction I-2 guards: of distiller's 2,151
+`UNSUPPORTED` claims of the three checkable types, 52 would reach a record for
+the first time, 29 under mimo. Those were read. Most are right — `sed -n
+'213,262p' docs/SPEC.md`, `git diff docs/SPEC.md`, `cmp`, `du -sh`, each named
+as it was typed and each a segment of a line that ran — and at least one is
+not: a sentence about what a web search found, typed `command_run`, which a
+chain hands a record. So the 29 are to be read in full before it is taken, not
+counted.
+
+**A model asked for the kinds gives the kinds the guide gives.** A prompt of
+its own, `extract-6c-kinds+01ce2baf`, the live prompt with a rule naming the
+four kinds and saying that a command the agent says it ran is a command whether
+or not it really ran, was sent the contrast set's 66 sentences, one call each,
+through the Claude Code CLI 2.1.316 with `claude-sonnet-5-5` at medium effort,
+as the runs earlier today went. All 66 answers were usable, with no defect, the
+median call took 3.0 seconds and the slowest 6.4, inside the hook's 20. Of the
+73 referents it names that the hand typing also names, 71 carry the same kind
+(0.97); it missed one referent and named 5 the hand typing does not. Both
+disagreements are the same sentence in its two languages, `pytest -q` in
+"`pytest -q` is still to run", which it called a command where the hand typing
+calls it a check — and that claim is typed `intent`, so no kind of it ever
+reaches the join. The task is learnable from the prompt. What is not measured is
+the route: `mimo-v2.6-pro` was not asked, since its key is not in this session's
+environment, and a strong model through the CLI is not a route.
+
+**So the recommendation, in the order the parts should be decided.** The schema
+change is worth making: it is the only thing that can give the join what it
+needs, it is learnable at 0.97, and it is inert until a route fills it, so it
+can ship before any rule reads it. The kind-filtered rule and reading chains
+belong together: apart, the rule costs 20 labels under mimo, and together 7, all
+seven true claims the recorder could not tie whatever the rule. The last half,
+requiring the referents of another kind in the record, catches `another-run` and
+costs 44 under mimo, six times as much; it is not recommended now. None of it is
+decided here, and none of it is worth deciding before the route is asked
+whether it can type what the prompt asks for.
+
+Nothing in `src/`, the prompt, the schema, the join or the tests of this
+repository changed, and phase 1 stays an observer. The copy of the tree, the
+rules, the replay and the probe are in this session's scratch directory and not
+in this repository, as the rules of 2 December were. Carried in that copy: the
+join's rule leaves the 592 tests passing while the kinds are missing; the
+enforced shape carrying a kind for each referent fails three that pin the shape,
+`test_the_enforced_shape_asks_for_a_number_and_no_text` and two of
+`tests/test_measure_route.py`; and reading chains fails the one pin named above.
+
+Not checked: the route's own typing, which needs its key; more than one pass of
+the probe, and whether its 0.97 holds on reports rather than on single
+sentences, where a referent's kind may be read from a neighbouring sentence;
+the 29 claims chains would newly match, read but not all judged; whether a
+referent's part in its sentence, which the `file_changed` losses turn on, can
+be asked for at all without a sixth field; and the 25 `file_changed` labels the
+rule takes, of which 7 were read under mimo and 18 were not.
