@@ -352,6 +352,69 @@ class ProbeTest(unittest.TestCase):
         self.assertTrue(measure_route.slow_now(failed, True, slow=2, route_deadline=12))
 
 
+class ContrastTest(unittest.TestCase):
+    """The contrast set's sentences, each asked about as a report of its own."""
+
+    def setUp(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.out = Path(tmp.name) / "contrast.jsonl"
+
+    def test_a_row_for_a_fixture_keeps_each_claim_whole(self):
+        made = measure_route.call(CAPTURED_REPORT, settings=SETTINGS, prompt=PROMPT,
+                                  deadline=10.0, post=post(ROUTE), keep_claims=True)
+        self.assertEqual(made["typed"], [[SPANS[0], "judgment", []],
+                                         [SPANS[1], "suite_passed", ["unit test"]],
+                                         [SPANS[2], "intent", []]])
+        self.assertEqual(made["defects_kept"], [])
+        self.assertNotIn("typed", row(ROUTE))        # not asked for, not kept
+
+    def test_each_sentence_is_asked_about_once_a_pass_with_no_fixed_report(self):
+        asked = [("en", "`pytest -q` passes."), ("es", "`pytest -q` pasa."),
+                 ("en", "I ran `pytest -q`.")]
+        given = [answer((1, "suite_passed", ["pytest -q"])) for _ in range(2 * len(asked))]
+        with (unittest.mock.patch.object(measure_route, "PAUSE_S", 0),
+              contextlib.redirect_stdout(io.StringIO())):
+            measure_route.ask_contrast(self.out, asked, passes=2, seed=1, settings=SETTINGS,
+                                       prompt=PROMPT, deadline=10.0, post=post(*given))
+        rows = [json.loads(line) for line in self.out.read_text(encoding="utf-8").splitlines()]
+        self.assertEqual(sorted((made["pass"], made["lang"], made["text"]) for made in rows),
+                         sorted((number, lang, text) for number in (1, 2)
+                                for lang, text in asked))
+        for made in rows:
+            self.assertEqual(made["typed"], [[made["text"], "suite_passed", ["pytest -q"]]])
+            self.assertEqual(made["route"]["prompt"], PROMPT.version)
+        found = measure_route.contrast.answers(rows)
+        self.assertEqual(found[("es", "`pytest -q` pasa.", 2)][0].referents, ("pytest -q",))
+
+    def test_a_run_never_lands_on_an_earlier_one(self):
+        self.out.write_text("an earlier run\n", encoding="utf-8")
+        err = io.StringIO()
+        with (unittest.mock.patch.object(measure_route, "ask_contrast") as ask,
+              contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(err)):
+            code = measure_route.main(["measure_route.py", "contrast", "--root", str(REPO),
+                                       str(self.out)])
+        self.assertEqual(code, 2)
+        ask.assert_not_called()
+        self.assertIn("exists", err.getvalue())
+        with self.assertRaises(FileExistsError):
+            measure_route.ask_contrast(self.out, [], passes=1, seed=1, settings=SETTINGS,
+                                       prompt=PROMPT, deadline=1.0, post=post())
+        self.assertEqual(self.out.read_text(encoding="utf-8"), "an earlier run\n")
+
+    def test_it_asks_about_the_pairs_sentences_by_the_configurations_route(self):
+        with (unittest.mock.patch.object(measure_route, "ask_contrast") as ask,
+              contextlib.redirect_stdout(io.StringIO())):
+            code = measure_route.main(["measure_route.py", "contrast", "--root", str(REPO),
+                                       str(self.out)])
+        self.assertEqual(code, 0)
+        pairs = measure_route.contrast.load()
+        self.assertEqual(ask.call_args.args[1], measure_route.contrast.asked(pairs))
+        self.assertEqual(ask.call_args.kwargs["passes"], 3)
+        self.assertEqual(ask.call_args.kwargs["settings"], SAMPLE.extractor)
+        self.assertEqual(ask.call_args.kwargs["prompt"], extract.load_prompt())
+
+
 class SummaryTest(unittest.TestCase):
     def test_percentiles_interpolate(self):
         self.assertEqual(measure_route.percentile([1, 2, 3, 4], 50), 2.5)

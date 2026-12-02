@@ -72,12 +72,13 @@ This is phase 1: the ledger records, audits and reports. It never blocks.
   report's annotation once that is written. It needs whichever variable
   `[extractor] key_env` names (`OPENROUTER_API_KEY` in the sample config);
   `--request` prints what would be sent and sends nothing.
-- `python3 tools/measure_route.py run|watch|summary|fixture` measures the
-  extraction route over a project's captured reports: how long each call takes,
-  stage by stage, and whether the same report gets the same answer twice.
-  `watch` probes until the route turns slow and measures it then. It keeps
-  timings and a digest of each answer, and with `run --corpus` the answers too,
-  as sentence numbers and types, for the reports the corpus annotates.
+- `python3 tools/measure_route.py run|watch|summary|fixture|contrast`
+  measures the extraction route over a project's captured reports: how long
+  each call takes, stage by stage, and whether the same report gets the same
+  answer twice. `watch` probes until the route turns slow and measures it
+  then. It keeps timings and a digest of each answer, and with `run --corpus`
+  the answers too, as sentence numbers and types, for the reports the corpus
+  annotates.
   `--config` measures another route from a copy of the project's
   `claim-ledger.toml`, and `--prompt` another prompt file, while the hook goes
   on sending its own. It needs the same key as `extract_report.py`. What it
@@ -118,6 +119,14 @@ This is phase 1: the ledger records, audits and reports. It never blocks.
   the pairs are kinds of overclaim, several chosen because the join's rules
   said it would miss them. It makes no call, and exits 1 when a pair's
   verdicts move from what the file records.
+- `python3 tools/measure_route.py contrast OUT.jsonl` asks the route to type
+  the same pairs' sentences, each side as a report of its own, in English and
+  in Spanish, three passes, and keeps each claim whole, since the sentences are
+  fixtures; it needs the same key as `extract_report.py`.
+  `python3 tools/contrast.py --run OUT.jsonl` judges what the route typed
+  against the same traces, the extractor's half, and makes no call: each pass
+  ends as above, or dropped when the route took no claim from the overclaim,
+  and is set beside the ending the guide's typing gives.
 
 ## What it does not do yet
 

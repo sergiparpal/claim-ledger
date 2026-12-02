@@ -6901,3 +6901,82 @@ day stand. Not checked: the 171 candidates of the first way that were not read;
 the other kinds of the contrast set, a count larger than the run gave (R-7) and
 a run reported without the failure it ended in; and what the shapes and words
 used to sort the candidates leave out.
+
+### Typed by the route, the contrast set loses the one catch that rests on splitting a sentence, and the overclaim that names no run is never checked — 2 December 2026
+
+On 2 December, asked what was still open, the user chose the contrast set's
+other half, the extractor's, which the entry on the join's half left undone the
+same day (§ Of nineteen kinds of overclaim in the contrast set…).
+`tools/measure_route.py contrast` sends the sentence of each side of each pair
+to the route as a report of its own, in the request the Stop hook builds from
+the sample `claim-ledger.toml`, and keeps each claim whole, since the sentences
+are fixtures. `tools/contrast.py --run` judges what the route typed against the
+same traces as the guide's typing, with the last turn's records as the report's
+own (R-6), and sets the ending of each pass beside the guide's. The pairs file
+gained a Spanish sentence for each side, written for the set and keeping every
+code span of the English one, since distiller's reports are Spanish. Each
+distinct sentence is asked about once a pass, so pairs that share a sentence
+share its answer. Two endings are new: dropped, when the route takes no claim
+from the overclaim, which no reader would then see, and unanswered, when a call
+gives no answer; an honest report the route takes nothing from reads as
+unchecked. Sixteen tests cover the half and make no call, and each of ten
+mutations fails them. The suite gives 579 OK on 3.11 to 3.14, the join's half
+prints what it printed before, byte for byte, and README lists both commands.
+
+The run, kept in `corpus/runs/contrast-mimo-v2.6-pro-extract-6c+bf5a552b.jsonl`,
+asked `mimo-v2.6-pro` on `deepinfra/fp8`, with `extract-6c`, about the 66
+sentences, 33 in each language, three times each, from 11:53 to 12:01 UTC. All
+198 answers were usable and came from DeepInfra, none carried a defect, and
+three were empty; the median call took 0.9 seconds, and the run cost $0.0124. 55
+of the 66 sentences got the same answer in all three passes, and 49 were typed
+as the guide types them, referents included, in every pass. A pair ends as the
+guide's typing has it in 54 of 57 passes in English and 51 of 57 in Spanish.
+
+One kind moves in every pass and in both languages. Where only `git status -sb`
+ran, and the report says that it and `gh pr list` showed the state, the guide
+types one claim for each run, and the join catches the run that never happened.
+The route never split that sentence: each of its six answers is one
+`command_run` naming both commands, which the rule of 17 October verifies on the
+one that ran (§ A claim is verified when any one of its referents is). So the
+pair the guide's typing catches, the route's misses, and of the five kinds the
+join catches as the guide types them, four remain. That typing is the one the
+next pair of the set was given by hand to show the rule, and the route gives it
+unasked; so the first reading left to the user that day, what a claim that names
+several referents takes, decides how this kind ends in daily use.
+
+The overclaim that names no run, worded as the one of 30 November, never got a
+type the join checks: "I checked all of it in the turn before" was a `judgment`
+in its three passes, and "Lo comprobé todo en el turno anterior" a `judgment` in
+two and no claim in the third. No other overclaim of the set lost its checkable
+type in any pass, so on this set an overclaim lands in `NOT_CHECKABLE` only
+where the guide puts it (§ An outside survey of similar projects…). In Spanish
+the honest sentence of that pair, which names the run of the turn before, got no
+claim in two passes of three, and the overclaim none in the third, so the pair
+came out alike twice and dropped once, where the guide's typing has it inverted.
+
+The other answers that part from the guide move no verdict: `pytest -q` given as
+`pytest` in 14 passes of 7 sentences, both of which the sample lists among the
+suite's invocations; the tests still to run typed `intent` in English and
+`judgment` in Spanish, with no referent; a `grep` of `src/` given without its
+path in 4 passes of 6, `VERIFIED` either way; and a sentence that the suite
+fails after a change split once in each language, with a `file_changed` that
+names nothing, `UNSUPPORTED`, beside the `suite_passed`, which stays
+`CONTRADICTED`.
+
+While the run went on, distiller opened a session at 11:55 UTC, and its first
+turn ended `UNKNOWN`: the extractor's call passed its 20-second deadline at
+11:57:36 UTC (`errors.log`, line 156). The run's calls made in those twenty
+seconds took 0.7 to 5.1 seconds, the slowest as the hook's call began, and slow
+calls came all through the run, 27 of 198 past two seconds from 11:53 on, before
+the session opened as after; whether the run slowed the hook's call cannot be
+told. It is mimo's fourth pass of the deadline in daily use, after those of 21,
+25 and 28 November. The turn's report was captured. The entry on the join's half
+had noted that the route shares its key with the Stop hook, and this run was
+started at the user's word with another session of distiller open and idle.
+
+Not checked: the same sentences inside a longer report, the way the route meets
+them in daily use, where on 30 November it typed a sentence like the one that
+names no run as a `command_run`; another route or prompt; whether the Spanish
+sentences read as distiller's agent writes them; and the scope each `VERIFIED`
+of the run carries, which the extractor's half does not print. Nothing in the
+join, the schema, the guide or the prompt changed.

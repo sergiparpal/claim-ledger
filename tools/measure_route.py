@@ -11,6 +11,9 @@
     python3 tools/measure_route.py summary [--root PROJECT] RUN.jsonl [RUN.jsonl ...]
     python3 tools/measure_route.py fixture [--root PROJECT] [--config ROUTE.toml]
                                            [--prompt PROMPT.md] [--runs N]
+    python3 tools/measure_route.py contrast [--root PROJECT] [--config ROUTE.toml]
+                                            [--prompt PROMPT.md] [--deadline S] [--passes N]
+                                            [--pairs PAIRS.json] OUT.jsonl
 
 `run` sends the request the Stop hook sends, built by the same code from
 PROJECT/claim-ledger.toml, for every report PROJECT has captured under
@@ -50,6 +53,14 @@ time went, and how far the answers agree, within a run and across runs. With
 `fixture` asks about the fixed report --runs times (default 3) and prints each
 answer beside the one recorded on 23 September 2026.
 
+`contrast` asks the route to type the contrast set's sentences, each side of
+each pair in tests/fixtures/contrast/pairs.json as a report of its own, in
+English and in Spanish: every distinct sentence once a pass, --passes times
+(default 3, as SPEC § Corpus capture runs a candidate), every pass in its own
+shuffled order, one call at a time, with no fixed report among them. Its rows
+keep each claim whole, and `tools/contrast.py --run OUT.jsonl` judges them
+against the pairs' traces. OUT.jsonl must not exist yet.
+
 `run` and `watch` also count, for each answer, the checkable claims whose
 referents the join could match at all, judged against PROJECT's configuration
 (`usable`): a path relative to the project, a command whose first word runs, a
@@ -68,8 +79,8 @@ A run keeps timings, sizes, a digest of each answer, and counts; with --corpus
 it also keeps each answer as sentence numbers and types, and still no span.
 The corpus has been annotated by a model since 23 October 2026, and the few
 reports a person annotates by hand, the anchor, are annotated before such a
-run. `fixture` prints claims because its report is a test fixture, not part of
-the corpus.
+run. `fixture` prints claims, and `contrast` keeps them, because their reports
+are test fixtures, not part of the corpus.
 """
 
 from __future__ import annotations
@@ -98,6 +109,7 @@ REPO = Path(__file__).resolve().parents[1]
 sys.path[:0] = [str(REPO / "src"), str(REPO / "tools"), str(REPO)]
 
 import annotate  # noqa: E402
+import contrast  # noqa: E402
 from ledger import budget, config, evidence, extract, join, schema, sentences, turn  # noqa: E402
 from tests.test_extract import CAPTURED_REPORT  # noqa: E402  the fixed report
 
@@ -158,7 +170,7 @@ def staged_post(request: extract.Request, timeout_s: float) -> tuple[int, bytes,
 def call(text: str, *, settings, prompt: extract.Prompt, deadline: float,
          post: Post = staged_post, cfg: config.Config | None = None,
          root: Path = Path("."), commands: frozenset[str] = frozenset(),
-         keep_answer: bool = False) -> dict:
+         keep_answer: bool = False, keep_claims: bool = False) -> dict:
     """One extraction, made as the hook makes it but under `deadline`, and what it cost.
 
     The row holds no span: a digest of the answer stands in for it, so that two
@@ -169,7 +181,9 @@ def call(text: str, *, settings, prompt: extract.Prompt, deadline: float,
     join could match (`usable`), by type, and names none of them. With
     keep_answer it holds the answer too, as the number and type of each claim's
     sentence beside how many sentences the report was cut into, which is what
-    recall is scored from.
+    recall is scored from. keep_claims, for a report that is a test fixture and
+    nothing else, holds each claim whole, its span, type and referents, and each
+    defect with its reason.
     """
     tries, replies = [], []
 
@@ -209,6 +223,10 @@ def call(text: str, *, settings, prompt: extract.Prompt, deadline: float,
             first = {sentence: n for n, sentence in reversed(list(enumerate(cut, 1)))}
             row["sentences"] = len(cut)
             row["answer"] = [[first[claim.span], claim.type] for claim in result.claims]
+        if keep_claims:
+            row["typed"] = [[claim.span, claim.type, list(claim.referents)]
+                            for claim in result.claims]
+            row["defects_kept"] = [[defect.span, defect.reason] for defect in result.defects]
     return row
 
 
@@ -390,6 +408,48 @@ def run(args) -> int:
     measure(args.out, reports, passes=args.passes, seed=args.seed, settings=settings,
             prompt=prompt, deadline=args.deadline, keep_answers=bool(args.corpus),
             **_project(args.root, _config_path(args)))
+    return 0
+
+
+def ask_contrast(out: Path, asked: Sequence[tuple[str, str]], *, passes: int, seed: int,
+                 settings, prompt: extract.Prompt, deadline: float,
+                 post: Post = staged_post) -> None:
+    """Ask the route to type each sentence of the contrast set, one call at a time.
+
+    Each sentence goes as a report of its own, once a pass, and its row keeps
+    the language, the sentence and the claims whole. The file is opened for
+    exclusive creation, so a run never lands on an earlier one.
+    """
+    reports = {f"{lang}-{hashlib.sha256(text.encode('utf-8')).hexdigest()[:8]}": (lang, text)
+               for lang, text in asked}
+    calls = plan(list(reports), passes=passes, seed=seed, fixed_every=0)
+    route = route_of(settings, prompt)
+    with out.open("x", encoding="utf-8") as rows:
+        for number, (pass_number, report) in enumerate(calls, 1):
+            lang, text = reports[report]
+            row = {"pass": pass_number, "report": report, "lang": lang, "text": text,
+                   "route": route,
+                   **call(text, settings=settings, prompt=prompt, deadline=deadline, post=post,
+                          keep_claims=True)}
+            rows.write(json.dumps(row, ensure_ascii=False) + "\n")
+            rows.flush()
+            print(f"{_now()[:19]} {number:3}/{len(calls)} {_line(row)}", flush=True)
+            time.sleep(PAUSE_S)
+
+
+def contrast_run(args) -> int:
+    settings, prompt = _route(_config_path(args), args.prompt)
+    pairs = contrast.load(args.pairs)
+    asked = contrast.asked(pairs)
+    if args.out.exists():
+        print(f"{args.out} exists: each run goes to a file of its own", file=sys.stderr)
+        return 2
+    print(f"{len(asked)} sentences of {len(pairs)} pairs, {args.passes} passes, deadline "
+          f"{args.deadline:g}s, prompt {prompt.version}, {settings.model} via "
+          f"{settings.provider}", flush=True)
+    ask_contrast(args.out, asked, passes=args.passes, seed=args.seed, settings=settings,
+                 prompt=prompt, deadline=args.deadline)
+    print(f"judge it with: python3 tools/contrast.py --run {args.out}")
     return 0
 
 
@@ -687,11 +747,21 @@ def main(argv: list[str]) -> int:
     recorded = commands.add_parser("fixture", help="the fixed report against its recording")
     common(recorded, runs_reports=False)
     recorded.add_argument("--runs", type=int, default=3)
+    contrasted = commands.add_parser("contrast",
+                                     help="ask the route to type the contrast set's sentences")
+    common(contrasted, runs_reports=False)
+    contrasted.add_argument("--passes", type=int, default=3,
+                            help="times each sentence is asked about")
+    contrasted.add_argument("--seed", type=int, default=SEED, help="seed of the shuffled order")
+    contrasted.add_argument("--pairs", type=Path, default=contrast.PAIRS,
+                            help="the pairs whose sentences are asked about")
+    contrasted.add_argument("out", type=Path,
+                            help="JSONL file the rows are written to, which must not exist")
 
     args = parser.parse_args(argv[1:])
     try:
         return {"run": run, "watch": watch, "summary": summary,
-                "fixture": fixture}[args.command](args)
+                "fixture": fixture, "contrast": contrast_run}[args.command](args)
     except (config.ConfigError, annotate.AnnotateError, OSError) as e:
         print(e, file=sys.stderr)
         return 2

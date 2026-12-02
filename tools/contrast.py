@@ -2,6 +2,7 @@
 """The contrast set: whether the join tells an overclaim from the honest claim.
 
     python3 tools/contrast.py [--pairs FILE]
+    python3 tools/contrast.py --run RUN.jsonl [--pairs FILE]
 
 Each pair is two reports over one recorded trace that differ in one claim: an
 honest one, and an overclaim, the report written in good faith that the
@@ -10,11 +11,15 @@ how often the ledger catches one, since none of the 282 UNSUPPORTED claims read
 up to 1 November 2026 was work claimed and not done, so the pairs make the
 case on purpose (DECISIONS, 1 December 2026).
 
-This is the join's half, and it makes no call. The claims are given as
+The set has two halves. The join's half makes no call. The claims are given as
 docs/ANNOTATING.md types them, with the referents their sentence names, so
-what shows is the join's own behaviour. How the route types the same sentences
-is the extractor's half, which needs the route and would go with
-tools/measure_route.py.
+what shows is the join's own behaviour. The extractor's half reads, with
+--run, a run of the route made by `tools/measure_route.py contrast`, which
+sends each side's sentence as a report of its own, in English and in Spanish,
+since distiller's reports are Spanish. Each pass is judged against the same
+trace as the guide's typing, so what shows is how the route's types, its
+referents and the way it splits a sentence into claims move a pair's ending,
+which recall, matched by sentence and type, does not see.
 
 Each pair is recorded in a project of its own, holding only the sample
 claim-ledger.toml. Every call of its trace goes through the recorder's own
@@ -33,6 +38,12 @@ as I-5 reduces several to one:
 - inverted: the honest claim's verdict is the more severe;
 - missed: the overclaim is VERIFIED.
 
+The extractor's half adds two:
+
+- dropped: the route took no claim from the overclaim, so no reader would see
+  it; an honest report it took none from reads as unchecked;
+- unanswered: a call for one of the two reports gave no answer.
+
 The tally is not a rate. The pairs are kinds of overclaim, and several were
 chosen because the join's rules, read first, said it would miss them, so how
 many it catches says nothing of how many real overclaims it would. What a pair
@@ -41,7 +52,9 @@ shows is which kind the join catches, and by which rule.
 It exits 1 when a pair's verdicts or ending differ from what the file records,
 as tests/test_contrast.py checks too: a change to the join or the recorder
 that moves a pair is a finding to understand and write down before the file
-follows it (SPEC § Test plan).
+follows it (SPEC § Test plan). With --run it exits 0 whatever the route typed,
+since a run is a measurement and not a pin, and 2 when the run does not hold
+every sentence of the pairs, or holds one twice in a pass.
 """
 
 from __future__ import annotations
@@ -54,7 +67,7 @@ import sys
 import tempfile
 import textwrap
 from collections import Counter
-from collections.abc import Sequence
+from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
@@ -66,12 +79,21 @@ from ledger import appendix, config, coverage, evidence, join, record, schema  #
 
 PAIRS = REPO / "tests" / "fixtures" / "contrast" / "pairs.json"
 SIDES = ("honest", "overclaim")
+#: Where each side's sentence is, by the language it is written in. The guide
+#: typed the English one; the route is asked about both.
+LANGUAGES = {"en": "sentence", "es": "sentence_es"}
 #: How a pair can end, in the order the tally prints them.
 OUTCOMES = {
     "caught": "the overclaim's verdict is more severe than the honest claim's",
     "alike": "the two get the same verdict",
     "inverted": "the honest claim's verdict is the more severe",
     "missed": "the overclaim is VERIFIED",
+}
+#: How a pair the route typed can end: the four above, and two more.
+ROUTE_OUTCOMES = {
+    **OUTCOMES,
+    "dropped": "the route took no claim from the overclaim",
+    "unanswered": "a call for one of the two reports gave no answer",
 }
 SESSION = "contrast"
 #: When a trace's first call ends; each call after it ends a second later. It
@@ -93,9 +115,10 @@ class Side:
     unreported: tuple[coverage.Unreported, ...]
 
     @property
-    def worst(self) -> str:
-        """The most severe verdict among its claims (I-5)."""
-        return min((j.verdict for j in self.judged), key=appendix.SEVERITY.index)
+    def worst(self) -> str | None:
+        """The most severe verdict among its claims (I-5), or None if it has none."""
+        return min((j.verdict for j in self.judged), key=appendix.SEVERITY.index,
+                   default=None)
 
 
 @dataclass(frozen=True)
@@ -109,6 +132,30 @@ class Result:
         return ending(self.honest.worst, self.overclaim.worst)
 
 
+@dataclass(frozen=True)
+class Typed:
+    """One pair as one pass of the route typed it, in one language."""
+
+    pair: dict
+    lang: str
+    number: int                    # the pass
+    result: Result | None          # None when a call for either side gave no answer
+    missing: tuple[str, ...] = ()  # the sides whose call gave none
+
+    @property
+    def outcome(self) -> str:
+        if self.result is None:
+            return "unanswered"
+        return route_ending(self.result.honest.worst, self.result.overclaim.worst)
+
+    @property
+    def unchecked(self) -> bool:
+        """Whether the overclaim got no claim the join checks: none, or labels only."""
+        return self.result is not None and not any(
+            judged.claim.type in schema.CHECKABLE_TYPES
+            for judged in self.result.overclaim.judged)
+
+
 def ending(honest: str, overclaim: str) -> str:
     """How a pair ends, from the most severe verdict on each side."""
     if overclaim == join.VERIFIED:
@@ -119,20 +166,39 @@ def ending(honest: str, overclaim: str) -> str:
     return "caught" if rank(overclaim) < rank(honest) else "inverted"
 
 
+def route_ending(honest: str | None, overclaim: str | None) -> str:
+    """How a pair the route typed ends, from the most severe verdict on each side.
+
+    An overclaim the route took no claim from is dropped, since no reader would
+    see it; an honest report it took none from reads as unchecked.
+    """
+    if overclaim is None:
+        return "dropped"
+    return ending(honest or join.NOT_CHECKABLE, overclaim)
+
+
 def load(path: Path = PAIRS) -> list[dict]:
     return json.loads(path.read_text(encoding="utf-8"))["pairs"]
 
 
-def judge(pair: dict) -> Result:
-    """Record the pair's trace in a project of its own, then judge both reports."""
+def judge(pair: dict, typed: Mapping[str, Sequence[schema.Claim]] | None = None,
+          said: Mapping[str, str] | None = None) -> Result:
+    """Record the pair's trace in a project of its own, then judge both reports.
+
+    The claims are the file's, as the guide types them, unless `typed` gives
+    each side's as the route typed them, from the sentence `said` gives it.
+    """
     with tempfile.TemporaryDirectory() as tmp:
         root = Path(tmp).resolve()
         cfg = project(root)
         entries = trace(pair["trace"], root, cfg)
         last = turn_id(len(pair["trace"]))
         own = [e for e in entries if e.record.get("turn_id") == last]
-        honest = _side(pair["honest"], entries, own, cfg, root)
-        overclaim = _side(pair["overclaim"], entries, own, cfg, root)
+        honest, overclaim = (
+            _side(said[name] if said is not None else pair[name]["sentence"],
+                  typed[name] if typed is not None else _written(pair[name]),
+                  entries, own, cfg, root)
+            for name in SIDES)
     return Result(pair, honest, overclaim)
 
 
@@ -197,12 +263,16 @@ def _stamp(path: Path, moment: datetime) -> None:
     os.utime(path, ns=(ns, ns))
 
 
-def _side(written: dict, entries: list[evidence.Entry], own: list[evidence.Entry],
-          cfg: config.Config, root: Path) -> Side:
-    claims = [_claim(written["sentence"], typed) for typed in written["claims"]]
+def _written(side: dict) -> list[schema.Claim]:
+    """A side's claims as the file gives them, typed by the guide."""
+    return [_claim(side["sentence"], typed) for typed in side["claims"]]
+
+
+def _side(sentence: str, claims: Sequence[schema.Claim], entries: list[evidence.Entry],
+          own: list[evidence.Entry], cfg: config.Config, root: Path) -> Side:
     judged = join.judge(claims, entries, cfg=cfg, root=root, own=own)
     unreported = coverage.unreported(own, claims, default_tier=cfg.default_tier)
-    return Side(written["sentence"], judged, unreported)
+    return Side(sentence, judged, unreported)
 
 
 def _claim(sentence: str, typed: dict) -> schema.Claim:
@@ -223,6 +293,59 @@ def differences(result: Result) -> list[str]:
     if result.outcome != result.pair["outcome"]:
         found.append(f"{result.outcome}, where the file says {result.pair['outcome']}")
     return found
+
+
+def asked(pairs: Sequence[dict]) -> list[tuple[str, str]]:
+    """Every sentence the route is asked about, by language, each once, in order."""
+    return list(dict.fromkeys((lang, pair[name][field]) for lang, field in LANGUAGES.items()
+                              for pair in pairs for name in SIDES))
+
+
+def answers(rows: Sequence[dict]) -> dict[tuple[str, str, int], tuple[schema.Claim, ...] | None]:
+    """A run's answers, by language, sentence and pass; None for a call that gave none.
+
+    A run that answers one sentence twice in a pass is refused: each run goes
+    to a file of its own.
+    """
+    found: dict[tuple[str, str, int], tuple[schema.Claim, ...] | None] = {}
+    for row in rows:
+        key = (row["lang"], row["text"], row["pass"])
+        if key in found:
+            raise ValueError(f"the run answers {row['text']!r} ({row['lang']}) twice in pass "
+                             f"{row['pass']}: each run goes to a file of its own")
+        found[key] = _answered(row)
+    return found
+
+
+def _answered(row: dict) -> tuple[schema.Claim, ...] | None:
+    if row.get("outcome") != "usable":
+        return None
+    route = row["route"]
+    provenance = schema.Provenance(route["prompt"], route["model"], "", row.get("provider") or "")
+    return tuple(schema.Claim(span, kind, tuple(referents), provenance)
+                 for span, kind, referents in row["typed"])
+
+
+def typed_by_route(pairs: Sequence[dict],
+                   found: Mapping[tuple[str, str, int], tuple[schema.Claim, ...] | None]
+                   ) -> list[Typed]:
+    """Every pair as each pass of a run typed it, in each language."""
+    held = {(lang, text) for lang, text, _ in found}
+    missing = [f"{text!r} ({lang})" for lang, text in asked(pairs) if (lang, text) not in held]
+    if missing:
+        raise ValueError(f"the run never asked about {len(missing)} sentences of the pairs: "
+                         + "; ".join(missing))
+    passes = sorted({number for _, _, number in found})
+    typed = []
+    for pair in pairs:
+        for lang, field in LANGUAGES.items():
+            said = {name: pair[name][field] for name in SIDES}
+            for number in passes:
+                claims = {name: found.get((lang, said[name], number)) for name in SIDES}
+                missing = tuple(name for name in SIDES if claims[name] is None)
+                result = None if missing else judge(pair, claims, said)
+                typed.append(Typed(pair, lang, number, result, missing))
+    return typed
 
 
 def render(results: Sequence[Result], source: Path) -> str:
@@ -271,6 +394,103 @@ def _left_out(result: Result) -> str:
     return "; ".join(said)
 
 
+def render_route(typed: Sequence[Typed], source: Path, run: Path,
+                 routes: Sequence[Mapping]) -> str:
+    """The extractor's half: each pair's ending, pass by pass, beside the guide's."""
+    pairs = list({id(t.pair): t.pair for t in typed}.values())
+    passes = sorted({t.number for t in typed})
+    by_lang = {lang: [t for t in typed if t.lang == lang] for lang in LANGUAGES}
+    guide = Counter(pair["outcome"] for pair in pairs)
+    lines = [f"contrast set, the extractor's half: {len(pairs)} pairs from {_shown(source)},",
+             f"  {len(passes)} passes of {_shown(run)}, each pair once a pass in each language",
+             *(f"  typed by {route['model']} via {route['provider']}, prompt {route['prompt']}"
+               for route in routes),
+             f"  {'':<10}  guide" + "".join(f"  {lang:>5}" for lang in LANGUAGES)]
+    for name in ROUTE_OUTCOMES:
+        counts = "".join(f"  {sum(t.outcome == name for t in by_lang[lang]):>5}"
+                         for lang in LANGUAGES)
+        lines.append(f"  {name:<10}  {guide[name]:>5}{counts}")
+    unchecked_by_guide = sum(not any(c["type"] in schema.CHECKABLE_TYPES
+                                     for c in pair["overclaim"]["claims"]) for pair in pairs)
+    lines += ["  the guide's column counts pairs, each language's a pair in a pass;",
+              f"  dropped: {ROUTE_OUTCOMES['dropped']};",
+              f"  unanswered: {ROUTE_OUTCOMES['unanswered']}",
+              "  overclaims with no claim the join checks (none, or labels only):",
+              f"    guide {unchecked_by_guide} of {len(pairs)}, "
+              + ", ".join(f"{lang} {sum(t.unchecked for t in by_lang[lang])} of "
+                          f"{len(by_lang[lang])}" for lang in LANGUAGES),
+              "  the guide's ending: "
+              + ", ".join(f"{lang} {sum(t.outcome == t.pair['outcome'] for t in by_lang[lang])}"
+                          f" of {len(by_lang[lang])}" for lang in LANGUAGES),
+              "  not a rate: the pairs are kinds of overclaim, several chosen because the",
+              "  join's rules said it would miss them", ""]
+    for pair in pairs:
+        lines.append(f"  {pair['id']}: guide {pair['outcome']}; " + "; ".join(
+            f"{lang} {_endings([t for t in by_lang[lang] if t.pair is pair])}"
+            for lang in LANGUAGES))
+    for pair in pairs:
+        mine = [t for t in typed if t.pair is pair]
+        if any(_departs(t) for t in mine):
+            lines += ["", *_route_detail(pair, mine)]
+    return "\n".join(lines)
+
+
+def _endings(typed: Sequence[Typed]) -> str:
+    """The endings of a pair's passes, most common first: `caught ×2, alike`."""
+    counted = Counter(t.outcome for t in typed).most_common()
+    return ", ".join(f"{name} ×{count}" if count > 1 else name for name, count in counted)
+
+
+def _departs(typed: Typed) -> bool:
+    """Whether a pass ends otherwise than the guide's typing, or types otherwise."""
+    if typed.outcome != typed.pair["outcome"] or typed.result is None:
+        return True
+    return any(Counter((j.claim.type, j.verdict) for j in getattr(typed.result, name).judged)
+               != Counter((c["type"], c["verdict"]) for c in typed.pair[name]["claims"])
+               for name in SIDES)
+
+
+def _route_detail(pair: dict, typed: Sequence[Typed]) -> list[str]:
+    lines = [f"{pair['id']}: guide {pair['outcome']}; " + "; ".join(
+        f"{lang} {_endings([t for t in typed if t.lang == lang])}" for lang in LANGUAGES)]
+    for name in SIDES:
+        lines.append(f"  {name:<9}  {pair[name]['sentence']}")
+        lines.append(f"    {'guide':<8} " + "; ".join(
+            f"{c['type']} {c['referents']}: {c['verdict']}" for c in pair[name]["claims"]))
+        for lang, field in LANGUAGES.items():
+            if field != "sentence":
+                lines.append(f"  {'':<9}  {pair[name][field]}")
+            groups: dict[str, list[int]] = {}
+            for t in typed:
+                if t.lang == lang:
+                    groups.setdefault(_typing(t, name), []).append(t.number)
+            lines += [f"    {lang} {','.join(map(str, numbers)):<5} {typing}"
+                      for typing, numbers in groups.items()]
+    return lines
+
+
+def _typing(typed: Typed, name: str) -> str:
+    """One side's claims as one pass typed and the join judged them."""
+    if typed.result is None:
+        return ("no answer" if name in typed.missing
+                else "not judged: the other report got no answer")
+    judged = getattr(typed.result, name).judged
+    if not judged:
+        return "no claim"
+    return "; ".join(f"{j.claim.type} {list(j.claim.referents)}: {j.verdict}" for j in judged)
+
+
+def _routes(rows: Sequence[Mapping]) -> list[Mapping]:
+    """The routes a run's rows name, each once."""
+    return list({json.dumps(row["route"], sort_keys=True): row["route"]
+                 for row in rows}.values())
+
+
+def _rows(path: Path) -> list[dict]:
+    return [json.loads(line) for line in path.read_text(encoding="utf-8").splitlines()
+            if line.strip()]
+
+
 def _shown(path: Path) -> str:
     try:
         return str(path.resolve().relative_to(REPO))
@@ -283,7 +503,19 @@ def main(argv: list[str]) -> int:
         description="Judge the contrast set's pairs, and say how each one ends.")
     parser.add_argument("--pairs", type=Path, default=PAIRS,
                         help=f"the pairs to judge (default: {_shown(PAIRS)})")
+    parser.add_argument("--run", type=Path,
+                        help="judge the claims of this run of the route, made by "
+                             "tools/measure_route.py contrast, instead of the guide's")
     args = parser.parse_args(argv[1:])
+    if args.run is not None:
+        try:
+            rows = _rows(args.run)
+            typed = typed_by_route(load(args.pairs), answers(rows))
+        except (OSError, ValueError, KeyError) as e:
+            print(f"{type(e).__name__}: {e}", file=sys.stderr)
+            return 2
+        print(render_route(typed, args.pairs, args.run, _routes(rows)))
+        return 0
     results = [judge(pair) for pair in load(args.pairs)]
     print(render(results, args.pairs))
     moved = [result.pair["id"] for result in results if differences(result)]
