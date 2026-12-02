@@ -6579,6 +6579,33 @@ the private repository gains the three readings, and
 lines. Not checked: the other `VERIFIED` labels of those turns, which are
 `misplaced`'s to count, and the band as the Code tab drew them.
 
+Later still, the same morning, the count listed one more label not yet read, in
+the third turn of session `1fc1eb90`, which ended at 09:00 UTC. At the user's
+word Claude read it as the others. The turn's last sentence says that the last
+`make verify` to pass is the one of the turn before, over the same changes, and
+that the commit did not change them. It is true: in the second turn a script
+edited three of the project's files, five lines in and three out, `make verify`
+passed a minute later, and no record lies between that check and the third
+turn's commit, which took the same three files with the same five lines in and
+three out, its pre-commit hook passing and the tree left clean. The old join
+would have verified it on that `make verify`, the very run the sentence names,
+so the label would have held, and C' lost it: an account of earlier work, like
+the claim of the fourth turn of `6c3dfbe8` that the commit held what the turn
+before's `make verify` had checked. So in real use C' has taken twelve labels,
+all of them read: six rightly, three reached through the alias of `gitleaks`,
+two on another run of the command they name and one through the one-check
+fallback, and six lost. By type it took both `command_run` labels rightly, four
+of the six `suite_passed` and none of the four `file_changed`. Each of the six
+it lost is about a check or a write of an earlier turn, or about a merge that
+brought one, and the old join would have verified it on a record of that turn;
+each of the six it took rightly, on a record that says nothing of its claim.
+Since the ship, up to 09:09 UTC on 2 December, 63 turns in eleven sessions hold
+1,136 claims, 152 of them `VERIFIED`, and C' took 12 of the 164 labels the old
+join would have given, 7%. `labels-earlier.jsonl` in the private repository
+gains the reading, and `tools/daily_use.py earlier` lists none unread.
+`errors.log` still has 155 lines. Not checked: the other `VERIFIED` labels of
+that session, which are `misplaced`'s to count.
+
 ### An outside survey of similar projects, read against the code, leaves test cases, three small changes, and an overclaim the vocabulary does not reach — 1 December 2026
 
 On 1 December the user brought a survey, written by a chatbot, of what
