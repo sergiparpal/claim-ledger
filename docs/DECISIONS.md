@@ -7541,30 +7541,88 @@ reach the record. That is the same thing the reading of the 7 found, and it
 means the cost of 38, and of 7 under mimo, rests on the matcher's limits rather
 than on a model's typing — which is the half this entry can recommend changing.
 
+**The route types every referent it names as the hand typing does.** Later the
+same day, at the user's word, the route itself was asked: `mimo-v2.6-pro` on
+`deepinfra/fp8`, the key loaded from the user's own environment file into the
+run's process alone, with `extract-6c-kinds` and the enforced shape carrying a
+kind for each referent, over the 66 sentences, three passes, from 20:24:35 to
+20:35:56 UTC, through `tools/measure_route.py contrast` in the copy of the tree.
+All 198 answers were usable, with no defect, all from DeepInfra. Of the 203
+referents its answers name that the hand typing also names, all 203 carry the
+same kind, 1.00 in each pass; the one sentence Sonnet typed otherwise it gets
+right or does not name. As with Sonnet, what moves between passes is which
+referents it names, 7, 7 and 5 unnamed of the 74.
+
+**And asking for the kinds changes what it extracts.** Judged by
+`tools/contrast.py --run` with the join as it is, so that no kind is read, the
+route's own typing ends the pairs better than it did with `extract-6c` earlier
+the same day, over the 57 pair-passes of each language:
+
+| The route's own typing, over 19 pairs × 3 passes | en caught | en missed | es caught | es missed |
+| --- | --- | --- | --- | --- |
+| `extract-6c`, 11:53 UTC, the join as it is | 12 | 27 | 12 | 27 |
+| `extract-6c-kinds`, 20:24 UTC, the join as it is | 18 | 21 | 20 | 19 |
+| The same, with the kind-filtered rule | 21 | 15 | 23 | 13 |
+| The same, with chains read as well | 21 | 15 | 23 | 13 |
+
+Asked for a kind beside each referent, the route splits a sentence that names
+several commands into one claim for each, which the entry on the contrast set's
+extractor half found it never did: "`git status -sb` and `gh pr list` show
+`main` level with `origin`" was one `command_run` naming both in all six of its
+answers then, and is now two. So `checked-in-part` and
+`checked-in-part-one-claim` are caught in every pass in both languages before
+the join reads a kind, `another-run` is caught in two Spanish passes of three,
+and `checked-a-turn-before` moves toward the guide's ending. The rule then adds
+the two it was built for, `files-in-part` caught and `checks-in-part` alike
+with the overclaim `CONTRADICTED`, in every pass. Reading chains moves nothing
+here, as it moved nothing in the hand typing.
+
+That is a gain, and it is also a change to the extractor and not only to the
+schema. A prompt that splits sentences differently moves recall and the
+spurious share on the corpus, which phase 1 measures, and the frozen threshold
+is measured with the prompt that runs. The answers ran to 36 output tokens at
+the median where `extract-6c`'s ran to 27, and the prompt is 850 bytes longer;
+the calls took a median of 1.56 seconds against 0.88, and one of 198 took 23.5,
+past the hook's 20, with its first byte at 3.0 seconds. Most of the difference
+is in the first byte, 1.48 seconds against 0.83, which is the provider's and
+not the answer's, but the two runs were eight and a half hours apart and the
+two cannot be told apart. No turn of distiller ended while the run went on, so
+it slowed none, and `errors.log` stayed at 156 lines.
+
 **So the recommendation, in the order the parts should be decided.** The schema
 change is worth making: it is the only thing that can give the join what it
-needs, it is learnable at 0.97, and it is inert until a route fills it, so it
-can ship before any rule reads it. The kind-filtered rule and reading chains
-belong together: apart, the rule costs 20 labels under mimo, and together 7, all
-seven true claims the recorder could not tie whatever the rule. The last half,
-requiring the referents of another kind in the record, catches `another-run` and
-costs 44 under mimo, six times as much; it is not recommended now. None of it is
-decided here, and none of it is worth deciding before the route is asked
-whether it can type what the prompt asks for.
+needs, the route fills it at 1.00 on the contrast set, and it is inert until a
+route fills it, so it can ship before any rule reads it. The prompt that asks
+for the kinds is a prompt change like any other, and the prompt is frozen: it
+goes to the frozen corpus first, three passes judged by the worst, recall and
+the spurious share against `extract-6c`'s 0.78 and 0.44, before it can go into
+the hook. That is the next measurement, and the one the rest waits on. The
+kind-filtered rule and reading chains belong together: apart, the rule costs 20
+labels under mimo, and together 7, all seven true claims the recorder could not
+tie whatever the rule. The last half, requiring the referents of another kind
+in the record, catches `another-run` and costs 44 under mimo, six times as
+much; it is not recommended now. None of it is decided here.
 
 Nothing in `src/`, the prompt, the schema, the join or the tests of this
 repository changed, and phase 1 stays an observer. The copy of the tree, the
-rules, the replay and the probe are in this session's scratch directory and not
-in this repository, as the rules of 2 December were. Carried in that copy: the
+rules, the replay, the probes, the prompt `extract-6c-kinds` and the route's run
+are in this session's scratch directory and not in this repository, as the
+rules of 2 December were. The route's run is not kept in `corpus/runs/` beside
+the contrast run of the morning because each of its claims carries a fourth
+field, the kinds, which this repository's `tools/contrast.py` does not read; a
+run made once the schema carries kinds can be kept there. Carried in that copy: the
 join's rule leaves the 592 tests passing while the kinds are missing; the
 enforced shape carrying a kind for each referent fails three that pin the shape,
 `test_the_enforced_shape_asks_for_a_number_and_no_text` and two of
 `tests/test_measure_route.py`; and reading chains fails the one pin named above.
 
-Not checked: the route's own typing, which needs its key; whether the probe's
-0.97 holds on whole reports rather than on single sentences, where a
-referent's kind may be read from a neighbouring sentence, and where the 66
-sentences are the contrast set's own and were written for it; the 95 of the 125
+Not checked: `extract-6c-kinds` on the frozen corpus, which decides whether
+its splitting costs recall or the spurious share there, and which is the next
+measurement; whether either probe's agreement holds on whole reports rather
+than on single sentences, where a referent's kind may be read from a
+neighbouring sentence, and where the 66 sentences are the contrast set's own
+and were written for it; the route's typing of the `other`-shaped referents of
+real use, which only Sonnet was asked about; the 95 of the 125
 `other`-shaped referents outside the sample of 30, and whether any of them is a
 command the agent named and did not run, which is the one shape that would make
 the typing cost rather than save;
