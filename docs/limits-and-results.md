@@ -69,12 +69,16 @@ dependencies and of scope.
   work claimed and not done, and 7 in 10 of those the join could have matched
   were work done that it could not tie (DECISIONS, 8 November).
 - **Some `VERIFIED` labels rest on the wrong record.**
-  `tools/daily_use.py misplaced` flags 36 of the route's 297 `VERIFIED` labels
-  (12%), verified through the one-check fallback or, before 0.3.7, on an
-  earlier turn. Since 0.3.7 an earlier turn's record no longer verifies a
-  claim, which has taken 5 of 51 labels, 3 that did not hold and 2 that did.
-  Mistakes within one turn remain, and the count has no pattern for a label
-  verified on another run of the same command.
+  `tools/daily_use.py misplaced` flags 42 of the route's 441 `VERIFIED` labels
+  (10%), up to 2 December, verified through the one-check fallback or, before
+  0.3.7, on an earlier turn. Since 0.3.7 an earlier turn's record no longer
+  verifies a claim, which has taken 17 of 207 labels; of the 12 read by hand, 6
+  did not hold and 6 did. Mistakes within one turn remain, and two patterns
+  list them without counting them: a label on one of several runs that differ
+  in what they ran, 30 of the 441, of which a reading of all 30 found 4 that do
+  not hold; and a label above a failed run of the same check or command, 1 of
+  the 441 and 24 over every route, of which a reading of all 24 found 11
+  (DECISIONS, 2 December).
 - **The failure it exists for has barely shown up.** On the route, up to 28
   November, 69% of claims were `NOT_CHECKABLE`, 20% `UNSUPPORTED`, 11%
   `VERIFIED` and none `CONTRADICTED`. One of the few real cases came on 30

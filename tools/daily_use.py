@@ -62,10 +62,21 @@ when the turn ended, those of the prompt the turn answers. A file change in a
 turn whose own records hold a `git commit` is left out, as the join leaves it
 out, since committing an earlier write is what it says. `alias`: a
 `suite_passed` that reached its check only through [checks.aliases], judged
-against PROJECT's configuration as it is now. `fallback` or `earlier` is the
-count that stands for the patterns, and on claims 0.3.7 recorded, `fallback`
-alone; `alias` is shown beside it, since of the 17 claims read by hand that it
-flagged and the other two did not, 1 did not hold. With --labels FILE the
+against PROJECT's configuration as it is now. `other-run`: of the records the
+claim's referents reach, among those the join was given, several differ in what
+they ran, so the command the scope carries may not be the one the claim is
+about; runs of the same command are left out, since the scope reads the same
+whichever of them it names. `later-pass`: the record that decided passed while
+another the referents reach, anywhere in the log before it, failed. That is as
+much as the log can show of a claim that tells of a failure and rests on a
+later pass; whether the sentence tells of one is a reading's to say.
+`fallback` or `earlier` is the count that stands for the patterns, and on
+claims 0.3.7 recorded, `fallback` alone; `alias` is shown beside it, since of
+the 17 claims read by hand that it flagged and the other two did not, 1 did not
+hold. `other-run` and `later-pass` are shown beside it too, and are lists to
+read rather than counts: on the route of 20 November 2026, `other-run` flags 30
+of 441 labels and 4 of those 30 do not hold, against 4 of the 80 labels read at
+random (docs/DECISIONS.md, 2 December 2026). With --labels FILE the
 patterns are first set against a reading by hand, one JSON object a line,
 {"claim_id": ..., "label": ...}: `ok` for a `VERIFIED` that holds, or what is
 wrong with one, `plan` for a step still to come, `desc` for a description,
@@ -73,7 +84,9 @@ wrong with one, `plan` for a step still to come, `desc` for a description,
 and, in the reading of 8 November 2026,
 `other-hand` for the result of a program run by hand verified on a check,
 `other-run` for one run of a command verified on another, and `neg` for a
-claim denying a write verified on a write to the same file. A claim whose
+claim denying a write verified on a write to the same file; and, in the reading
+of 2 December 2026, `later-pass` for a claim that tells of a failure and rests
+on a run of the same check or command that passed afterwards. A claim whose
 record the log no longer holds is counted apart.
 
 `earlier` lists the claims the join made `UNSUPPORTED` because only a record
@@ -125,7 +138,7 @@ NEGATIVE = re.compile(r"(?<!\w)(no|ni|sin|nada|nunca|not|never|nothing|none|with
                       r"|n't", re.IGNORECASE)
 SIZES = ((0, 3000), (3000, 6000), (6000, 10000), (10000, 1_000_000))
 LABELS = ("ok", "plan", "desc", "fallback", "alias",   # what a reading by hand may say
-          "other-hand", "other-run", "neg")
+          "other-hand", "other-run", "neg", "later-pass")
 FLAGGED = {"fallback", "earlier"}                      # the patterns the count stands on
 #: What join.py writes after the scope of a claim that only a record of an
 #: earlier turn would verify (R-6), and after no other.
@@ -408,8 +421,9 @@ def misplaced(args) -> int:
             continue
         print(f"      fallback {count['fallback']}, earlier {count['earlier']} (not counting "
               f"{count['committed']} file change{'s' if count['committed'] != 1 else ''} in a "
-              f"turn that ran git commit), alias {count['alias']}; fallback or earlier "
-              f"{flagged} of {len(known)} ({flagged / len(known):.0%})")
+              f"turn that ran git commit), alias {count['alias']}, "
+              f"other-run {count['other-run']}, later-pass {count['later-pass']}; "
+              f"fallback or earlier {flagged} of {len(known)} ({flagged / len(known):.0%})")
         unread = [found for row, found in group
                   if found is not None and labels is not None and row["claim_id"] not in labels]
         if unread and len(unread) < len(known):     # some of this route was read
@@ -452,7 +466,8 @@ def _misplacement(root: Path, cfg: config.Config) -> tuple[list[tuple[dict, set[
         turn_of = (session, row.get("turn_id"), row.get("turn_number"))
         if turn_of not in turns:
             turns[turn_of] = _own(logs[session], row.get("turn_id"), row["turn_number"])
-        judged.append((row, _patterns(row, decided, cfg, unaliased, turns[turn_of])))
+        before = [e for e in logs[session] if e.position <= decided.position]
+        judged.append((row, _patterns(row, decided, cfg, unaliased, turns[turn_of], before)))
     return judged, unreadable
 
 
@@ -476,9 +491,10 @@ def _own(entries: Sequence[evidence.Entry], turn_id: str | None,
 
 
 def _patterns(row: Mapping, decided: evidence.Entry, cfg: config.Config,
-              unaliased: config.Config, own: Sequence[evidence.Entry]) -> set[str]:
-    """The patterns a VERIFIED claim matches, given the record that decided it and
-    its turn's own records."""
+              unaliased: config.Config, own: Sequence[evidence.Entry],
+              before: Sequence[evidence.Entry]) -> set[str]:
+    """The patterns a VERIFIED claim matches, given the record that decided it, its
+    turn's own records, and the log up to that record."""
     found = set()
     record = decided.record
     referents = row.get("referents") or []
@@ -488,13 +504,52 @@ def _patterns(row: Mapping, decided: evidence.Entry, cfg: config.Config,
         elif (record.get("check_id") in join.check_ids_for(referents, cfg)[0]
               and record.get("check_id") not in join.check_ids_for(referents, unaliased)[0]):
             found.add("alias")
-    if decided.position not in {entry.position for entry in own}:
+    mine = {entry.position for entry in own}
+    if decided.position not in mine:
         # A file change in a turn that committed says what the commit took in,
         # and an earlier write is what it took in: the exception R-6 keeps.
         committed = any(join.names_command(["git commit"], entry.record) for entry in own)
         found.add("committed" if row.get("type") == "file_changed" and committed
                   else "earlier")
+    if row.get("type") in ("command_run", "suite_passed"):
+        # The join takes the last record its referents reach, of those it was
+        # given, so where several differ in what they ran, the command the scope
+        # carries may not be the one the claim is about. Runs of the same command
+        # are left out: the scope reads the same whichever of them it names.
+        reached = _reached(row, own if decided.position in mine else before, cfg, decided)
+        if len({_ran(entry) for entry in reached}) > 1:
+            found.add("other-run")
+    if record.get("outcome") == "ok" and any(
+            entry.record.get("outcome") == "failed"
+            for entry in _reached(row, before, cfg, decided)):
+        found.add("later-pass")
     return found
+
+
+def _ran(entry: evidence.Entry) -> str:
+    """What a record says was run, as a scope would name it."""
+    return str(entry.record.get("command") or entry.record.get("check_id"))
+
+
+def _reached(row: Mapping, entries: Sequence[evidence.Entry], cfg: config.Config,
+             decided: evidence.Entry) -> list[evidence.Entry]:
+    """The records a claim's referents reach, as the join's own matchers reach them.
+
+    A `suite_passed` that named no check reached its record through the one-check
+    fallback, so what it reaches is every run of the check its label rests on.
+    """
+    referents = row.get("referents") or []
+    kind = row.get("type")
+    if kind == "command_run":
+        return [e for e in entries if join.names_command(referents, e.record)]
+    if kind == "file_changed":
+        return [e for e in entries if join.names_path(referents, e.record)]
+    if kind == "suite_passed":
+        wanted = (join.check_ids_for(referents, cfg)[0] if referents
+                  else {decided.record.get("check_id")})
+        return [e for e in entries if e.record.get("kind") == "check"
+                and e.record.get("check_id") in wanted]
+    return []
 
 
 def _calibrate(judged: Sequence[tuple[dict, set[str] | None]], labels: Mapping[str, str],
@@ -512,6 +567,8 @@ def _calibrate(judged: Sequence[tuple[dict, set[str] | None]], labels: Mapping[s
     for name, test in (("fallback", lambda found: "fallback" in found),
                        ("earlier", lambda found: "earlier" in found),
                        ("alias", lambda found: "alias" in found),
+                       ("other-run", lambda found: "other-run" in found),
+                       ("later-pass", lambda found: "later-pass" in found),
                        ("fallback or earlier", lambda found: bool(found & FLAGGED))):
         hit = [label for found, label, _ in read if test(found)]
         holding = hit.count("ok")

@@ -396,8 +396,8 @@ class MisplacedTest(DailyUseCase):
         self.assertEqual(code, 0)
         self.assertIn("xiaomi/mimo-v2.6-pro, extract-6c+bf5a552b, 2026-11-28 to 2026-11-28, "
                       "1 turn: 2 VERIFIED\n      fallback 0, earlier 1 (not counting 0 file "
-                      "changes in a turn that ran git commit), alias 0; fallback or earlier "
-                      "1 of 2 (50%)", shown)
+                      "changes in a turn that ran git commit), alias 0, other-run 0, "
+                      "later-pass 0; fallback or earlier 1 of 2 (50%)", shown)
 
     def test_a_commit_counts_only_once_the_turn_has_run_it(self):
         # Turns 6 and 7 are one prompt's two Stops, and the commit came in turn 7:
@@ -411,20 +411,71 @@ class MisplacedTest(DailyUseCase):
         self.assertEqual(code, 0)
         self.assertIn("xiaomi/mimo-v2.6-pro, extract-6c+bf5a552b, 2026-11-28 to 2026-11-28, "
                       "2 turns: 2 VERIFIED\n      fallback 0, earlier 1 (not counting 1 file "
-                      "change in a turn that ran git commit), alias 0; fallback or earlier "
-                      "1 of 2 (50%)", shown)
+                      "change in a turn that ran git commit), alias 0, other-run 0, "
+                      "later-pass 0; fallback or earlier 1 of 2 (50%)", shown)
+
+    def test_a_label_on_one_of_several_runs_that_differ_is_flagged(self):
+        # Turn 8 ran two commands a claim of `git` reaches, and the join took the
+        # last, so the command its scope carries is not the one the sentence
+        # describes. Two runs of the same command leave the scope the same
+        # whichever of them it names, so a claim reaching only those is not flagged.
+        dates, status = "2026-11-28T13:08:00.000Z", "2026-11-28T13:08:30.000Z"
+        first, again = "2026-11-28T13:08:40.000Z", "2026-11-28T13:08:50.000Z"
+        self.record(SESSION, "toolu_6", command="git log -1 --format=%ad",
+                    turn_id=self.PROMPT, turn_number=8, ts_end=dates)
+        self.record(SESSION, "toolu_7", command="git status --short",
+                    turn_id=self.PROMPT, turn_number=8, ts_end=status)
+        self.record(SESSION, "toolu_8", command="make lint", turn_id=self.PROMPT,
+                    turn_number=8, ts_end=first)
+        self.record(SESSION, "toolu_9", command="make lint", turn_id=self.PROMPT,
+                    turn_number=8, ts_end=again)
+        self.claims(self.prompted(8, 0, "command_run", ["git"], 5,
+                                  f"git status --short ok at {status}"),
+                    self.prompted(8, 1, "command_run", ["make lint"], 7,
+                                  f"make lint ok at {again}"))
+        code, shown = self.run_tool("misplaced")
+        self.assertEqual(code, 0)
+        self.assertIn("1 turn: 2 VERIFIED\n      fallback 0, earlier 0 (not counting 0 file "
+                      "changes in a turn that ran git commit), alias 0, other-run 1, "
+                      "later-pass 0; fallback or earlier 0 of 2 (0%)", shown)
+
+    def test_a_pass_above_a_failed_run_is_flagged_though_the_failure_is_older(self):
+        # The suite failed while another prompt was being answered and passed in
+        # turn 10, whose claim rests on the pass: a claim that tells of the failure
+        # is left with a record that says nothing of it, and the join takes the
+        # last run whatever turn the failure was in (docs/DECISIONS.md, 2 December
+        # 2026). The two runs ran the same command, so other-run is not it.
+        red, green = "2026-11-28T13:09:00.000Z", "2026-11-28T13:10:00.000Z"
+        self.record(SESSION, "toolu_6", kind="check", check_id="python-suite",
+                    command="pytest", outcome="failed", turn_id="another-prompt",
+                    turn_number=9, ts_end=red)
+        self.record(SESSION, "toolu_7", kind="check", check_id="python-suite",
+                    command="pytest", turn_id=self.PROMPT, turn_number=10, ts_end=green)
+        self.claims(self.prompted(10, 0, "suite_passed", ["pytest"], 5,
+                                  f"pytest ok at {green}"))
+        code, shown = self.run_tool("misplaced", "--labels", self.labels(
+            json.dumps({"claim_id": f"{SESSION}-10-0", "label": "later-pass"})))
+        self.assertEqual(code, 0)
+        self.assertIn("1 VERIFIED claims read by hand, of which 1 does not hold "
+                      "(later-pass 1)", shown)
+        self.assertIn("  later-pass          flags   1: 1 does not hold, 0 hold", shown)
+        self.assertIn("  other-run           flags   0: 0 do not hold, 0 hold", shown)
+        self.assertIn("1 turn: 1 VERIFIED\n      fallback 0, earlier 0 (not counting 0 file "
+                      "changes in a turn that ran git commit), alias 0, other-run 0, "
+                      "later-pass 1; fallback or earlier 0 of 1 (0%)", shown)
 
     def test_each_pattern_is_read_off_the_record_that_decided_the_claim(self):
         code, shown = self.run_tool("misplaced")
         self.assertEqual(code, 0)
         self.assertIn("mistralai/mistral-medium-3.1, extract-6c+bf5a552b, 2026-11-17 to "
                       "2026-11-17, 1 turn: 4 VERIFIED\n      fallback 1, earlier 0 (not "
-                      "counting 0 file changes in a turn that ran git commit), alias 2; "
-                      "fallback or earlier 1 of 4 (25%)", shown)
+                      "counting 0 file changes in a turn that ran git commit), alias 2, "
+                      "other-run 0, later-pass 0; fallback or earlier 1 of 4 (25%)", shown)
         self.assertIn("mistralai/mistral-medium-3-5, extract-6c+bf5a552b, 2026-11-19 to "
                       "2026-11-19, 2 turns: 6 VERIFIED, 2 of them without their record\n"
                       "      fallback 0, earlier 2 (not counting 1 file change in a turn that "
-                      "ran git commit), alias 0; fallback or earlier 2 of 4 (50%)", shown)
+                      "ran git commit), alias 0, other-run 0, later-pass 0; fallback or "
+                      "earlier 2 of 4 (50%)", shown)
         # by when a route was first used, not by its name, which sorts 3-5 before 3.1
         self.assertLess(shown.index("medium-3.1"), shown.index("medium-3-5"))
         self.assertNotIn("not read by hand", shown)

@@ -7168,3 +7168,91 @@ beyond the 28 read under mimo; whether these rules move anything on
 each rule would move where the match survives; and the two `suite_passed` labels
 were read but no count was made of how often an alias resolves to a check that
 only a wrapper runs.
+
+### `misplaced` now lists the labels that rest on another run and those above a failed run, and a reading of all 54 finds 15 that do not hold — 2 December 2026
+
+Two kinds of misplaced label had no pattern. One run of a command verified on
+another, which the readings of 8 and 19 November wrote by hand as `other-run`
+and which the reading of 29 November found again (§ The band is looked at… — 28
+November 2026, § A piped run's outcome is the pipeline's). And a claim that
+tells of a failure whose label rests on a run that passed afterwards, which the
+search of 2 December found twice (§ No `VERIFIED` of real use rests on a false
+claim…). Both are now patterns of `daily_use.py misplaced`. Nothing in the
+pipeline moves: `daily_use.py` reads the ledger back, no verdict changes, and
+there is nothing to ship.
+
+**What each is.** `other-run`: of the records a claim's referents reach, among
+those the join was given — its turn's own, or, where an older join reached
+further, the log up to the record that decided — several differ in what they
+ran, so the command the scope carries may not be the one the sentence describes.
+Runs of the same command are left out, since the join takes the last record it
+reaches (`join._command`, `_suite`, `_file`) and the scope reads the same
+whichever of them it names. `later-pass`: the record that decided passed while
+another the referents reach, anywhere in the log before it, failed. That is as
+much of the second kind as the log can show, and the failing run may belong to
+an earlier turn, as one of the two found on 2 December does; whether the
+sentence tells of a failure only a reading can say, so `later-pass` is now also
+a word a reading by hand may use. What a claim's referents reach is read as the
+join reads it, through `names_command`, `names_path` and `check_ids_for`, and a
+`suite_passed` that named no check reaches every run of the check its label
+rests on.
+
+**Why `other-run` asks that the runs differ.** Three shapes of the one idea were
+measured over distiller's 1,248 `VERIFIED` labels, from 6 October to 15:38 UTC
+on 2 December, and set against the 393 labels read by hand in the private
+repository, 80 of them drawn at random (8 and 19 November). More than one record
+reached: 228 labels, 15 flags among the 80 drawn at random, 2 of which do not
+hold. More than one, differing in what they ran: 114 labels, 8 of the 80, the
+same 2. More than one, differing in outcome: 22 labels, 1 of the 80, which
+holds. Of those 80, 4 do not hold, so the middle shape moves the odds furthest,
+and it keeps 10 of the 11 hand `other-run` labels that any of the three reaches.
+The one it loses is a claim about one mutation's run among 36 runs of `make
+test-red`, every one of them the same command, where the scope could not tell
+them apart anyway.
+
+**What they take, and the reading of all of it.** On mimo, the route that runs
+now, `other-run` flags 30 of its 441 labels and `later-pass` 1; over every
+route, 114 and 24, of which 14 and 3 are already flagged by `fallback` or
+`earlier`. All 30 of mimo's and all 24 of `later-pass`'s were read by hand, 54
+labels with no claim in both sets, and the readings are
+`distiller-verdicts/misplaced/labels-other-run.jsonl` and `labels-later-pass.jsonl`
+in the private repository. Of the 30, 4 do not hold: a check of dates verified
+on a `git status --short && git diff --stat` that shows none; a `git status
+--short` said to show nothing verified on a run that went on to commit four
+files; a `grep` of one note verified on a `grep` for a function in `src/`, the
+label of `b6a7b54c`'s second turn already read this way on 29 November; and
+three values quoted from `gh pr view 23` verified on the second of the two calls
+that gave them, which failed. The other 26 hold, and nearly all are one shape:
+a report that lists what it ran — "everything I ran was read-only: `git status`,
+`git branch -a`, `gh pr list`, some `grep` and `sed`" — where every command did
+run and the scope names one of them. Of the 24, 11 do not hold: 4 are the kind
+the pattern names, 2 more are that kind under the word `other-run` of 8
+November, 3 are steps still to come and 1 is a claim that a commit is still
+pending. The 13 that hold are mostly the opposite shape, a claim about a pass
+whose earlier failure had been fixed — 11 of the 13. Both labels the search of 2
+December found are among the 4: one with its failing run in the claim's own
+turn, one with it three turns back.
+
+**They are lists to read, not counts.** `FLAGGED` is still `fallback` and
+`earlier`. At 4 of 30 and 11 of 24 against 4 of the 80 read at random, a flag
+multiplies the odds by about three and nine and settles nothing, which is what
+`verdicts` has always been for. The route lines print both counts beside
+`alias`, and `--labels` gives each pattern its own row of the calibration.
+
+**Tests.** `tests/test_daily_use.py` gains two. A turn whose own records hold
+two commands a claim of `git` reaches and two runs of one `make lint`, where
+only the first claim is flagged. And a check that failed while another prompt
+was being answered and passed in the turn whose claim rests on the pass, flagged
+`later-pass` and not `other-run`, with the new word read back through
+`--labels`. The suite is 592 tests on 3.11, 3.12, 3.13 and 3.14. Four mutations
+were made in a scratch copy and each breaks a test: dropping the test that the
+runs differ, dropping `later-pass`, reading `later-pass` off the turn's own
+records alone, and letting `other-run` take any type of claim.
+
+Not checked: the 84 `other-run` labels of the other three routes, and the 114
+further labels the widest shape would take; whether the kinds the reading of 8
+November found and `misplaced` still misses — `other-hand`, `desc`, a claim
+about a program run by hand — can be written as patterns from the log at all;
+and the 113 `suite_passed` and `command_run` labels whose span holds a word of
+failure while every run their referents reach passed, which no pattern touches,
+of the 124 such labels in all.
