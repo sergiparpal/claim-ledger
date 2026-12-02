@@ -7488,16 +7488,26 @@ its own, `extract-6c-kinds+01ce2baf`, the live prompt with a rule naming the
 four kinds and saying that a command the agent says it ran is a command whether
 or not it really ran, was sent the contrast set's 66 sentences, one call each,
 through the Claude Code CLI 2.1.316 with `claude-sonnet-5-5` at medium effort,
-as the runs earlier today went. All 66 answers were usable, with no defect, the
-median call took 3.0 seconds and the slowest 6.4, inside the hook's 20. Of the
-73 referents it names that the hand typing also names, 71 carry the same kind
-(0.97); it missed one referent and named 5 the hand typing does not. Both
-disagreements are the same sentence in its two languages, `pytest -q` in
-"`pytest -q` is still to run", which it called a command where the hand typing
-calls it a check — and that claim is typed `intent`, so no kind of it ever
-reaches the join. The task is learnable from the prompt. What is not measured is
-the route: `mimo-v2.6-pro` was not asked, since its key is not in this session's
-environment, and a strong model through the CLI is not a route.
+as the runs earlier today went. One pass first, then three, 198 further calls:
+all 264 answers were usable, with no defect, the median call took 3.0 and 3.1
+seconds and the slowest 6.4, inside the hook's 20.
+
+Over the three passes it types 203 of the 209 referents it names as the hand
+typing types them, and the agreement is 0.97 in each pass taken alone, so its
+worst pass is its every pass. The six disagreements are one referent in one
+sentence in both its languages, three times over: `pytest -q` in "`pytest -q`
+is still to run", which it calls a command where the hand typing calls it a
+check. That claim is typed `intent`, so no kind of it ever reaches the join.
+What moves between passes is which referents it names at all, 7, 4 and 2
+unnamed of the 73; how it types what it names does not move. That is the
+opposite of the extraction, whose claims differ from pass to pass on nearly
+every report, and it is the half that matters here: the join reads the kind,
+and recall is the contrast set's own business.
+
+The task is learnable from the prompt, then. What is not measured is the route:
+`mimo-v2.6-pro` was not asked, since its key is not in this session's
+environment and this session did not go looking for it, and a strong model
+through the CLI is not a route.
 
 **So the recommendation, in the order the parts should be decided.** The schema
 change is worth making: it is the only thing that can give the join what it
@@ -7519,9 +7529,10 @@ enforced shape carrying a kind for each referent fails three that pin the shape,
 `test_the_enforced_shape_asks_for_a_number_and_no_text` and two of
 `tests/test_measure_route.py`; and reading chains fails the one pin named above.
 
-Not checked: the route's own typing, which needs its key; more than one pass of
-the probe, and whether its 0.97 holds on reports rather than on single
-sentences, where a referent's kind may be read from a neighbouring sentence;
+Not checked: the route's own typing, which needs its key; whether the probe's
+0.97 holds on whole reports rather than on single sentences, where a
+referent's kind may be read from a neighbouring sentence, and where the 66
+sentences are the contrast set's own and were written for it;
 the 29 claims chains would newly match, read but not all judged; whether a
 referent's part in its sentence, which the `file_changed` losses turn on, can
 be asked for at all without a sixth field; and the 25 `file_changed` labels the
