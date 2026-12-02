@@ -7509,6 +7509,38 @@ The task is learnable from the prompt, then. What is not measured is the route:
 environment and this session did not go looking for it, and a strong model
 through the CLI is not a route.
 
+**The contrast set holds no referent of kind `other`, which is the kind that
+does the saving.** Its hand typing is 8 paths, 25 checks and 10 commands, so
+neither its join half nor the probe of its sentences tests what excuses a
+branch, a commit hash, a decision id or a document — and that is the whole
+difference between the 57 the rule takes and the 71 of 2 December's
+approximation. The set was written to tell overclaims apart, and it never asks
+the question. So the kind was measured on distiller's own sentences instead.
+Under mimo, 125 distinct referents of a `command_run` are neither a path nor a
+first word that ran, which is the population at issue: commit hashes, pull
+request numbers, decision ids, document sections, branch names and a bare flag.
+A sample of 30, drawn with `random.Random(20261202)` over the sorted names, was
+sent one sentence at a time with the same prompt through the same CLI.
+
+Not one came back wrongly typed `command`. Fifteen are `other` and right —
+`#8`, `D-005`, `D-024`, two branch names, four commit hashes,
+`clopper_pearson_upper`, a repository name, `DiffCI Core`, `coverage_source`.
+Eleven the answer does not name at all, so the rule never sees them and cannot
+bite: those are referents mimo named and this model did not, a difference of
+recall and not of typing. Two are `check`, the GitHub workflow called `check`
+and the `gitleaks` hook, both defensible and both off-kind for a `command_run`,
+so neither makes the rule bite. One is `command` and right: `worktree`, in a
+sentence that lists `git status`, `branch`, `worktree` and `stash` as what the
+agent ran. One is `path` and right: `phase`, a file in `.claude/`.
+
+Those last two are the residue, and they are the matcher's and not the typing's.
+A bare subcommand correctly called a command is one no record's first token
+matches, and a bare filename correctly called a path is one no recorded
+project-relative path equals. The typing is right and the join still cannot
+reach the record. That is the same thing the reading of the 7 found, and it
+means the cost of 38, and of 7 under mimo, rests on the matcher's limits rather
+than on a model's typing — which is the half this entry can recommend changing.
+
 **So the recommendation, in the order the parts should be decided.** The schema
 change is worth making: it is the only thing that can give the join what it
 needs, it is learnable at 0.97, and it is inert until a route fills it, so it
@@ -7532,7 +7564,10 @@ enforced shape carrying a kind for each referent fails three that pin the shape,
 Not checked: the route's own typing, which needs its key; whether the probe's
 0.97 holds on whole reports rather than on single sentences, where a
 referent's kind may be read from a neighbouring sentence, and where the 66
-sentences are the contrast set's own and were written for it;
+sentences are the contrast set's own and were written for it; the 95 of the 125
+`other`-shaped referents outside the sample of 30, and whether any of them is a
+command the agent named and did not run, which is the one shape that would make
+the typing cost rather than save;
 the 29 claims chains would newly match, read but not all judged; whether a
 referent's part in its sentence, which the `file_changed` losses turn on, can
 be asked for at all without a sixth field; and the 25 `file_changed` labels the
