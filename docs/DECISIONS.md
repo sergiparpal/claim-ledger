@@ -6838,3 +6838,66 @@ claim or as two. Distiller had a session open while the set was built, and the
 route shares its key with the Stop hook. The pairs are written in English and
 distiller's reports in Spanish, which matters to that half only. Not checked:
 none of the real-use claims counted above was read.
+
+### No `VERIFIED` of real use rests on a false claim through either way the contrast set found, and two rest on a run that says nothing of them — 2 December 2026
+
+On 2 December the user asked whether reading the labels C' takes still adds
+anything, since every account of what is open had ended by proposing it. It no
+longer does: the twelve read fall into kinds already known, and none feeds a
+decision still open (§ The band is looked at… — 28 November 2026). At the user's
+word Claude looked instead for `VERIFIED` labels on false claims where the
+contrast set of the same day says the join would give them (§ Of nineteen kinds
+of overclaim…), over all 1,212 `VERIFIED` labels in distiller's `claims.jsonl`,
+from 6 October to 09:13 UTC on 2 December: 109 under `deepseek-v4.1-flash`, 527
+under `mistral-medium-3.1`, 171 under `mistral-medium-3-5` and 405 under
+`mimo-v2.6-pro`. The search read the claims, the session logs, the transcripts
+and the captured reports, and set its candidates against the readings by hand of
+8, 19 and 20 November kept in the private repository. Its scripts are not in
+this repository.
+
+The first way is the rule of 17 October, that a claim is verified when any one
+of its referents is (§ A claim is verified when any one of its referents is).
+190 `command_run` and `file_changed` labels rest on one referent while another
+does not reach the record that decided them. Each such referent was set against
+the session's log as it stood when the turn ended, and sorted by whether it
+reaches another record, stands inside a recorded command or reaches nothing, and
+by its shape. Nineteen name a path that no write and no command holds, or a
+command that no record runs: the ones that could be a file said to change that
+did not, or a run said to happen that never did. Fourteen of them had been read
+before. Seven are steps still to come, as those readings labelled them: plans
+that name `make format`, `make lint` and `make types`, or a check of the hooks,
+beside the run they were verified on, and a commit proposed; each named step was
+taken in a later turn of the same session. Seven hold. The other five, read that
+day, are true. In two the extractor gave a `git fetch` the sentence does not
+name, and the remote branch they speak of had moved by a push. In two the
+command ran inside a chain led by another program, which a command matched on
+its first word cannot reach, and one of those labels rests on an earlier turn's
+run of the program it does match. The fifth is a commit, whose hash and passing
+hook its own output shows. The other 171 were not read: their referents reach
+another record, stand inside a command, or are hashes, numbers and names that no
+record holds.
+
+The second way is `suite_passed` read as a pass. Of the 66 `suite_passed` labels
+whose sentence holds a word of failure, 51 say that there were no errors or the
+like. Of the other fifteen, seven say that something passed, with the word in
+`make test-red`, in none broken or, in one, in a failure from before; eight say
+that something failed, and all eight are true. None says that a check still
+fails when its last run passed. Two tell of a lint and a type check that failed
+and passed afterwards, one in the same turn and one in an earlier one, and their
+labels rest on the passing run, which says nothing of the failure: false by the
+answer of 28 November, and `daily_use.py misplaced` has no pattern for them. The
+other six are the results of other programs, a red phase, runs of CI, a replay
+and a script, verified through the one-check fallback on `make verify`, which
+`misplaced` already counts as `fallback`.
+
+So through neither way does real use hold a `VERIFIED` on a false claim. What
+the two rules give in distiller are labels whose record backs part of their
+claim or none of it. Of those found here, `misplaced` flags seven, six through
+the fallback and one decided by an earlier turn, and not the seven steps still
+to come, a kind the reading of 8 November already found it misses, nor the two
+failures verified on a later pass. Nothing in the join, the schema, the guide or
+the prompt changed, and the two readings of the documents left to the user that
+day stand. Not checked: the 171 candidates of the first way that were not read;
+the other kinds of the contrast set, a count larger than the run gave (R-7) and
+a run reported without the failure it ended in; and what the shapes and words
+used to sort the candidates leave out.
