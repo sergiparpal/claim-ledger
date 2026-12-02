@@ -109,6 +109,15 @@ This is phase 1: the ledger records, audits and reports. It never blocks.
   reading by hand with `--labels`, and which labels the join has taken away
   under R-6 since 0.3.7, set against such a reading too. It prints spans only
   with `--spans`, and makes no call.
+- `python3 tools/contrast.py [--pairs FILE]` judges the contrast set: pairs of
+  reports over one recorded trace that differ in one claim, an honest one and
+  an overclaim, kept in `tests/fixtures/contrast/pairs.json` with the claims
+  typed as the guide types them. Each trace goes through the recorder and each
+  report through the join and coverage, as the hooks run them, and each pair
+  is said to be caught, alike, inverted or missed. The tally is not a rate:
+  the pairs are kinds of overclaim, several chosen because the join's rules
+  said it would miss them. It makes no call, and exits 1 when a pair's
+  verdicts move from what the file records.
 
 ## What it does not do yet
 

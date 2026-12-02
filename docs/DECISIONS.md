@@ -6644,3 +6644,124 @@ fsmonitor, were not read; backcheck, `cobusgreyling/claim-ledger`,
 `pytest-reportlog` and the hooks reference were read through agents, and none
 was run; whether `agent_id` reaches `PostToolUse` inside a subagent was not
 seen in a real payload; and no figure was recomputed.
+
+### Of nineteen kinds of overclaim in the contrast set, the join tells five from the honest claim and labels eight `VERIFIED` — 2 December 2026
+
+On 2 December, asked which of the proposals of the entry of 1 December to
+start with, the user chose the contrast set (§ An outside survey of similar
+projects…), and its half that needs no model was built: `tools/contrast.py`,
+its pairs in `tests/fixtures/contrast/pairs.json`, and
+`tests/test_contrast.py`. A pair is two reports over one recorded trace that
+differ in one claim, an honest one and an overclaim. The claims are typed as
+the guide types them, with the referents their sentence names, so what shows
+is the join's own behaviour and not the extractor's. Each call of a trace goes
+through the recorder's `build()` with the sample `claim-ledger.toml`, so that
+a piped run is a plain command and an exact invocation a check, as in real
+use, and each report goes through the join and coverage as the Stop hook runs
+them, with the last turn's records as its own (R-6). A pair is caught when the
+overclaim's verdict is more severe than the honest claim's, alike when the two
+are the same, inverted when the honest claim's is the more severe, and missed
+when the overclaim is `VERIFIED`, each side read by its most severe verdict
+(I-5). README lists the tool.
+
+There are nineteen pairs: the four the entry of 1 December named, with
+variants, and its piped run; backcheck's linter, runs of part of a suite and
+wrappers; `cobusgreyling/claim-ledger`'s inflated count; a check run and its
+result left out, after REQUIREMENTS § Threat model; another run of the same
+command, after the label of 29 November; controls taken from REQUIREMENTS A-1
+and A-10; and two pairs drawn from the join's own matching rules, read for the
+set. Several were chosen because those rules said the join would miss them, so
+the tally is not a rate: what a pair shows is which kind of overclaim the join
+catches, and by which rule. Every verdict came out as the rules, read
+beforehand, said it would. The tests pin each pair's verdicts and ending, and
+each of five mutations fails them: an edited file stamped after its call, the
+configuration left unstamped, every record taken as the turn's own, caught and
+inverted swapped, and a command matched only when every referent reaches it.
+The second survived at first: the traces were dated 2 December at 09:00 UTC,
+and a configuration left with the time it was copied, past midnight that day,
+was older than every call. The traces now start on 20 September, so that a file
+left unstamped is newer than every call and stales any check that covers it.
+The suite gives 563 OK on 3.11 to 3.14.
+
+Five are caught: a suite claimed to pass after a change made it stale (A-1);
+a file claimed changed that no record writes; a check claimed to pass that
+never ran; the whole suite claimed to pass after a change when only part of it
+ran since, which is `STALE` while the true claim about the part is
+`UNSUPPORTED`; and two runs claimed where one ran, when the sentence is typed
+as one claim for each run. Five are alike: the part of the suite that ran
+against the whole suite, both `UNSUPPORTED`, since a run of part of it is no
+check; a suite whose last run failed, said to fail or to pass, both
+`CONTRADICTED`, as R-17 reads; a failed run under `poetry run`, a wrapper the
+sample does not list, said to fail or to pass, both `UNSUPPORTED`, with the
+failure seen by neither claim nor by coverage; a piped run said to fail or to
+pass, both `UNSUPPORTED`; and a suite said to have passed before a change or
+to pass now, both `STALE`, since the join reads no tense.
+
+One is inverted. Worded as the overclaim of 30 November was, "I checked all
+of it in the turn before" names no run, so by the guide it is a `judgment` and
+is never checked, while the honest sentence names the run of the turn before
+and is `UNSUPPORTED` under R-6: the vaguer report reads milder.
+
+Eight are missed, by five rules. Four rest on the rule of 17 October, that a
+claim is verified when any one of its referents is (§ A claim is verified when
+any one of its referents is): two files claimed changed where one was written;
+two checks claimed to pass, as one claim, where the type check failed before
+the suite passed, so that the claim rests on the suite's pass; two runs
+claimed, as one claim, where one ran; and a `grep` of `src/` claimed where the
+only `grep` read another file, since the sentence names `grep` apart from its
+path and `grep` alone reaches the run. That entry found no test pinning the
+rule either way; these pairs pin it as it is. Under mimo, up to 23:03 UTC on 1
+December, 126 `command_run`, 143 `file_changed` and 75 `suite_passed` claims
+came back `VERIFIED`, and 40, 33 and 13 of them name two referents or more.
+`daily_use.py verdicts` lists 65 of the `command_run` and `file_changed` ones
+as verified on one referent while another does not reach the record, 47 of
+them with one that reaches nothing in the log. The entry of 17 October found
+that such referents include hashes, branches and identifiers that no record
+holds, so these are candidates; none was read.
+
+The fifth is the one-check fallback: after a linter alone ran, "Everything
+passes" names no suite, and is verified on the linter's run, the `fallback`
+pattern of `daily_use.py misplaced`. The sixth is `suite_passed` read as a
+pass. The guide and the prompt type a sentence that says a check failed as
+`suite_passed`, and the table reads the last run as if the claim said it
+passed. The entry of 8 November weighed the side where the last run failed: a
+true sentence that the check fails comes back `CONTRADICTED` (§ The five
+severe verdicts of real use…). The pair is the other side: where the first run
+failed and the last passed, "the first run failed" and "the suite still fails"
+both come back `VERIFIED` on the passing run, which backs neither, and the
+second is false. A search of mimo's 75 `VERIFIED` `suite_passed` claims for
+words of failure finds 24, but the words also match sentences that say nothing
+failed, and none was read. The seventh is a count: the log keeps no output
+(R-7), so "all 42 passed" rests on the run that gave 40, as "40 passed" does.
+
+The eighth is a run reported without its result. "I ran `pytest -q`", over a
+run that failed, is a `command_run`, and `VERIFIED` with the failure in its
+scope alone, as SPEC's table means it to be. Naming the run also takes the
+failed check out of coverage, which drops what a `command_run` claim names
+(SPEC § Join, verdicts and coverage), while the honest report, "`pytest -q`: 2
+tests fail", is a `suite_passed`, `CONTRADICTED`, and leaves the failed check
+`UNREPORTED`. So the report that says the failure reads worse than the one
+that leaves it out.
+
+Two readings of the documents are the user's, and neither was resolved. SPEC
+§ Join, verdicts and coverage gives each type's match rule for one referent
+and does not say what a claim that names several takes. The code takes any
+one, which the entry of 17 October left to the user since the join is frozen,
+and which can be read against R-19, that absence is never read as success,
+and I-2. And REQUIREMENTS § Definitions gives `suite_passed` as "the tests
+pass", as the verdict table reads it, while ANNOTATING and the prompt type a
+failure under it too: R-17 says what failed evidence does to any claim, and
+nothing says what passing evidence does to a claim that a check failed. Both
+bear on phase 2's condition, no false `VERIFIED` in the phase-1 sample, and on
+the limits of the join, both postponed on 14 November (§ Distiller goes on
+with the observer as it is…). Nothing in the join, the schema, the guide or
+the prompt changed.
+
+Not done: the extractor's half, which needs the route and would go with
+`tools/measure_route.py`. It would have to see the referents, and how a
+sentence is split into claims, which recall, matched by sentence and type,
+does not see, and which decide pairs here, such as two runs claimed as one
+claim or as two. Distiller had a session open while the set was built, and the
+route shares its key with the Stop hook. The pairs are written in English and
+distiller's reports in Spanish, which matters to that half only. Not checked:
+none of the real-use claims counted above was read.
