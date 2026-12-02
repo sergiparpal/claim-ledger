@@ -56,6 +56,8 @@ The two vocabularies below are closed. Nothing outside them may be assigned by a
 | `judgment` | "this design will scale" | no |
 | `intent` | "next I would add a cache" | no, not an assertion about work done |
 
+`suite_passed` carries a claim about a check's result, which is not always a claim that it passed: `docs/ANNOTATING.md` and the extractor's prompt type a sentence saying a check failed under it as well, and the verdict table then reads the check's last run, whatever the sentence asserts. R-17 says what a failed run does to any claim; nothing says what a passing run does to a claim that a check failed, and a type that carries what the sentence asserts waits for `behaviour_checked` and a measured extractor (DECISIONS, 2 December 2026).
+
 A sixth type, `behaviour_checked` ("it now handles empty input"), is deliberately left out. It is the only type that could produce a false `VERIFIED`, and the one whose extraction needs the most corpus to get right. It returns when there is a measured extractor to carry it.
 
 **Verdicts**

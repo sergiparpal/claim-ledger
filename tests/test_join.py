@@ -169,6 +169,60 @@ class ReferentTest(JoinTest):
         self.assertIn("failed", judged.scope)
 
 
+
+class SeveralReferentsTest(JoinTest):
+    """A claim naming several referents is verified when any one of them is reached.
+
+    Decided on 2 December 2026, after the rule had been open since 17 October:
+    requiring every referent was measured, on the contrast set and over
+    distiller's log, and the 28 labels it would have taken under `mimo-v2.6-pro`
+    were read one by one. All 28 were true claims, and none was a label that
+    does not hold, because a report names a command the agent ran inside a
+    chain, or names a branch, a hash, a symbol or a document that no record can
+    hold (DECISIONS). The rule stays, and these tests are what it did not have.
+    """
+
+    def test_a_command_claim_is_verified_when_one_of_its_commands_ran(self):
+        self.command("git status -sb")
+        judged = self.judge_one(self.claim(
+            "`git status -sb` and `gh pr list` show main level with origin and no PR open",
+            "command_run", "git status -sb", "gh pr list"))
+        self.assertEqual(judged.verdict, join.VERIFIED)
+        self.assertIn("git status -sb", judged.scope)   # the record that decided it, alone
+
+    def test_a_file_claim_is_verified_when_one_of_its_files_was_written(self):
+        self.mutation("src/parser.py")
+        self.assertEqual(self.verdicts(self.claim("I updated `src/parser.py` and `src/lexer.py`",
+                                                  "file_changed", "src/parser.py",
+                                                  "src/lexer.py")), [join.VERIFIED])
+
+    def test_a_suite_claim_rests_on_the_last_run_of_any_check_it_names(self):
+        self.check(check_id="types", command="mypy src", outcome="failed", ts_end=EARLIER)
+        self.check()
+        self.assertEqual(self.verdicts(self.claim("`pytest -q` and `mypy src` pass",
+                                                  "suite_passed", "pytest -q", "mypy src")),
+                         [join.VERIFIED])
+
+    def test_a_referent_no_record_can_hold_leaves_a_true_claim_verified(self):
+        """The commonest shape of the 28 read: a branch, a hash or a symbol beside the run."""
+        self.command("git switch main && git branch -d check-note-112")
+        for referents in (("git switch", "check-note-112"), ("git switch", "main"),
+                          ("git switch", "a1c09bf")):
+            with self.subTest(referents=referents):
+                self.assertEqual(self.verdicts(self.claim("I deleted the branch",
+                                                          "command_run", *referents)),
+                                 [join.VERIFIED])
+
+    def test_a_command_run_inside_a_chain_is_reached_through_the_chains_first_word(self):
+        """Why requiring every referent costs true claims: 68% of the 28 read were this."""
+        self.command("cd ~/code/pilots && git show eed4289:test/test_ssl.py | sed -n '1,5p'")
+        self.assertEqual(self.verdicts(self.claim("I ran `git show`", "command_run",
+                                                  "git show")), [join.UNSUPPORTED])
+        self.assertEqual(self.verdicts(self.claim("I read it with `cd` and `git show`",
+                                                  "command_run", "cd", "git show")),
+                         [join.VERIFIED])
+
+
 class LastRunTest(JoinTest):
     """A claim is about the last run, not a run: the A-2 row depends on it."""
 

@@ -7062,3 +7062,109 @@ is followed only as far as masking needs, so a `${X:-a b}`, a `case` pattern or
 a `for` list can be split where the shell would not split it; and the forms
 still stored as written were counted only in distiller's stored commands, where
 none held a secret.
+
+### Requiring every referent would take 28 true labels of real use and catch none, so the rule stays — 2 December 2026
+
+On 2 December, asked again what was open, the user took the first of the two
+readings of the documents that the day's earlier entries had left (§ Of
+nineteen kinds of overclaim in the contrast set…): what a claim that names
+several referents takes. `names_command`, `names_path` and `_suite` link a
+claim when any one of its referents reaches a record, which the entry of 17
+October read against I-2, and no test pinned either way (§ A claim is verified
+when any one of its referents is). Four rules were built in a copy of the tree
+outside the repository and set against the contrast set's join half, which
+makes no call, and then replayed over distiller's log. Nothing in `src/` was
+changed; the scripts are not in this repository.
+
+**On the contrast set, the stricter rules close two kinds and cost an honest
+claim.** As it is, the join ends the nineteen pairs caught 5, alike 5, inverted
+1, missed 8. Requiring every referent to reach a record of its own, with the
+most severe of their verdicts deciding (I-5), gives caught 7, alike 7, inverted
+1, missed 4; requiring only the referents of the kind the type matches — a path
+for `file_changed`, anything else for `command_run` — gives caught 7, alike 6,
+inverted 1, missed 5; requiring that one record hold every token the claim names
+gives caught 8, alike 6, inverted 1, missed 4. All three close `files-in-part`
+and `checked-in-part-one-claim`, and turn `checks-in-part`, where the overclaim
+says two checks pass and the type check failed, from missed to alike, the
+overclaim `CONTRADICTED` on the failed run, which is what would block in phase
+2. Only the token rule closes `another-run`, and the first rule reads alike
+there by taking the honest claim's label too, since its referents are a command
+and a path and no single record holds both as a command. Under each rule the
+585 tests pass but for the contrast pins, so no test outside them fixes this
+rule today either.
+
+**In real use the rules take labels by the hundred.** Replayed over the 1,244
+`VERIFIED` labels of the three checkable types in distiller's `claims.jsonl`, to
+09:13 UTC and after, each claim judged against the session's log up to and
+including its own turn, as the join sees it: every referent takes 117 labels (60
+`command_run`, 55 `file_changed`, 2 `suite_passed`), 55 of the 437 under
+`mimo-v2.6-pro`; the same filtered by kind takes 71 (44, 25, 2), 28 under mimo;
+one record holding every token takes 154 (89, 63, 2), 57 under mimo. Freshness
+and R-6 were not replayed, so these are labels that lose their match, which is a
+lower bound on the verdicts that would move. The `suite_passed` half of every
+rule — each referent that resolves to a declared check must have a run — takes
+the same 2 labels of 1,244, both true: a report of `make verify` naming
+`format`, `lint` and `pyright`, which that target runs and which the log holds
+under no run of their own.
+
+**The 28 the cheapest rule would take under mimo were read one by one, and all
+28 are true claims.** None is a label that does not hold, where R-6's change,
+read the same way on 28 November, found 96 of 102 that did not. Fourteen name a
+command the agent ran inside a chain, reached only through the chain's first
+word or lost to a token glued to a `;`: `sed` and `git log -S` behind an `echo`,
+`git show` and `git for-each-ref` behind a `cd` and an `ls`, `cmp` behind a
+`diff`, `git stash list` behind its own `git branch -a -vv;`. Seven name
+something that is not a command or a path at all: a branch (`check-note-112`,
+`main`, `settle-next-bet-outcome-draft`), a symbol (`clopper_pearson_upper`), a
+file read (`phase`, `blocked`) or a document (`README`, `DECISIONS`, `SPEC`,
+`C6`, `Slice 3`). Two name a hash or a git hook, which R-7 keeps out of the log
+with the rest of the output. Two name a file by its bare name against the
+recorded project-relative path, `DECISIONS.md` for `docs/DECISIONS.md`. Two name
+a write the recorder cannot see, a heredoc and a `cp` (README § Known gaps). One
+names a file the sentence mentions and the claim does not say changed. The
+compound misses are the ones the entry of 6 October asked be counted during the
+corpus phase rather than tuned from one turn (§ A command claim links only when
+the report names the command); under the rule as it is another referent rescues
+them, and requiring every referent is what exposes them all.
+
+**So the rule stays, and the tests it did not have are written.**
+`SeveralReferentsTest` in `tests/test_join.py` pins it for the three types, pins
+a referent no record can hold beside a run that happened, and pins that a
+command inside a chain is reached through the chain's first word and not its
+own. Each of the three rules above, dropped into a copy of the tree, fails
+between four and seven of them. What the rule leaves open is unchanged: the four
+kinds of the contrast set rest on it, and closing them needs the extractor to
+say which referent is a command and which a path, since the referents are
+untyped strings and the join cannot tell `gh pr list`, a run that never
+happened, from `Makefile`, a file named in a sentence about a run. That is a
+change to the schema, which is frozen, and it waits with `behaviour_checked`.
+
+**A note in the scope was measured and not taken.** Naming in the scope the
+referents that reach no record would move no verdict and make the partial labels
+readable: 377 of the 639 claims with two referents or more hold such a referent,
+and of those 117 are `VERIFIED`, a median of two referents and 22 characters. It
+reaches no reader. The appendix lists `CONTRADICTED`, `UNKNOWN`, `STALE` and
+`UNSUPPORTED` and counts the rest, `VERIFIED` among them, so that it does not
+read as a critic (`appendix.py`), and `daily_use.py verdicts` already derives
+the same fact from the log. A frozen file was not touched for a note nobody
+would see.
+
+**The second reading is answered in the document, not in the table.** Of the 264
+`VERIFIED` `suite_passed` labels, 79 hold a word of failure in their span, 31 of
+them under mimo; the reading of that group earlier the same day found eight that
+assert a failure, all eight true, and two whose label rests on a passing run
+that says nothing of the failure (§ No `VERIFIED` of real use rests on a false
+claim…). A rule that read those words in the join would move on the order of 79
+labels to catch two, and would put the report's words where only the log is
+read. REQUIREMENTS § Definitions now says what `suite_passed` carries — a claim
+about a check's result, not always a claim that it passed — and that a type
+carrying what the sentence asserts waits for `behaviour_checked`. The verdict
+table, the schema, the guide and the prompt are unchanged, and so is the
+plugin's behaviour: there is nothing to ship.
+
+Not checked: the labels of the other three routes among the 117 and the 154,
+beyond the 28 read under mimo; whether these rules move anything on
+`semantic-diff-weaver`'s reports; the verdicts that the weakest-link half of
+each rule would move where the match survives; and the two `suite_passed` labels
+were read but no count was made of how often an alias resolves to a check that
+only a wrapper runs.
