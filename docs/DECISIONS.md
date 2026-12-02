@@ -6533,6 +6533,52 @@ those turns, which are `misplaced`'s to count; the band as the Code tab drew
 them; and the first turn of a later session, which ended at 19:55 UTC, which
 C' cannot touch, since a first turn has no earlier one, and which is unread.
 
+Later still, on 2 December, the count listed three more labels not yet read: two
+in session `36d27903`, whose seventh turn ended at 23:03 UTC on 1 December and
+its eighth at 07:15 UTC the next morning, and one in the third turn of
+`1102e1db`, which ended at 07:41 UTC. At the user's word Claude read them
+against the sessions' logs, their transcripts, the captured reports and the
+project's reflog. The seventh turn of `36d27903` fast-forwarded `main` to the
+merge of the pull request that carried the fourth turn's commit, and one of its
+claims says so and names the two files the merge brought. It is true: the
+merge's output shows both files and the two commits it moved between. It was
+typed `file_changed`, with one of the two files as its referent, and the merge
+was a command, so the turn's own record could not match it. The old join would
+have verified it on the later of the two edits of that file that the commit
+took, made in the fourth turn: a write of the very file the claim names, so, as
+with the label of the sixth turn of `b6a7b54c`, not a false `VERIFIED` as
+REQUIREMENTS counts one, and C' lost it. The eighth turn ran no command. One of
+its claims says that the pull request is merged and that `main` is up to date at
+its merge, with both files in it. It is true: the project's reflog keeps `main`
+and its remote at that merge from 23:02 until 07:23 UTC, and the ninth turn's
+fetch, at 07:17, brought nothing. It was typed `file_changed` as well, with the
+branch and the same file as referents, and the old join would have verified it
+on the same edit, so it would have held too: a closer call, since what the
+sentence says most is where a branch stands, which no write of a file shows. The
+third turn of `1102e1db` committed the second turn's edits, and one of its
+claims says that the pre-commit hook that looks for secrets passed. It is true:
+the commit's output shows it passing. The claim names no check, so the old join
+would have verified it through the one-check fallback, on the second turn's
+`make verify`, the session's only check, whose last step runs `gitleaks` over
+the whole history, six and a half minutes before the commit was made. That check
+says nothing of the hook, the `fallback` pattern, so C' took it rightly, as it
+took the three claims, each saying the hook had passed at a commit, that reached
+`make verify` through the alias of `gitleaks`. So in real use C' has taken
+eleven labels, all of them now read: six rightly, three reached through the
+alias of `gitleaks`, two on another run of the command they name and one through
+the one-check fallback, and five lost. By type it took both `command_run` labels
+rightly, four of the five `suite_passed`, and none of the four `file_changed`.
+Each of those four is a claim about an earlier turn's write that a commit or a
+merge had since taken, and the old join would have verified each on a write of
+the very file it names; the readings call two of them close calls. All three
+claims read here are true. Since the ship, up to 08:44 UTC on 2 December, 56
+turns in nine sessions hold 1,030 claims, 134 of them `VERIFIED`, and C' took 11
+of the 145 labels the old join would have given, 8%. `labels-earlier.jsonl` in
+the private repository gains the three readings, and
+`tools/daily_use.py earlier` lists none unread. `errors.log` still has 155
+lines. Not checked: the other `VERIFIED` labels of those turns, which are
+`misplaced`'s to count, and the band as the Code tab drew them.
+
 ### An outside survey of similar projects, read against the code, leaves test cases, three small changes, and an overclaim the vocabulary does not reach — 1 December 2026
 
 On 1 December the user brought a survey, written by a chatbot, of what
