@@ -7,8 +7,10 @@ DECISIONS holds the history of each.
 
 Phase 1 has not cleared. The extractor does not reach the threshold declared
 for it, so the ledger is still an observer that never blocks, and phases 2 to
-4 have not started. The evidence log, the verbatim spans, the turn budget and
-the cost met the plan or did better.
+4 have not started. Since 3 December 2026 the project no longer waits for an
+extractor to reach that threshold: v1 stays an observer, with no date for
+phase 2 (DECISIONS, 3 December). The evidence log, the verbatim spans, the
+turn budget and the cost met the plan or did better.
 
 ## The plan, and where it stands
 
@@ -19,7 +21,7 @@ the first gate has been passed.
 | --- | --- | --- | --- | --- |
 | 0 | the evidence log only | done | the log captures every mutating call and every check | met |
 | 1 | extraction, the appendix and coverage of unreported actions, never blocking: v1 | in progress | extractor recall on the frozen corpus clears its declared threshold | not passed |
-| 2 | blocking on `CONTRADICTED` and `UNKNOWN` | not started | no false `VERIFIED` in the phase-1 sample | would fail today |
+| 2 | blocking on `CONTRADICTED` and `UNKNOWN` | not started, no date since 3 December | no false `VERIFIED` in the phase-1 sample | would fail today |
 | 3 | blocking on `STALE` and on unacknowledged `HUMAN`-tier actions | not started | block rate and resolution mix stable over a declared number of sessions | not evaluated |
 | 4 | calibration figures per claim type | not started | the calibration log reaches the sample size declared in phase 1 | no size declared yet |
 
@@ -117,11 +119,15 @@ dependencies and of scope.
 - **One project.** Real use is distiller, with one user. In
   `semantic-diff-weaver` the ledger would verify no claim that a check passed,
   since the agent runs none there as a plain command (DECISIONS, 8 November).
-- **Decisions that wait for phase 2.** Whether R-17 and SPEC's verdict table
-  disagree on a failed run is still the user's to say: as R-17 reads, a true
-  sentence that a check fails comes back `CONTRADICTED`. Whether the pipeline
-  fails open or closed, and whether a `HUMAN`-tier action is acknowledged per
-  action or per turn, are open (REQUIREMENTS § Open questions).
+- **Decisions left to a plan for phase 2.** Since 3 December 2026 they wait on
+  such a plan rather than on an extractor nearing the threshold
+  (DECISIONS, 3 December). Whether R-17 and SPEC's verdict table disagree on a
+  failed run is still the user's to say: as R-17 reads, a true sentence that a
+  check fails comes back `CONTRADICTED`. Whether the pipeline fails open or
+  closed, and whether a `HUMAN`-tier action is acknowledged per action or per
+  turn, are open (REQUIREMENTS § Open questions). No sample size is declared
+  for the calibration log, which phase 4 needs declared in phase 1; it is to
+  be declared when phase 2 is planned.
 
 ## Where it did better than planned
 

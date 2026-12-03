@@ -8445,3 +8445,66 @@ other than Neon, none of which was asked anything; a model listed before 6
 November that has gained a zero-retention endpoint since, which one reading of
 the lists cannot show; and the speed of any endpoint, which the public lists
 leave blank.
+
+### Phase 1 is no longer waited on: v1 stays an observer with no date for phase 2 — 3 December 2026
+
+Later on 3 December, asked what was still open and then what it would do
+first, Claude put first a decision rather than a measurement: to write down
+that the project no longer waits for an extractor to near the phase-1
+threshold. The user said to write it: "Sí, escríbela". Nothing in `src/`,
+`hooks/`, `tools/`, `mods/` or any configuration changed, and nothing is to be
+shipped.
+
+**What was waited on.** On 14 November phase 2 as written was left to wait for
+an extractor nearing the threshold: "when one does, R-17, runs left in the
+background, and whether the 9 of 3 November and the 5 and the 6 plans of 8
+November count as false `VERIFIED` are to be decided with it" (§ Distiller
+goes on with the observer as it is, and nothing else changes). The answer of
+28 November, that a `VERIFIED` resting on a record that says nothing of its
+claim counts as false, may settle the last of these; no entry has applied it
+to them. SPEC § Scope defers whether the pipeline fails open or closed until
+something can block, and puts the acknowledgement of a `HUMAN`-tier action in
+phase 3.
+
+**Why that wait has no measured end.** Since then the record has found no way
+for an extractor to near the threshold. On 2 December the claims that Sonnet
+given the guide missed in all three passes over the 26 reports annotated by
+hand were of the kinds the route misses, chiefly sentences that tell what a
+run returned, and a cheap model of another family lost the same kinds: the
+remaining recall is held by the reports and the guide rather than by the
+model, which supports what 14 November concluded, that a change of design
+improves the appendix and brings phase 2 no nearer (§ Judged by its worst of
+three, Sonnet with the guide has the route's recall at a quarter of its
+spurious share…). The change of design stays parked, as the user kept it on
+28 November (§ The band is looked at, and a record of an earlier turn now
+counts against a claim, never for it). A route of Claude's family cannot be
+measured on the frozen corpus (A-12). And on 3 December the routes listed
+since 6 November gave no candidate (§ The routes listed since 6 November give
+no candidate…).
+
+**What is decided.** v1 stays what it is, an observer that never blocks, run in
+distiller as it is, with no date for phase 2. The threshold does not move, and
+REQUIREMENTS is unchanged: its rollout phases stand and its open questions
+stay open. What changes is what the following wait on, a plan for phase 2
+rather than an extractor nearing the threshold:
+
+- R-17 against SPEC's verdict table on a failed run, and what the entry of 14
+  November set beside it;
+- whether the pipeline fails open or closed, and whether a `HUMAN`-tier action
+  is acknowledged per action or per turn (REQUIREMENTS § Open questions), the
+  second belonging to phase 3, after phase 2;
+- the calibration log's sample size, which R-36 wants declared in advance and
+  REQUIREMENTS § Rollout phases in phase 1, and which no entry declares. It is
+  to be declared when phase 2 is planned, which is still phase 1.
+
+Two that also wait keep their own conditions, since they bear on what the
+observer shows as much as on blocking: the limits of the join, which stand as
+14 November left them, with letting a passing `make verify` count for the
+targets it runs, left until such misses matter more (§ The freshness test
+reads the working tree once a join); and the temperature, which arises only if
+a route of Claude's family is chosen.
+
+The observer goes on in distiller as it is, 0.3.8 with `mimo-v2.6-pro`. A
+route measured near the threshold, or a plan for phase 2, would come in an
+entry of its own, and the decisions above would be taken then. README § What
+it does not do yet and `docs/limits-and-results.md` now say so.

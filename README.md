@@ -174,7 +174,10 @@ This is phase 1: the ledger records, audits and reports. It never blocks.
   of the checkable claims on the corpus and the reports captured after it,
   and two in five on those of `semantic-diff-weaver` the person annotated.
 - Nothing blocks a turn, and in v1 nothing ever will. Blocking is phases 2 and
-  3, and each is gated on evidence from the phase before it.
+  3, and each is gated on evidence from the phase before it. Since 3 December
+  2026 phase 2 has no date: no route or design measured nears phase 1's
+  threshold, so v1 stays the observer it is, and the decisions only blocking
+  needs wait on a plan for phase 2 ([docs/DECISIONS.md](docs/DECISIONS.md)).
 - Nothing aggregates several claims in one sentence into one verdict. Each
   claim carries its own, and the appendix lists them separately.
 
