@@ -518,7 +518,11 @@ After step 8, phase 1 runs for real while the corpus fills. The recall threshold
 `REQUIREMENTS.md` states what the system must do; this document states how.
 `docs/DECISIONS.md` holds what neither records: decisions that exist only as
 code, and the routes that were measured and rejected, with their dates.
-`docs/provider-measurements.md` holds the numbers behind the extractor pin.
+`docs/provider-measurements.md` holds the numbers behind the extractor pins
+chosen up to 1 November 2026, when it was last brought up to date. Those behind
+the pins since, `mistral-medium-3-5` on 19 November and `mimo-v2.6-pro` on 20
+November, and the screen of other routes of 6 November, are in DECISIONS under
+their dates.
 
 ## Traps
 

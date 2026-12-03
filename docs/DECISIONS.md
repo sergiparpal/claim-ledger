@@ -55,6 +55,13 @@ Every number behind these, and behind the current pin, is in
 decides the next pin when `morph` fails the way `phala` did. It cannot be
 re-derived from the repository and it goes stale.
 
+Corrected on 3 December 2026: that held until 1 November, when
+`provider-measurements.md` was last brought up to date. The routes measured
+since, the screen of 6 November and the pins of 19 and 20 November,
+`mistral-medium-3-5` and `mimo-v2.6-pro`, among them, have their numbers in the
+entries of their dates below, and those pins were chosen from them (§ The
+route's endpoint is gone…, § `mimo-v2.6-pro` finds as much as medium 3.5…).
+
 ### `openai/gpt-5.6-luna` — refused 21 September 2026
 
 The fastest and cheapest of the three, with no defects, and unusable anyway.

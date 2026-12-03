@@ -9,6 +9,12 @@ This file exists for one job: when the pinned provider fails the way
 `phala/fp8` did, this is the table that decides where the pin goes next.
 Nothing here can be re-derived by reading the repository.
 
+**Not brought up to date since 1 November 2026.** The routes measured after
+that day, the screen of 6 November and the pins of 19 November
+(`mistral-medium-3-5` on `mistral/zdr`) and 20 November (`mimo-v2.6-pro` on
+`deepinfra/fp8`, the pin now) among them, are in `docs/DECISIONS.md` under
+their dates, and those pins were chosen from there.
+
 **Conditions, common to every row.** The same 442-character captured report
 (the one embedded in `tests/test_extract.py` as `CAPTURED_REPORT`); prompt
 `extract-1+74af1596`, or `extract-2+4e6f09ab` or `extract-4+4a21e3ea` where a
