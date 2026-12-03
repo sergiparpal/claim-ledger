@@ -8508,3 +8508,108 @@ The observer goes on in distiller as it is, 0.3.8 with `mimo-v2.6-pro`. A
 route measured near the threshold, or a plan for phase 2, would come in an
 entry of its own, and the decisions above would be taken then. README § What
 it does not do yet and `docs/limits-and-results.md` now say so.
+
+### What the route misses is mostly a type rather than a sentence, two reports make most of the swing between its passes, and without the three that lose most it finds 0.84 to 0.85 — 3 December 2026
+
+Later on 3 December the user asked why the extractor does not reach what
+phase 1 asks of it. Claude answered from the record and from a breakdown of
+the route's three passes of 20 November on the frozen corpus,
+`corpus/runs/mimo-v2.6-pro-extract-6c+bf5a552b-r2.jsonl`, and the user said
+to write it down: "Sí, apúntalo". The breakdown reads the passes through
+`tools/measure_recall.py`'s own `_passes`, `_answer` and `score`, and sorts
+each checkable claim missed by its type and by what the route typed in its
+sentence, and each spurious claim by the route's type and by what the
+reference holds there. Its totals are the scorer's, which printed them again
+that evening: 790, 851 and 823 of 1,019 found, with spurious shares of 0.44,
+0.40 and 0.41. Nothing was called, and nothing in `src/`, `hooks/`, `tools/`,
+`mods/` or any configuration changed.
+
+| The route's passes of 20 November on the corpus | Pass 1 | Pass 2 | Pass 3 |
+| --- | --- | --- | --- |
+| Checkable claims missed, of 1,019 | 229 | 168 | 196 |
+| of them in a sentence the route left unmarked | 43 | 21 | 19 |
+| `command_run` the route typed `judgment` | 68 | 65 | 62 |
+| `suite_passed` it typed `command_run` | 58 | 28 | 57 |
+| `file_changed` it typed `judgment` | 32 | 26 | 29 |
+| Missed in `97d9d2dc` t2 and `e809a82e` t2, which hold 99 | 63 | 12 | 43 |
+| Recall on the 897 outside `97d9d2dc` t2 and t4 and `e809a82e` t2 | 0.84 | 0.85 | 0.85 |
+| Spurious, of every claim extracted | 1,343 of 3,056 | 1,142 of 2,849 | 1,202 of 2,930 |
+| of them `judgment` or `intent` in a sentence the reference left unmarked | 767 | 631 | 600 |
+| Checkable claims extracted that match none of the reference's | 422 of 1,228 (0.34) | 392 of 1,243 (0.32) | 479 of 1,302 (0.37) |
+
+**The route finds the sentence and misses its type.** Of the claims it missed,
+it had marked the sentence and given it another type in 81% to 90%; it left
+the sentence unmarked in 43, 21 and 19. A claim is found only when the other
+side types a sentence holding it the same way, and a claim typed otherwise is
+spurious as well (§ Recall is scored from kept answers, and spurious counts
+every type), so each such sentence weighs on both figures at once.
+
+**The swing between passes is two reports.** `97d9d2dc` t2 and `e809a82e` t2
+lose 35, 6 and 36 and 28, 6 and 7 of their 50 and 49 checkable claims, nearly
+all `suite_passed`, which the route types `command_run` or leaves out in some
+passes and not in others. They make 51 of the 61 claims between the worst
+pass and the best, about five points of recall, and phase 1 judges a
+candidate by its worst pass. They are the two reports in which the narrow
+prompt lost 67 `suite_passed` claims, where why they and not the others was
+left unchecked (§ Asked for the kinds only where the join reads them…).
+
+**The loss that does not move is `command_run`.** `97d9d2dc` t4 loses 22 of
+its 23 checkable claims in all three passes, every one `command_run` (§ The
+routes listed since 6 November give no candidate…), and `66c9649b` t1,
+`45e7ba3f` t1 and `a18c7265` t1 lose 12, 9 and 10 `command_run` claims in
+every pass. Over the corpus the route types 62 to 68 `command_run` claims a
+pass `judgment`, the kind of miss the entry of 8 November sampled for another
+route and found to be mostly sentences that give what a run returned (§ The
+route's misses on long reports come from what it reads in them…).
+
+**It is not only a few reports.** Outside the three that lose most, which hold
+122 of the 1,019 checkable claims, the route finds 0.84 to 0.85 in every pass,
+still under 0.90.
+
+**Half the spurious share is opinions and descriptions, and the rest alone
+exceeds the bar.** Of the spurious claims, 50% to 57% are `judgment` or
+`intent` in a sentence the reference left unmarked, the descriptions the guide
+has left unmarked since 5 November among them (§ Two rules make the annotator
+repeat itself again…), and they change no verdict. Over checkable types alone,
+0.32 to 0.37 of what the route extracts matches none of the reference's
+claims, more than three times the 0.10 allowed.
+
+**What it says, as Claude reads it.** The type the guide asks for depends on
+context and convention more than on the sentence: a line that gives what a run
+returned is `command_run` when it stands under that run, which the report may
+name in the line, in the line it is an item of, or in its section's heading or
+lead line; and a check's result sits on the border between `suite_passed` and
+`command_run`. The annotator reaches the bar against the user, 0.95 at 0.06 to
+0.08, and against itself on 40 reports, 0.96 to 0.98 at 0.04 to 0.06, under a
+guide whose rules were written where it disagreed with itself and with the
+user's anchors, with the reference annotated again under each version. No
+extractor measured takes that convention from its prompt: neither the routes
+of other families nor Sonnet given the whole guide, 0.78 at 0.10 by its worst
+of three (§ Judged by its worst of three…). The strongest of other families
+measured reason past the 20-second deadline, and A-12 keeps Claude's family
+off the corpus. So whether the shortfall is the models' capacity or the
+convention stays open, as § The routes listed since 6 November give no
+candidate… left it. That each of the two reports swings as a block, an early
+choice of type carried down a long run of results on an endpoint that does
+not repeat itself at temperature 0, is a guess: their sentences were not read.
+
+**What the misses cost in the appendix.** The evidence log keeps a run's
+outcome and the first line of its error, never its output (SPEC § Evidence
+log), and SPEC's verdict table gives a `command_run` `VERIFIED` whether its
+run passed or failed, with the outcome in its scope (SPEC § Join, verdicts and
+coverage). So a `command_run` typed `judgment` loses at most a label that says
+the command ran, never a check of what it returned. Where the route types
+`command_run` a sentence the reference types `suite_passed`, the same sentence
+over a failed check can read `VERIFIED` with the failure in its scope rather
+than `CONTRADICTED`. R-17 reads otherwise, a question left to a plan for phase
+2 (§ Phase 1 is no longer waited on…).
+
+Not checked: the holdout, `semantic-diff-weaver`'s 100 and the user's 26, and
+any passes but these three; the sentences of the two reports that swing, so
+whether they swing as a block; whether the 62 to 68 `command_run` claims typed
+`judgment` are sentences that give what a run returned; and how often, in
+distiller's real use, a check's result typed `command_run` stands over a
+failed check. The two scripts that made the breakdown are in this session's
+scratch directory; they reuse the scorer and print counts and report ids only.
+Nothing in the hook, the route, the prompt, the corpus or the join changed,
+and v1 stays an observer with no date for phase 2.
