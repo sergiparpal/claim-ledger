@@ -8039,6 +8039,20 @@ one name, which distiller's 116 labels never asked; and the rule's verdicts with
 freshness, which the replay cannot reproduce, beyond whether each match
 survives.
 
+Later the same day, the copy's tests were run with every switch on while it was
+made into a patch to keep, and they showed something this entry missed. Where a
+claim of one referent carries a kind, the looser match can lower a verdict as
+well as keep one. The guide's own typing and the wide prompt give such kinds.
+There, both of `undeclared-wrapper`'s claims, honest and overclaim, go from
+`UNSUPPORTED` to `CONTRADICTED`. `poetry run pytest`, a check the sample
+configuration does not know, now ties as a command to its failed run. The ending
+stays alike, so the tallies above stand, but "no ending moves" hid a verdict
+that does. I-2 allows the change, since it is downward. In the second call's
+design only claims the join labels `VERIFIED` carry kinds, so a loose tie can
+lower only a `VERIFIED`. None of the 11 ties in distiller's 116 landed on a run
+that was not `ok`, and neither the second call's contrast runs nor the narrow
+prompt's change.
+
 ### Typed referents are parked, with the design written down — 3 December 2026
 
 The thread was then put to the user along with what shipping it would take.
