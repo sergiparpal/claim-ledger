@@ -8038,3 +8038,21 @@ tail or a missing extension would tie wrongly in a project with two files of
 one name, which distiller's 116 labels never asked; and the rule's verdicts with
 freshness, which the replay cannot reproduce, beyond whether each match
 survives.
+
+### Typed referents are parked, with the design written down — 3 December 2026
+
+The thread was then put to the user along with what shipping it would take.
+That is the schema's kinds, the second call and its prompt, the kind-filtered
+rule taking the weaker of both, chains read and the looser match, each in `src/`
+with its tests. The frozen `schema.py` and `join.py` would be edited at the
+user's leave, and the version shipped from distiller by `tools/ship.py`. In
+distiller it would add a call of about a second to a third of turns, and lower
+one in twenty of the `VERIFIED` labels with several referents, every one so far
+a true claim. The user chose to park it: "Sí, aparcar".
+
+Nothing of it is in `src/`. The five entries before this one, from the one on
+typed referents of 2 December on, hold the design and its figures. The copy,
+the prompts and the scripts are in that session's scratch directory, not in this
+repository. The thread is to be reopened if real use shows an overclaim of the
+kind the rule catches: a claim naming several commands, checks or files, one of
+which did not happen, labelled `VERIFIED` on the others.
