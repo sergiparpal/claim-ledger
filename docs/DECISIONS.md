@@ -7956,3 +7956,85 @@ matcher would tie wrongly; the call under any other route; whether the 13-second
 call was the provider's or the prompt's, since the prompt without the type ran
 after it, and none of its calls passed 3.5 seconds; and the call's time on a
 turn's own Stop rather than added to one measured on another day.
+
+### Read more loosely, the typed check keeps 8 of the 14 true labels it took, and the 6 left are the recorder's, the configuration's and the extractor's — 3 December 2026
+
+The entry above found every label the typed rule takes in real use to be a true
+claim. Seven of them name a file or a command in a way the join's match does not
+reach, and it left loosening that match unmeasured. At the user's word it was
+measured the same morning, in the same copy. The looser match serves only the
+typed check, the requirement that each referent of the matched kind reach a
+record. The claim's own verdict keeps the strict match, and the rule still takes
+the weaker of the two. So the looser match can keep a label the rule would
+otherwise lower, and it can never give a `VERIFIED` the join without kinds would
+not give (I-2). Where the strict match finds no record for a referent, the
+looser one ties:
+
+- a file named by a tail of its path, `DECISIONS.md` for `docs/DECISIONS.md`,
+  or without its extension, `HANDOFF` for `HANDOFF.md`; a name that ties to two
+  different paths in the session ties to neither, since an ambiguity resolves to
+  the weaker verdict;
+- a command named by its first word without the directory or the assignments
+  before it, `python -c` for `PYTHONPATH=src .venv/bin/python -c`, or as the
+  subcommand of a tool that takes one, `branch` for `git branch -vv` (the tools:
+  `git`, `gh`, `make`, `uv`, `npm`, `pnpm`, `yarn`, `cargo`, `docker`,
+  `kubectl`, `pip`, `poetry` and `go`);
+- a check the configuration does not know, by the command it ran as,
+  `make protected` for the Bash record of `make protected`.
+
+**On distiller's 116 labels it keeps 8 of the 14, and every tie is the right
+one.** With the second call's kinds, given the claim's type, and chains read,
+the rule takes 13, 14 and 13 labels pass by pass with the strict match, and 6,
+6 and 5 with the looser one, 14 and 6 in some pass. The looser match made 11
+ties: 3 by a missing extension, 3 by a path's tail, 3 as subcommands, 1 past an
+assignment and a directory, and 1 as a check run as a command. All 11 were read,
+and each ties the name to the record of what the sentence names: the edit of
+`HANDOFF.md` or `docs/DECISIONS.md`, the `git branch -vv`, `git worktree list`
+and `git stash list` of the chain the sentence lists, and the run of
+`make protected`. Every record tied to was `ok`. Three are an earlier turn's
+edit committed in the claim's own turn, which R-6's commit exception lets stand.
+No file name tied to two paths.
+
+**The six left are not the match's.** Three rest on what the recorder does not
+keep: a file `cp` wrote, a file committed and never edited through a tool in
+the session, and a `git log -S` past a command's first line, which R-7 cuts.
+Two name `check_characters`, a step of `make verify` that no record names and
+no alias in distiller's configuration maps. One names a file the sentence
+mentions and does not say was changed. A looser match cannot reach any of them:
+the first three would need the recorder to keep what R-7 keeps out on purpose,
+or what no hook payload carries; the next two, an alias in a file that is the
+user's (I-8); the last, a better extraction.
+
+**On the contrast set no ending moves.** With the looser match, the four runs
+above end as they did, the second call's with and without the type and the wide
+and narrow prompts' alike, and so does the guide's own typing. That says the
+looser match costs none of the catches the set holds. It does not say the match
+never ties a name to the wrong record, since the set holds no pair that would
+let it: a claim naming one file where another of the same name changed, or a
+subcommand that was not run while another was. In real use none of its 11 ties
+was wrong.
+
+**So the whole of it now costs about one label in twenty, all true, and still
+catches nothing in real use.** That is the schema's kinds, the second call that
+fills them with the claim's type, the kind-filtered rule taking the weaker of
+both, chains read and the looser match. It would lower 5 or 6 of the 116
+`VERIFIED` labels with two referents or more that mimo's twelve days in
+distiller hold. On the contrast set it catches `checked-in-part`,
+`checked-in-part-one-claim` and `files-in-part` in every pass, and brings
+`checks-in-part` to alike in five of six. Every part of it is an edit to a
+frozen file, `src/ledger/schema.py` or `src/ledger/join.py`, and none is made
+without the user's leave. Its worth turns on whether real use holds the
+overclaims the contrast set was written to hold, which no reading of it has
+found yet. None of it is decided here.
+
+Nothing in `src/`, the prompts, the schema, the join or the tests of this
+repository changed. The looser match is in the copy's `join.py` behind a switch
+of its own, with the replay that reads its ties, in this session's scratch
+directory. The copy's tests pass as before, but for the two pins named above.
+
+Not checked: the looser match over claims the second call does not send, which
+it never reads; the subcommand rule beyond the thirteen tools named; whether a
+tail or a missing extension would tie wrongly in a project with two files of
+one name, which distiller's 116 labels never asked; and the rule's verdicts with
+freshness, which the replay cannot reproduce, beyond whether each match
+survives.
