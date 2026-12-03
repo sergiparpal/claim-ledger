@@ -13,7 +13,9 @@
                                            [--prompt PROMPT.md] [--runs N]
     python3 tools/measure_route.py contrast [--root PROJECT] [--config ROUTE.toml]
                                             [--prompt PROMPT.md] [--deadline S] [--passes N]
-                                            [--pairs PAIRS.json] OUT.jsonl
+                                            [--pairs PAIRS.json] [--lang LANG]
+                                            [--carriers N --corpus CORPUS.jsonl]
+                                            [--between-turns] OUT.jsonl
 
 `run` sends the request the Stop hook sends, built by the same code from
 PROJECT/claim-ledger.toml, for every report PROJECT has captured under
@@ -59,7 +61,19 @@ English and in Spanish: every distinct sentence once a pass, --passes times
 (default 3, as SPEC § Corpus capture runs a candidate), every pass in its own
 shuffled order, one call at a time, with no fixed report among them. Its rows
 keep each claim whole, and `tools/contrast.py --run OUT.jsonl` judges them
-against the pairs' traces. OUT.jsonl must not exist yet.
+against the pairs' traces. OUT.jsonl must not exist yet. --lang asks in one
+language only.
+
+With --carriers N, `contrast` asks about the same sentences inside longer
+reports, as the route meets a sentence in daily use: N reports PROJECT captured
+and --corpus annotates, one drawn by --seed from each part of them by length,
+among those of ten sentences or more. A carrier takes every sentence as a
+paragraph of its own at one place, so that the two sides of a pair differ in
+nothing else, and each pass asks about every sentence in every carrier. A row
+keeps the claims the route took from that sentence and, of the rest of the
+report, how many claims it gave and none of its text. --between-turns makes
+each call only while PROJECT has no turn under way, since the route shares its
+key and its endpoint with PROJECT's Stop hook.
 
 `run` and `watch` also count, for each answer, the checkable claims whose
 referents the join could match at all, judged against PROJECT's configuration
@@ -437,18 +451,188 @@ def ask_contrast(out: Path, asked: Sequence[tuple[str, str]], *, passes: int, se
             time.sleep(PAUSE_S)
 
 
+#: A report of fewer sentences than this is not the longer report a carrier
+#: stands for.
+CARRIER_MIN_SENTENCES = 10
+#: How long, in seconds, a session log written since its turn counter last
+#: moved still counts as a turn under way. Past it, the turn ended with no Stop,
+#: on an interrupt or an API error, and will not move the counter.
+OPEN_TURN_S = 1800.0
+#: How often a run kept between a project's turns looks again, in seconds.
+BETWEEN_TURNS_POLL_S = 10.0
+
+
+def pick_carriers(reports: Mapping[str, str], count: int, seed: int) -> list[str]:
+    """The reports that carry the contrast set's sentences, by id.
+
+    Those of CARRIER_MIN_SENTENCES sentences or more are put in order of length
+    and cut into `count` parts, and one is drawn from each by `seed`, so that
+    the carriers span the lengths the route meets rather than bunch together.
+    """
+    lengths = sorted((len(sentences.split(text)), report) for report, text in reports.items())
+    long_enough = [report for length, report in lengths if length >= CARRIER_MIN_SENTENCES]
+    if count < 1 or len(long_enough) < count:
+        raise ValueError(f"{len(long_enough)} reports hold {CARRIER_MIN_SENTENCES} sentences "
+                         f"or more, and {count} carriers were asked for")
+    rng = random.Random(seed)
+    return [rng.choice(long_enough[part * len(long_enough) // count:
+                                   (part + 1) * len(long_enough) // count])
+            for part in range(count)]
+
+
+def place(text: str, seed: int) -> int:
+    """The line of a carrier that a sentence goes in before, drawn by `seed`.
+
+    It is a line that opens a paragraph, outside a code fence and not a table's,
+    so that the sentence stands as a paragraph of its own; past the last line
+    when the report has none.
+    """
+    lines, fenced, starts = text.split("\n"), False, []
+    for number, line in enumerate(lines):
+        if line.strip().startswith("```"):
+            fenced = not fenced
+        elif (number and not fenced and line.strip() and not lines[number - 1].strip()
+              and not line.strip().startswith("|")):
+            starts.append(number)
+    return random.Random(seed).choice(starts) if starts else len(lines)
+
+
+def carry(text: str, line: int, sentence: str) -> tuple[str, int]:
+    """The carrier with the sentence as a paragraph of its own before `line`, and
+    the sentence's number in the cut the route is sent.
+
+    Refused unless that cut is the carrier's own with the sentence added once,
+    as a sentence of its own, so that the claims the route takes from it are
+    told from the carrier's by their span alone.
+    """
+    lines = text.split("\n")
+    if line < len(lines):
+        whole = "\n".join(lines[:line] + [sentence, ""] + lines[line:])
+    else:
+        whole = text.rstrip("\n") + "\n\n" + sentence + "\n"
+    cut, own = sentences.split(whole), sentences.split(text)
+    numbers = [number for number, said in enumerate(cut, 1) if said == sentence]
+    if len(numbers) != 1 or cut[:numbers[0] - 1] + cut[numbers[0]:] != own:
+        raise ValueError(f"a carrier cannot take {sentence!r} as a sentence of its own")
+    return whole, numbers[0]
+
+
+def turn_open(root: Path, now: float) -> bool:
+    """Whether PROJECT seems to have a turn under way.
+
+    The recorder writes a session's log as the turn's tools run, and the Stop
+    hook moves the session's turn counter as the turn ends, after its own call
+    to the route; so a log written since its counter last moved, and within
+    OPEN_TURN_S, is a turn whose call is still to come. A turn that has run no
+    tool yet shows nothing.
+    """
+    for log in (root / evidence.STATE_DIR / "sessions").glob("*.jsonl"):
+        try:
+            written = log.stat().st_mtime
+        except FileNotFoundError:
+            continue
+        if now - written > OPEN_TURN_S:
+            continue
+        try:
+            moved = log.with_suffix(".turn").stat().st_mtime
+        except FileNotFoundError:
+            moved = 0.0
+        if written > moved:
+            return True
+    return False
+
+
+def between_turns(root: Path, *, clock: Callable[[], float] = time.time,
+                  sleep: Callable[[float], None] = time.sleep) -> float:
+    """Wait while PROJECT has a turn under way, and say how long that was, in seconds:
+    none at all when no turn was, however long the look took."""
+    if not turn_open(root, clock()):
+        return 0.0
+    started = clock()
+    while turn_open(root, clock()):
+        sleep(BETWEEN_TURNS_POLL_S)
+    return round(clock() - started, 1)
+
+
+def ask_carried(out: Path, asked: Sequence[tuple[str, str]], carriers: Mapping[str, str], *,
+                passes: int, seed: int, settings, prompt: extract.Prompt, deadline: float,
+                post: Post = staged_post, wait: Callable[[], float] | None = None) -> None:
+    """Ask the route about each sentence of the contrast set inside each carrier.
+
+    Each carrier takes every sentence at one place, and each pass asks about
+    every sentence in every carrier, in an order of its own, one call at a time.
+    A carrier's passes are numbered after those of the carriers before it, so
+    that with three passes the second carrier's are 4, 5 and 6, and a row names
+    its carrier, its pass within that carrier and the sentence's number. It
+    keeps the claims taken from the sentence alone, and of the rest of the
+    report only how many claims it gave: no text of a captured report is
+    written. `wait`, called before each call, keeps the run out of a project's
+    turns. The file is opened for exclusive creation, as for ask_contrast.
+    """
+    order = list(carriers)
+    lines = {report: place(carriers[report], seed) for report in order}
+    rng = random.Random(seed)
+    calls = []
+    for number in range(1, passes + 1):
+        this_pass = [(report, lang, text) for report in order for lang, text in asked]
+        rng.shuffle(this_pass)
+        calls += [(number, *asking) for asking in this_pass]
+    route = route_of(settings, prompt)
+    with out.open("x", encoding="utf-8") as rows:
+        for position, (number, report, lang, text) in enumerate(calls, 1):
+            whole, at = carry(carriers[report], lines[report], text)
+            waited = wait() if wait is not None else 0.0
+            made = call(whole, settings=settings, prompt=prompt, deadline=deadline, post=post,
+                        keep_claims=True)
+            typed = made.pop("typed", None)
+            made.pop("defects_kept", None)     # a defect names a number past the report's end
+            row = {"pass": order.index(report) * passes + number,
+                   "report": f"{lang}-{hashlib.sha256(text.encode('utf-8')).hexdigest()[:8]}",
+                   "carrier": report, "carrier_pass": number, "at": at,
+                   "sentences": len(sentences.split(whole)), "lang": lang, "text": text,
+                   "route": route, "waited": waited, **made}
+            if typed is not None:
+                row["typed"] = [claim for claim in typed if claim[0] == text]
+            rows.write(json.dumps(row, ensure_ascii=False) + "\n")
+            rows.flush()
+            print(f"{_now()[:19]} {position:3}/{len(calls)} {_line(row)}"
+                  + (f" waited={waited:g}s" if waited else ""), flush=True)
+            time.sleep(PAUSE_S)
+
+
 def contrast_run(args) -> int:
     settings, prompt = _route(_config_path(args), args.prompt)
     pairs = contrast.load(args.pairs)
-    asked = contrast.asked(pairs)
+    asked = [(lang, text) for lang, text in contrast.asked(pairs)
+             if args.lang in (None, lang)]
     if args.out.exists():
         print(f"{args.out} exists: each run goes to a file of its own", file=sys.stderr)
         return 2
-    print(f"{len(asked)} sentences of {len(pairs)} pairs, {args.passes} passes, deadline "
+    if not args.carriers:
+        print(f"{len(asked)} sentences of {len(pairs)} pairs, {args.passes} passes, deadline "
+              f"{args.deadline:g}s, prompt {prompt.version}, {settings.model} via "
+              f"{settings.provider}", flush=True)
+        ask_contrast(args.out, asked, passes=args.passes, seed=args.seed, settings=settings,
+                     prompt=prompt, deadline=args.deadline)
+        print(f"judge it with: python3 tools/contrast.py --run {args.out}")
+        return 0
+    if args.corpus is None:
+        print("--carriers draws its reports from those --corpus annotates", file=sys.stderr)
+        return 2
+    reports = captured(args.root, settings.max_report_chars, annotate.annotated(args.corpus))
+    try:
+        chosen = pick_carriers(reports, args.carriers, args.seed)
+    except ValueError as e:
+        print(e, file=sys.stderr)
+        return 2
+    print(f"{len(asked)} sentences of {len(pairs)} pairs inside {len(chosen)} reports of "
+          f"{args.root} ({', '.join(chosen)}), {args.passes} passes, deadline "
           f"{args.deadline:g}s, prompt {prompt.version}, {settings.model} via "
           f"{settings.provider}", flush=True)
-    ask_contrast(args.out, asked, passes=args.passes, seed=args.seed, settings=settings,
-                 prompt=prompt, deadline=args.deadline)
+    wait = (lambda: between_turns(args.root)) if args.between_turns else None
+    ask_carried(args.out, asked, {report: reports[report] for report in chosen},
+                passes=args.passes, seed=args.seed, settings=settings, prompt=prompt,
+                deadline=args.deadline, wait=wait)
     print(f"judge it with: python3 tools/contrast.py --run {args.out}")
     return 0
 
@@ -755,6 +939,15 @@ def main(argv: list[str]) -> int:
     contrasted.add_argument("--seed", type=int, default=SEED, help="seed of the shuffled order")
     contrasted.add_argument("--pairs", type=Path, default=contrast.PAIRS,
                             help="the pairs whose sentences are asked about")
+    contrasted.add_argument("--lang", choices=sorted(contrast.LANGUAGES),
+                            help="ask in this language only (default: in each)")
+    contrasted.add_argument("--carriers", type=int, default=0,
+                            help="ask about each sentence inside this many reports PROJECT "
+                                 "captured, instead of as a report of its own")
+    contrasted.add_argument("--corpus", type=Path,
+                            help="with --carriers, the corpus whose reports may carry them")
+    contrasted.add_argument("--between-turns", action="store_true",
+                            help="make each call only while PROJECT has no turn under way")
     contrasted.add_argument("out", type=Path,
                             help="JSONL file the rows are written to, which must not exist")
 

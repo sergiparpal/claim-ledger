@@ -21,7 +21,7 @@ import unittest
 import unittest.mock
 from pathlib import Path
 
-from ledger import config, extract, schema
+from ledger import config, extract, schema, sentences
 from tests import doubles, test_annotate
 from tests.test_extract import CAPTURED_REPORT, SETTINGS
 
@@ -413,6 +413,222 @@ class ContrastTest(unittest.TestCase):
         self.assertEqual(ask.call_args.kwargs["passes"], 3)
         self.assertEqual(ask.call_args.kwargs["settings"], SAMPLE.extractor)
         self.assertEqual(ask.call_args.kwargs["prompt"], extract.load_prompt())
+
+    def test_it_can_ask_in_one_language(self):
+        with (unittest.mock.patch.object(measure_route, "ask_contrast") as ask,
+              contextlib.redirect_stdout(io.StringIO())):
+            code = measure_route.main(["measure_route.py", "contrast", "--root", str(REPO),
+                                       "--lang", "es", str(self.out)])
+        self.assertEqual(code, 0)
+        pairs = measure_route.contrast.load()
+        self.assertEqual(ask.call_args.args[1], [(lang, text) for lang, text
+                                                 in measure_route.contrast.asked(pairs)
+                                                 if lang == "es"])
+
+
+# A carrier as distiller's agent writes one: a heading, a fence holding a blank
+# line, a table, a list and a paragraph of two sentences.
+CARRIER = "\n".join([
+    "## Hecho", "", "Cambié `src/a.py` y lo comprobé.", "", "```", "make verify", "", "ok",
+    "```", "", "| check | result |", "", "- Primer punto.", "- Segundo punto.", "",
+    "Queda por hacer el resto. Lo dejo para mañana."])
+# The lines of CARRIER that open a paragraph outside the fence and the table.
+STARTS = {2, 12, 15}
+SAID = "`pytest -q` pasa."
+
+
+def typing_where_it_stands(asked, kind=("suite_passed", ["pytest -q"])):
+    """A POST that types the report's first sentence `judgment`, and the sentence
+    asked about as `kind` by the number it stands at in the request."""
+    def post_carried(request, timeout_s):
+        lines = request.body["messages"][0]["content"].split("\n")
+        [number] = [int(line[1:line.index("]")]) for line in lines
+                    if line[line.index("] ") + 2:] in asked]
+        given = answer((1, "judgment", []), (number, kind[0], kind[1]))
+        return given.status, given.body, dict(STAGES)
+    return post_carried
+
+
+class CarriedTest(unittest.TestCase):
+    """The contrast set's sentences asked about inside longer reports, as in daily use.
+
+    What would spoil the measure: a sentence placed where the cutter joins it to
+    the carrier's text or splits it, a carrier's claim judged as the sentence's,
+    the two sides of a pair asked about in different places, and a captured
+    report's text written into a run that may be published.
+    """
+
+    def setUp(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.dir = Path(tmp.name)
+        self.out = self.dir / "carried.jsonl"
+
+    def ask(self, asked, carriers, *, passes=2, post=None, wait=None):
+        with (unittest.mock.patch.object(measure_route, "PAUSE_S", 0),
+              contextlib.redirect_stdout(io.StringIO())):
+            measure_route.ask_carried(
+                self.out, asked, carriers, passes=passes, seed=3, settings=SETTINGS,
+                prompt=PROMPT, deadline=10.0, wait=wait,
+                post=post or typing_where_it_stands({text for _, text in asked}))
+        written = self.out.read_text(encoding="utf-8")
+        return written, [json.loads(line) for line in written.splitlines()]
+
+    def test_a_sentence_goes_where_a_paragraph_opens_outside_a_fence_or_a_table(self):
+        self.assertEqual({measure_route.place(CARRIER, seed) for seed in range(60)}, STARTS)
+        self.assertEqual(measure_route.place(CARRIER, 7), measure_route.place(CARRIER, 7))
+        self.assertEqual(measure_route.place("Una línea.\nOtra línea.", 1), 2)
+
+    def test_it_stands_as_a_sentence_of_its_own_and_the_carriers_cut_is_kept(self):
+        own = sentences.split(CARRIER)
+        for line in (*sorted(STARTS), len(CARRIER.split("\n"))):
+            with self.subTest(line=line):
+                whole, at = measure_route.carry(CARRIER, line, SAID)
+                cut = sentences.split(whole)
+                self.assertEqual(cut[at - 1], SAID)
+                self.assertEqual(cut[:at - 1] + cut[at:], own)
+
+    def test_a_sentence_it_cannot_tell_from_the_carriers_is_refused(self):
+        for sentence in ("Lo dejo para mañana.", "Uno. Dos."):
+            with self.subTest(sentence=sentence), self.assertRaises(ValueError):
+                measure_route.carry(CARRIER, 2, sentence)
+
+    def test_carriers_span_the_lengths_and_are_drawn_by_the_seed(self):
+        reports = {f"r{n:02}": "\n".join(f"Frase {i}." for i in range(n))
+                   for n in range(5, 35)}
+        chosen = measure_route.pick_carriers(reports, 3, seed=1)
+        self.assertEqual(chosen, measure_route.pick_carriers(reports, 3, seed=1))
+        # 25 reports of ten sentences or more, 10 to 34, cut into three parts
+        lengths = [len(sentences.split(reports[report])) for report in chosen]
+        self.assertTrue(10 <= lengths[0] <= 17, lengths)
+        self.assertTrue(18 <= lengths[1] <= 25, lengths)
+        self.assertTrue(26 <= lengths[2] <= 34, lengths)
+        with self.assertRaises(ValueError):
+            measure_route.pick_carriers(reports, 26, seed=1)
+
+    def test_a_row_keeps_the_sentences_claims_and_no_text_of_the_carrier(self):
+        asked = [("es", SAID), ("es", "Ejecuté `pytest -q`.")]
+        other = "Primera frase.\n\nSegunda frase.\n\nTercera frase."
+        written, rows = self.ask(asked, {"one": CARRIER, "two": other})
+        for sentence in (*sentences.split(CARRIER), *sentences.split(other)):
+            if len(sentence) > 10:
+                self.assertNotIn(sentence, written)
+        self.assertEqual(sorted((made["carrier"], made["carrier_pass"], made["pass"])
+                                for made in rows),
+                         sorted((carrier, number, first + number)
+                                for carrier, first in (("one", 0), ("two", 2))
+                                for number in (1, 2) for _ in asked))
+        for made in rows:
+            self.assertEqual(made["typed"], [[made["text"], "suite_passed", ["pytest -q"]]])
+            self.assertEqual((made["claims"], made["waited"]), (2, 0.0))
+            self.assertNotIn("defects_kept", made)
+        places = {(made["carrier"], made["at"], made["sentences"]) for made in rows}
+        self.assertEqual(len(places), 2)               # one place a carrier, whatever is said
+        found = measure_route.contrast.answers(rows)
+        self.assertEqual(found[("es", SAID, 3)][0].span, SAID)
+
+    def test_a_call_with_no_answer_keeps_no_claim(self):
+        _, [made] = self.ask([("es", SAID)], {"one": CARRIER}, passes=1,
+                             post=post(doubles.raw("not json")))
+        self.assertEqual(made["outcome"], "failed")
+        self.assertNotIn("typed", made)
+        self.assertIsNone(measure_route.contrast.answers([made])[("es", SAID, 1)])
+
+    def test_each_call_waits_for_the_projects_turn_to_end_and_says_how_long(self):
+        waits = iter([0.0, 12.5])
+        _, rows = self.ask([("es", SAID)], {"one": CARRIER}, wait=lambda: next(waits))
+        self.assertEqual([made["waited"] for made in rows], [0.0, 12.5])
+
+    def test_carriers_come_from_the_reports_the_corpus_annotates(self):
+        root = self.dir / "project"
+        (root / config.CONFIG_FILENAME).parent.mkdir(parents=True)
+        (root / config.CONFIG_FILENAME).write_text(
+            (REPO / config.CONFIG_FILENAME).read_text(encoding="utf-8"), encoding="utf-8")
+        long_one = "\n".join(f"Frase {i}." for i in range(12))
+        ids = [test_annotate.capture(root, number, text)
+               for number, text in enumerate((long_one, long_one + "\nOtra.", "Corta."), 1)]
+        corpus = self.dir / "annotations.jsonl"
+        corpus.write_text("".join(json.dumps({"report": report, "annotated": "2026-12-03",
+                                              "by": "claude-fable-5-1", "claims": []}) + "\n"
+                                  for report in (ids[0], ids[2])), encoding="utf-8")
+        args = ["measure_route.py", "contrast", "--root", str(root), "--lang", "es"]
+        err = io.StringIO()
+        with (unittest.mock.patch.object(measure_route, "ask_carried") as ask,
+              contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(err)):
+            refused = measure_route.main([*args, "--carriers", "1", str(self.out)])
+            too_many = measure_route.main([*args, "--carriers", "2", "--corpus", str(corpus),
+                                           str(self.out)])
+            code = measure_route.main([*args, "--carriers", "1", "--corpus", str(corpus),
+                                       "--between-turns", str(self.out)])
+        self.assertEqual((refused, too_many, code), (2, 2, 0))
+        self.assertIn("--corpus", err.getvalue())
+        ask.assert_called_once()
+        self.assertEqual(ask.call_args.args[2], {ids[0]: long_one})
+        self.assertTrue(all(lang == "es" for lang, _ in ask.call_args.args[1]))
+        self.assertIsNotNone(ask.call_args.kwargs["wait"])
+
+
+class BetweenTurnsTest(unittest.TestCase):
+    """A run kept out of a project's turns, whose Stop hook calls the same route."""
+
+    NOW = 1_000_000.0
+
+    def setUp(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.root = Path(tmp.name)
+        sessions = self.root / ".claude" / "claim-ledger" / "sessions"
+        sessions.mkdir(parents=True)
+        self.log, self.counter = sessions / "s.jsonl", sessions / "s.turn"
+
+    def stamp(self, path, at):
+        path.touch()
+        os.utime(path, (at, at))
+
+    def test_a_log_written_since_its_counter_moved_is_a_turn_under_way(self):
+        self.stamp(self.counter, self.NOW - 60)
+        self.stamp(self.log, self.NOW - 5)
+        self.assertTrue(measure_route.turn_open(self.root, self.NOW))
+        self.stamp(self.counter, self.NOW - 1)
+        self.assertFalse(measure_route.turn_open(self.root, self.NOW))
+
+    def test_a_sessions_first_turn_has_no_counter_yet(self):
+        self.stamp(self.log, self.NOW - 5)
+        self.assertTrue(measure_route.turn_open(self.root, self.NOW))
+
+    def test_a_turn_that_ended_with_no_stop_stops_counting_in_time(self):
+        self.stamp(self.counter, self.NOW - 4000)
+        self.stamp(self.log, self.NOW - measure_route.OPEN_TURN_S - 1)
+        self.assertFalse(measure_route.turn_open(self.root, self.NOW))
+
+    def test_a_project_with_no_sessions_has_no_turn(self):
+        self.assertFalse(measure_route.turn_open(self.root / "elsewhere", self.NOW))
+
+    def test_it_waits_until_the_counter_moves(self):
+        self.stamp(self.counter, self.NOW - 60)
+        self.stamp(self.log, self.NOW - 5)
+        now, slept = [self.NOW], []
+
+        def sleep(seconds):
+            slept.append(seconds)
+            now[0] += seconds
+            if len(slept) == 3:
+                self.stamp(self.counter, now[0])
+
+        waited = measure_route.between_turns(self.root, clock=lambda: now[0], sleep=sleep)
+        self.assertEqual(slept, [measure_route.BETWEEN_TURNS_POLL_S] * 3)
+        self.assertEqual(waited, 3 * measure_route.BETWEEN_TURNS_POLL_S)
+        self.assertEqual(measure_route.between_turns(self.root, clock=lambda: now[0],
+                                                     sleep=sleep), 0.0)
+
+    def test_a_look_that_finds_no_turn_waited_for_none(self):
+        """Over a project of many sessions the look itself takes a moment, and it is
+        no wait: on 3 December 2026 seven rows of a run recorded 0.1 or 0.2 seconds."""
+        self.stamp(self.counter, self.NOW - 1)
+        self.stamp(self.log, self.NOW - 5)
+        ticks = iter(self.NOW + 0.3 * n for n in range(10))
+        self.assertEqual(measure_route.between_turns(self.root, clock=lambda: next(ticks),
+                                                     sleep=self.fail), 0.0)
 
 
 class SummaryTest(unittest.TestCase):

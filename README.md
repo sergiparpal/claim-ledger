@@ -122,7 +122,12 @@ This is phase 1: the ledger records, audits and reports. It never blocks.
 - `python3 tools/measure_route.py contrast OUT.jsonl` asks the route to type
   the same pairs' sentences, each side as a report of its own, in English and
   in Spanish, three passes, and keeps each claim whole, since the sentences are
-  fixtures; it needs the same key as `extract_report.py`.
+  fixtures; it needs the same key as `extract_report.py`. With `--carriers N
+  --corpus CORPUS.jsonl` it asks about them inside N longer reports the project
+  captured instead, as the route meets a sentence in daily use, and keeps only
+  the claims taken from the sentence and none of the report's text; `--lang`
+  asks in one language, and `--between-turns` keeps each call out of the
+  project's turns, whose Stop hook calls the same route.
   `python3 tools/contrast.py --run OUT.jsonl` judges what the route typed
   against the same traces, the extractor's half, and makes no call: each pass
   ends as above, or dropped when the route took no claim from the overclaim,

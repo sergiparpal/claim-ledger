@@ -349,6 +349,33 @@ class RouteRunTest(unittest.TestCase):
         self.assertIn("    en 3     not judged: the other report got no answer\n", out)
         self.assertIn("    es 2     no claim\n", out)
 
+    def test_a_run_in_one_language_is_judged_in_that_one_alone(self):
+        spanish = [row for row in self.rows if row["lang"] == "es"]
+        typed = self.typed(spanish)
+        self.assertEqual({(t.lang, t.number) for t in typed}, {("es", 1), ("es", 2), ("es", 3)})
+        code, out, err = self.run_main(spanish)
+        self.assertEqual((code, err), (0, ""))
+        self.assertIn(f"\n  {'':<10}  guide     es\n", out)
+        self.assertIn("\n  dropped         0      1\n", out)
+        self.assertIn("    guide 0 of 1, es 1 of 3", out)
+        self.assertIn("  still-to-run: guide caught; es caught ×2, dropped\n", out)
+        self.assertNotIn("    en ", out)
+        without = [row for row in spanish if row["text"] != self.pair["honest"]["sentence_es"]]
+        with self.assertRaisesRegex(ValueError, "never asked about 1 sentences"):
+            self.typed(without)          # within the language asked in, still every sentence
+
+    def test_a_run_inside_carriers_names_each_ones_passes_and_judges_the_sentence(self):
+        rows = [{**row, "carrier": "report-a" if row["pass"] < 3 else "report-b",
+                 "at": 4 if row["pass"] < 3 else 9, "sentences": 20 if row["pass"] < 3 else 31}
+                for row in self.rows if row["lang"] == "es"]
+        code, out, err = self.run_main(rows)
+        self.assertEqual((code, err), (0, ""))
+        self.assertIn("  passes 1–2 inside report report-a, the sentence standing as sentence 4 "
+                      "of 20\n", out)
+        self.assertIn("  passes 3 inside report report-b, the sentence standing as sentence 9 "
+                      "of 31\n", out)
+        self.assertEqual(contrast._carriers(self.rows), [])
+
 
 if __name__ == "__main__":
     unittest.main()

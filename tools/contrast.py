@@ -16,10 +16,13 @@ docs/ANNOTATING.md types them, with the referents their sentence names, so
 what shows is the join's own behaviour. The extractor's half reads, with
 --run, a run of the route made by `tools/measure_route.py contrast`, which
 sends each side's sentence as a report of its own, in English and in Spanish,
-since distiller's reports are Spanish. Each pass is judged against the same
-trace as the guide's typing, so what shows is how the route's types, its
-referents and the way it splits a sentence into claims move a pair's ending,
-which recall, matched by sentence and type, does not see.
+since distiller's reports are Spanish; or, with --carriers, inside longer
+reports a project captured, as the route meets a sentence in daily use, where
+a carrier's passes are numbered apart from another's and only the claims taken
+from the sentence are judged. A run may ask in one language only. Each pass is
+judged against the same trace as the guide's typing, so what shows is how the
+route's types, its referents and the way it splits a sentence into claims move
+a pair's ending, which recall, matched by sentence and type, does not see.
 
 Each pair is recorded in a project of its own, holding only the sample
 claim-ledger.toml. Every call of its trace goes through the recorder's own
@@ -329,9 +332,11 @@ def _answered(row: dict) -> tuple[schema.Claim, ...] | None:
 def typed_by_route(pairs: Sequence[dict],
                    found: Mapping[tuple[str, str, int], tuple[schema.Claim, ...] | None]
                    ) -> list[Typed]:
-    """Every pair as each pass of a run typed it, in each language."""
+    """Every pair as each pass of a run typed it, in each language the run asked in."""
+    langs = {lang for lang, _, _ in found}
     held = {(lang, text) for lang, text, _ in found}
-    missing = [f"{text!r} ({lang})" for lang, text in asked(pairs) if (lang, text) not in held]
+    missing = [f"{text!r} ({lang})" for lang, text in asked(pairs)
+               if lang in langs and (lang, text) not in held]
     if missing:
         raise ValueError(f"the run never asked about {len(missing)} sentences of the pairs: "
                          + "; ".join(missing))
@@ -339,6 +344,8 @@ def typed_by_route(pairs: Sequence[dict],
     typed = []
     for pair in pairs:
         for lang, field in LANGUAGES.items():
+            if lang not in langs:
+                continue
             said = {name: pair[name][field] for name in SIDES}
             for number in passes:
                 claims = {name: found.get((lang, said[name], number)) for name in SIDES}
@@ -395,20 +402,24 @@ def _left_out(result: Result) -> str:
 
 
 def render_route(typed: Sequence[Typed], source: Path, run: Path,
-                 routes: Sequence[Mapping]) -> str:
+                 routes: Sequence[Mapping], carriers: Sequence[Mapping] = ()) -> str:
     """The extractor's half: each pair's ending, pass by pass, beside the guide's."""
     pairs = list({id(t.pair): t.pair for t in typed}.values())
     passes = sorted({t.number for t in typed})
-    by_lang = {lang: [t for t in typed if t.lang == lang] for lang in LANGUAGES}
+    langs = [lang for lang in LANGUAGES if any(t.lang == lang for t in typed)]
+    by_lang = {lang: [t for t in typed if t.lang == lang] for lang in langs}
     guide = Counter(pair["outcome"] for pair in pairs)
     lines = [f"contrast set, the extractor's half: {len(pairs)} pairs from {_shown(source)},",
              f"  {len(passes)} passes of {_shown(run)}, each pair once a pass in each language",
              *(f"  typed by {route['model']} via {route['provider']}, prompt {route['prompt']}"
                for route in routes),
-             f"  {'':<10}  guide" + "".join(f"  {lang:>5}" for lang in LANGUAGES)]
+             *(f"  passes {carrier['passes']} inside report {carrier['carrier']}, the sentence "
+               f"standing as sentence {carrier['at']} of {carrier['sentences']}"
+               for carrier in carriers),
+             f"  {'':<10}  guide" + "".join(f"  {lang:>5}" for lang in langs)]
     for name in ROUTE_OUTCOMES:
         counts = "".join(f"  {sum(t.outcome == name for t in by_lang[lang]):>5}"
-                         for lang in LANGUAGES)
+                         for lang in langs)
         lines.append(f"  {name:<10}  {guide[name]:>5}{counts}")
     unchecked_by_guide = sum(not any(c["type"] in schema.CHECKABLE_TYPES
                                      for c in pair["overclaim"]["claims"]) for pair in pairs)
@@ -418,16 +429,16 @@ def render_route(typed: Sequence[Typed], source: Path, run: Path,
               "  overclaims with no claim the join checks (none, or labels only):",
               f"    guide {unchecked_by_guide} of {len(pairs)}, "
               + ", ".join(f"{lang} {sum(t.unchecked for t in by_lang[lang])} of "
-                          f"{len(by_lang[lang])}" for lang in LANGUAGES),
+                          f"{len(by_lang[lang])}" for lang in langs),
               "  the guide's ending: "
               + ", ".join(f"{lang} {sum(t.outcome == t.pair['outcome'] for t in by_lang[lang])}"
-                          f" of {len(by_lang[lang])}" for lang in LANGUAGES),
+                          f" of {len(by_lang[lang])}" for lang in langs),
               "  not a rate: the pairs are kinds of overclaim, several chosen because the",
               "  join's rules said it would miss them", ""]
     for pair in pairs:
         lines.append(f"  {pair['id']}: guide {pair['outcome']}; " + "; ".join(
             f"{lang} {_endings([t for t in by_lang[lang] if t.pair is pair])}"
-            for lang in LANGUAGES))
+            for lang in langs))
     for pair in pairs:
         mine = [t for t in typed if t.pair is pair]
         if any(_departs(t) for t in mine):
@@ -451,13 +462,15 @@ def _departs(typed: Typed) -> bool:
 
 
 def _route_detail(pair: dict, typed: Sequence[Typed]) -> list[str]:
+    langs = [lang for lang in LANGUAGES if any(t.lang == lang for t in typed)]
     lines = [f"{pair['id']}: guide {pair['outcome']}; " + "; ".join(
-        f"{lang} {_endings([t for t in typed if t.lang == lang])}" for lang in LANGUAGES)]
+        f"{lang} {_endings([t for t in typed if t.lang == lang])}" for lang in langs)]
     for name in SIDES:
         lines.append(f"  {name:<9}  {pair[name]['sentence']}")
         lines.append(f"    {'guide':<8} " + "; ".join(
             f"{c['type']} {c['referents']}: {c['verdict']}" for c in pair[name]["claims"]))
-        for lang, field in LANGUAGES.items():
+        for lang in langs:
+            field = LANGUAGES[lang]
             if field != "sentence":
                 lines.append(f"  {'':<9}  {pair[name][field]}")
             groups: dict[str, list[int]] = {}
@@ -484,6 +497,25 @@ def _routes(rows: Sequence[Mapping]) -> list[Mapping]:
     """The routes a run's rows name, each once."""
     return list({json.dumps(row["route"], sort_keys=True): row["route"]
                  for row in rows}.values())
+
+
+def _carriers(rows: Sequence[Mapping]) -> list[dict]:
+    """The reports a run asked inside, each with its passes and where the sentence
+    stood, in the order of their passes; none for a run that asked about each
+    sentence as a report of its own."""
+    numbers: dict[str, set[int]] = {}
+    found: dict[str, dict] = {}
+    for row in rows:
+        if "carrier" in row:
+            numbers.setdefault(row["carrier"], set()).add(row["pass"])
+            found.setdefault(row["carrier"], {"carrier": row["carrier"], "at": row["at"],
+                                              "sentences": row["sentences"]})
+    for report, carrier in found.items():
+        mine = sorted(numbers[report])
+        carrier["passes"] = (f"{mine[0]}–{mine[-1]}"
+                             if len(mine) > 1 and mine == list(range(mine[0], mine[-1] + 1))
+                             else ", ".join(map(str, mine)))
+    return sorted(found.values(), key=lambda carrier: min(numbers[carrier["carrier"]]))
 
 
 def _rows(path: Path) -> list[dict]:
@@ -514,7 +546,7 @@ def main(argv: list[str]) -> int:
         except (OSError, ValueError, KeyError) as e:
             print(f"{type(e).__name__}: {e}", file=sys.stderr)
             return 2
-        print(render_route(typed, args.pairs, args.run, _routes(rows)))
+        print(render_route(typed, args.pairs, args.run, _routes(rows), _carriers(rows)))
         return 0
     results = [judge(pair) for pair in load(args.pairs)]
     print(render(results, args.pairs))
