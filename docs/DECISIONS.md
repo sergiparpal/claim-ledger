@@ -7698,3 +7698,136 @@ Not checked: the narrower prompt; recall by type, which this run did not
 print; whether the three HTTP 429 were the key's rate or the provider's; what
 the three answers past 150 seconds held; and the same prompt at another hour,
 though the first byte says the hour is not what moved.
+
+### Asked for the kinds only where the join reads them, the route types them on the contrast set, leaves most out on real reports, and finds less — 3 December 2026
+
+The entry above left a narrower prompt as the next run if the thread went on.
+At the user's word it ran the same night, in the same copy of the tree, with the
+key loaded the same way. `extract-6c-kinds-narrow` (`+1c5d5e24`) is
+`extract-6c` with one rule more: give `referent_kinds` only on a claim typed
+`command_run`, `suite_passed` or `file_changed` whose referents number two or
+more, leave it out of every other claim, and say what the sentence presents each
+name as, never whether it ran or exists. The enforced shape carries the field as
+optional, and a claim without it is judged as before. It ran three times: over
+the contrast set, 198 calls from 22:49 to 22:59 UTC; over the frozen corpus
+alone, 269 calls from 22:59 to 23:51; and over the frozen corpus again, call by
+call beside `extract-6c`, 538 calls from 23:53 to 01:39 on 3 December, because
+the first corpus run could not tell the prompt from the hour.
+
+**On the contrast set it does what it was asked.** It gave kinds to 25 of the
+30 checkable claims with two referents or more and to no other claim, and every
+kind it gave is the hand typing's, 50 of 50 over the three passes. Its answers
+are as short as `extract-6c`'s, 27 output tokens at the median against 27 (the
+wide prompt's 36), and no call of 198 took more than 12.2 seconds. It does not
+split sentences as the wide prompt did, so with the join as it is it catches
+what `extract-6c` catches and, besides, only `checked-in-part` and
+`checked-in-part-one-claim` in one Spanish pass of three. With the
+kind-filtered rule it catches by the rule what the wide prompt caught by
+splitting, `checked-in-part` and `checked-in-part-one-claim` in every pass in
+both languages, and with them the two the rule was built for, `files-in-part`
+caught and `checks-in-part` alike with the overclaim `CONTRADICTED`.
+
+| The route's own typing, over 19 pairs × 3 passes | en caught | en missed | es caught | es missed |
+| --- | --- | --- | --- | --- |
+| `extract-6c`, 11:53 UTC, the join as it is | 12 | 27 | 12 | 27 |
+| `extract-6c-kinds-narrow`, 22:49 UTC, the join as it is | 12 | 27 | 14 | 25 |
+| The same, with the kind-filtered rule | 21 | 15 | 21 | 15 |
+| `extract-6c-kinds`, 20:24 UTC, with the kind-filtered rule | 21 | 15 | 23 | 13 |
+
+**Alone on the frozen corpus it looked worse than the wide prompt.** Its worst
+pass was 0.74 at 0.39, with 39 of 243 answers past 20 seconds, as late as the
+wide prompt and with less recall, though its answers were shorter than
+`extract-6c`'s, 609 output tokens at the median against 672. The route was
+slower that hour: over the calls that wrote 400 output tokens or more, it wrote
+97 a second, against 139 on 20 November and 141 during the wide prompt's run.
+
+**The first byte cannot show that.** Any call that lasts longer than about
+three seconds gets its first byte at 3.02 to 3.08 seconds (5th to 95th
+percentile, in the four runs checked, 20 November's among them), and any
+shorter call gets its whole answer with it. The first byte is a fixed mark, not
+the endpoint's speed. So the entry above, which read the endpoint as no slower
+from a median first byte of 3.03 seconds against 3.02, read nothing there; its
+conclusion stands on the output speed instead, 141 tokens a second against 139,
+with answers 46% longer. And on the contrast set, where nearly every call ends
+inside three seconds, the first byte is the whole call, the answer included, so
+the entry on typed referents could not give its 1.48 seconds against 0.83 to
+the provider rather than the answer either.
+
+**So the two prompts ran over the corpus side by side.** For each call of
+`tools/measure_route.py`'s own plan, the same seed, passes and fixed report as
+any corpus run, the two prompts were sent back to back, the order alternating
+from one call to the next, so that each pair met the endpoint at the same
+moment. `extract-6c` went with the enforced shape the hook sends today, its
+request checked byte for byte against the hook's; the narrow prompt with the
+shape that carries the optional field. Each wrote a run file of its own, scored
+by `tools/measure_recall.py`.
+
+| Against `corpus/annotations.jsonl`, 1,019 checkable claims | Recall, each pass | Spurious share, each pass | Turns `UNKNOWN`, of 81 | Over 20 s, of 243 | Claims, three passes | Three passes |
+| --- | --- | --- | --- | --- | --- | --- |
+| `extract-6c`, 20 November | 0.78, 0.84, 0.81 | 0.44, 0.40, 0.41 | 0, 0, 5 | 5 | 8,835 | $0.26 |
+| `extract-6c-kinds-narrow` alone, 2 December | 0.74, 0.79, 0.79 | 0.39, 0.39, 0.35 | 19, 8, 12 | 39 | 7,976 | $0.30 |
+| `extract-6c`, side by side, 2–3 December | 0.81, 0.80, 0.82 | 0.42, 0.39, 0.41 | 11, 9, 15 | 35 | 8,572 | $0.32 |
+| `extract-6c-kinds-narrow`, side by side | 0.74, 0.79, 0.76 | 0.39, 0.38, 0.39 | 15, 8, 12 | 35 | 8,224 | $0.33 |
+
+**In the same moments the two are as late as each other, so the lateness was
+the hour's.** For each, 35 answers of 243 came past 20 seconds, and the order
+made no difference that matters: 16 and 18 for `extract-6c` sent first and
+second, 17 and 18 for the narrow prompt. `extract-6c` itself went from 5 past
+20 seconds on 20 November to 35 that night, at 105 output tokens a second
+against 139, and one of its calls, 97d9d2dc t1, got no answer inside 150
+seconds.
+
+**And the narrow prompt finds less.** Over the 242 calls both answered, it
+found 142 fewer of the annotator's checkable claims than `extract-6c` did: 73,
+14 and 55 fewer pass by pass. 100 of them are `suite_passed`, of which it found
+0.76 against 0.85, with 26 `file_changed` and 16 `command_run`. It found fewer
+in 28 reports and more in 12, 41 alike, which a two-sided sign test puts at
+p = 0.017. Two reports, 97d9d2dc t2 and e809a82e t2, hold 74 of the 142, 67 of
+them `suite_passed`, and without them it is still 68 fewer. For scale,
+`extract-6c`'s second pass against its first differs by 7 in all, with one
+report swinging by 23. The narrow prompt extracts 4% fewer claims, and its
+spurious share is three points lower at the worst pass. Since `extract-6c` found
+as much as on 20 November, 0.80 at 0.42 at its worst pass against 0.78 at 0.44,
+the route has not drifted in what it finds, and the loss is the prompt's.
+
+**On real reports it leaves most of the kinds out.** Of the 588 checkable
+claims with two referents or more in its answers side by side, 222 carry kinds,
+38%, and 396 claims carry kinds where none is read; alone it was 225 of 528 and
+572. The gap goes by report: ten reports hold 251 of the 366 claims without
+kinds, and in one of them none of 65 got any over the three passes. A probe of
+six of those reports, one call each on 3 December, read each answer before the
+validator: of the 56 claims where kinds are read, 54 had no `referent_kinds` at
+all and 2 had them right, so none was lost to the copy's rule of dropping a
+malformed list. On real reports the kind-filtered rule would read kinds on fewer
+than four claims in ten of those it was built for, and judge the rest as the
+join does now.
+
+**So `extract-6c-kinds-narrow` is not a candidate either.** Side by side with
+`extract-6c` it finds less, 0.74 against 0.80 at the worst pass, for no gain in
+time, and on real reports it gives kinds where they would be read less than half
+the time. Between them the two prompts show what asking for the kinds in the
+extraction itself costs: asked for every claim, the route splits sentences and
+writes half again as much, and turns go `UNKNOWN`; asked for some, it finds less
+and leaves them out where they are wanted. Neither moves recall toward the
+threshold's 0.90. The schema change still stands as inert until a route fills
+it, and no prompt measured fills it on real reports. The one way left is a
+second call, after the extraction, that types the referents of the claims the
+join reads, which would leave the extraction as it is and add a call inside the
+same 20 seconds to every turn holding such a claim; it is not measured. None of
+it is decided here.
+
+No turn of distiller ended during either corpus run; two, 31e720ff t2 and t3,
+ended during the contrast run, and their Stops took 4.8 and 4.9 seconds.
+`errors.log` stayed at 156 lines. The four runs and the probe cost about $0.98.
+Nothing in `src/`, the prompt, the schema, the join or the tests of this
+repository changed; the runs, the prompt, the script that sent the two prompts
+side by side and the probe are in this session's scratch directory with the
+rest of the copy.
+
+Not checked: whether the recall the narrow prompt loses on the corpus is lost in
+the hook's real use, which the corpus stands for and does not measure; why it
+leaves `suite_passed` out in two reports and not in the others; what the 396
+claims given kinds where none is read hold; whether a second typing call would
+type real referents as well as the probes typed the contrast set's, and what it
+would cost in time; and whether the three-second first byte is the provider's
+or OpenRouter's.
