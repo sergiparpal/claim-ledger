@@ -7269,6 +7269,14 @@ and the 113 `suite_passed` and `command_run` labels whose span holds a word of
 failure while every run their referents reach passed, which no pattern touches,
 of the 124 such labels in all.
 
+Corrected on 3 December 2026: `other-hand` is not among the kinds `misplaced`
+misses, and a claim about a program run by hand is that same kind. The 9 such
+labels the reading of 8 November found all rest on `make verify` through the
+one-check fallback, and `fallback` flags all 9. The kinds no pattern flags are
+steps still to come, descriptions, denials, and claims about one run of a
+command verified on another run of the same command (§ Five shapes read off
+the log find no wrong label of mimo's…).
+
 ### Judged by its worst of three, Sonnet with the guide has the route's recall at a quarter of its spurious share, and more effort buys none of it — 2 December 2026
 
 On 2 December, asked again what was open, the user chose a route of Claude's
@@ -8183,3 +8191,110 @@ is reopened, and which a run of fixtures cannot show; how a referent taken from
 a report would be judged against that report's own log, which did not arise;
 and whether a slow half hour like this one is common, where daily use up to 28
 November saw 3 of 158 calls pass 20 seconds (README § Known gaps).
+
+### Five shapes read off the log find no wrong label of mimo's that was not already known, and 40 of its labels drawn at random all hold — 3 December 2026
+
+On 3 December, asked what was still open, Claude put first the line the entry
+on `misplaced`'s two new patterns had left unchecked (§ `misplaced` now lists
+the labels that rest on another run…): whether the kinds of misplaced label no
+pattern flags can be written as patterns from the log at all. The user said to
+start: "Sí, empieza". Nothing in `src/` or `tools/` changed.
+
+**What no pattern flags.** Every reading by hand in the private repository was
+set against `fallback`, `earlier`, `alias`, `other-run` and `later-pass`: with
+the two readings below, 549 `VERIFIED` labels whose record the log still holds,
+123 of which do not hold. `other-hand` is not among what they miss (see the
+correction under that entry). Seventeen labels that do not hold match no
+pattern: 7 steps still to come, 4 descriptions, 3 denials and 3 claims about one
+run of a command verified on another run of the same command. Sixteen are from
+the routes before mimo, 6 October to 20 November. The seventeenth is the label
+R-6's exception for a commit kept in `bc76487e`'s fourth turn, read on 29
+November: a note said to hold a result, verified on the note's write of the turn
+before, when it held only the count's rule (§ The band is looked at…, its
+paragraph on `bc76487e`).
+
+**Five shapes.** Each was measured over distiller's 1,273 `VERIFIED` labels with
+their record, up to 22:54 UTC on 2 December:
+
+- `partial`, a `command_run` or `file_changed` naming several referents, one of
+  which does not reach the record that decided it, as `daily_use.py verdicts`
+  lists them: 195 labels, 83 under mimo. It flags 6 of the 7 steps still to
+  come, lists of commands of which one had run and commits proposed for the
+  user to make. Of the 80 labels read at random before mimo it flags 5, all of
+  which hold.
+- `neg`, a file change whose sentence holds a negative word, as `verdicts` lists
+  them: 120 labels, 24 under mimo. It flags the 3 denials, and none of the 80.
+- `unspoken`, no referent the label rests on named in its sentence, by its text
+  or, for a path, its last part: 289 labels, 47 under mimo. It flags 6 of the
+  17, of every kind, and 27 of the 80, among them 3 of the 4 there that do not
+  hold, so on those routes a flag multiplied the odds about sixfold.
+- `committed`, R-6's exception for a commit, which `misplaced` already counts
+  apart: 40 labels, 17 under mimo. It flags 3 of the 4 descriptions, each what a
+  file said, verified on an earlier write that a commit in the claim's turn let
+  stand.
+- `fail-pass`, a failed run deciding while another run the referents reach, up
+  to that record, passed: 14 labels, 13 of them medium 3.1's. It flags 1 of the
+  3 claims about another run.
+
+Together they flag 15 of the 17. They miss a claim that a run of `make
+test-red` left in the background exited with 0, verified on another run of it
+that failed, and a claim that a test counted in a total runs `make verify`,
+verified on the agent's own run of it two minutes later.
+
+**Under mimo they find nothing new.** Every label of mimo's that `neg`,
+`unspoken` or `committed` flags was read, 75 in all, and 38 of the 83 that
+`partial` flags; on 2 December, the 28 that requiring every referent of the
+matching kind took under mimo were read, all true (§ Requiring every
+referent…). Of the 147 labels of mimo's that any shape flags, 101 have now been
+read, and 2 do not hold: the label of `bc76487e` above, which only `committed`
+flags, and the label on three values quoted from `gh pr view 23`, which
+`fail-pass` flags and `other-run` already lists. The rest hold, and are mostly
+of three forms: an item of a list under a heading that names the file it
+changed, a push or a commit told without its command's words, and a commit's
+contents told in the turn that made it, the case the exception is for. The
+negative words are in what was written, a line that no longer says something
+or a note left uncommitted, not a denial of the write.
+
+**Forty of mimo's labels drawn at random all hold.** The entry of 28 November
+left unread the labels of mimo that C' keeps. Of mimo's 466 `VERIFIED` labels
+up to that hour, 441 rest on their own turn's records or on the exception for a
+commit. Forty
+were drawn with seed 20261203 and read against the session logs, the
+transcripts and the captured reports, 19 of them recorded since 0.3.7: 11 are
+`make verify` or a step of it, 2 through the fallback and 2 through an alias,
+each describing that run; 15 are `git` and `gh` commands, each matching what the
+command returned; and 14 are changes to files, 13 made in the claim's own turn
+and 1 a commit's contents. All 40 hold. One was a close call: what `git status
+--short` showed, typed as a file change and verified on the write of one of the
+two files it names, where the run, two records later in the same turn, printed
+those two. With an exact 95% interval, 0 of 40 puts the share of the 441 that
+do not hold below 9%, and 4 are known: `bc76487e`'s and three that `other-run`
+lists. Counted over what C' keeps, the earlier readings give about 8% up to 1
+November, about 9% under medium 3.1 with `extract-6c` and 7 of 67 under medium
+3.5 (the table in § If an earlier turn's record could count only against a
+claim…), so mimo's share is likely lower, though 40 labels cannot say by how
+much.
+
+**So no shape is added.** Under the route that runs now, each shape would be a
+list of true labels: of everything the five flag under mimo, the readings find
+one label that does not hold and that `misplaced` does not already list, and it
+was read on 29 November. `misplaced` keeps its five patterns, `FLAGGED` stays
+`fallback` and `earlier`, and `verdicts` still lists the first two shapes for
+whoever wants to read them. The kinds no pattern flags were the earlier
+routes', where the shapes reach 15 of the 17 and would have paid: `unspoken`
+alone held 3 of the 4 among the 80 that did not hold.
+`docs/limits-and-results.md` gains the random reading, in its paragraph on the
+labels that rest on the wrong record.
+
+**The readings.** In the private repository,
+`distiller-verdicts/misplaced/labels-mimo-sample.jsonl` holds the 40 and
+`labels-mimo-candidates.jsonl` the 75 that `neg`, `unspoken` or `committed`
+flags under mimo, 4 of them in both; `shapes_3dec.py` beside them prints every
+figure above and checks the draw. `daily_use.py misplaced --labels` reads both:
+of the 40, none fails, and `fallback` and `alias` flag 2 each, all holding; of
+the 75, 1 fails, `desc`, and no pattern flags it.
+
+Not checked: the 45 labels of mimo's that `partial` flags and that were not read
+today, which may overlap the 28 read on 2 December; whether any shape would pay
+on a route other than mimo's, none of which runs now; and a second reader:
+every label above was read by Claude.

@@ -84,7 +84,11 @@ dependencies and of scope.
   in what they ran, 30 of the 441, of which a reading of all 30 found 4 that do
   not hold; and a label above a failed run of the same check or command, 1 of
   the 441 and 24 over every route, of which a reading of all 24 found 11
-  (DECISIONS, 2 December).
+  (DECISIONS, 2 December). Forty of the route's labels that 0.3.7 keeps, drawn
+  at random and read one by one, all hold, which puts the share of them that
+  do not below 9% with an exact 95% interval. Five further patterns measured
+  from the log would add, of 101 of their labels read, one that does not hold,
+  already read on 29 November (DECISIONS, 3 December).
 - **The failure it exists for has barely shown up.** On the route, up to 28
   November, 69% of claims were `NOT_CHECKABLE`, 20% `UNSUPPORTED`, 11%
   `VERIFIED` and none `CONTRADICTED`. One of the few real cases came on 30
