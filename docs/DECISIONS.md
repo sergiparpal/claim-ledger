@@ -8403,6 +8403,18 @@ and the account fell $1.83 over the run: the rest is the call abandoned at 150
 seconds and distiller's own calls in that window, which all answered. With the
 probes, Neon cost about $2.0.
 
+Corrected on 3 December 2026: not all of distiller's calls in that window
+answered. Four of its turns were captured while the run went on, the fifth and
+sixth of `b3564839` at 13:44 and 13:46 UTC and the first and second of
+`8f074d44` at 13:50 and 13:55. The first three answered. The hook's call for
+the fourth was refused with HTTP 429 at 13:55:17 UTC (`errors.log`, line 157),
+in a hook that ran 0.9 seconds, ten seconds before the run's last call ended,
+and that turn ended `UNKNOWN`; its report was captured. It is the second 429
+among the route's 262 turns in distiller up to 14:42 UTC (`tools/daily_use.py
+latency`); the first, on 20 November at 19:48 UTC, came when no run kept in
+`corpus/runs/` was calling. Whether this run had a part in the refusal cannot
+be told.
+
 On the same 15 reports mimo, scored from its runs, finds 0.56, 0.72 and 0.69 in
 the passes of 20 November and 0.67 in the pass of 6 November, against 0.78 to
 0.84 over the corpus: one report, `97d9d2dc`'s fourth turn, holds 22
