@@ -59,7 +59,12 @@ dependencies and of scope.
   quarter of its share, and a higher effort moves the share and not the recall
   (DECISIONS, 2 December). A route of Claude's family cannot be measured on the
   frozen corpus at all: every annotation in this repository is the annotator's
-  own, which A-12 rules out as a reference for its family.
+  own, which A-12 rules out as a reference for its family. Of the models
+  OpenRouter listed from 6 November to 3 December, the six that pass the
+  screen are small tiers, none indexed above the route's model, and
+  `gemini-4-neon`, the highest indexed that takes a temperature, thinks past
+  the client's 8,192 tokens at its lowest effort and answered none of the 12
+  reports it was asked (DECISIONS, 3 December).
 - **It does not repeat itself.** Over three passes the route's recall moves by
   6 points, and 8 of the 81 reports get the same answer in all three. A
   candidate was refused in September for varying so; no route measured since

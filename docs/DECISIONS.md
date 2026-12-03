@@ -8305,3 +8305,131 @@ Not checked: the 45 labels of mimo's that `partial` flags and that were not read
 today, which may overlap the 28 read on 2 December; whether any shape would pay
 on a route other than mimo's, none of which runs now; and a second reader:
 every label above was read by Claude.
+
+### The routes listed since 6 November give no candidate: six pass the screen, none indexed above mimo, and Gemini 4 Neon thinks past the client's 8,192 tokens on every report it is asked about — 3 December 2026
+
+On 3 December, asked what was still open, Claude put first the phase-1
+threshold, which no route measured reaches, and proposed looking for routes
+added since the screens of 6 and 20 November. The user said to look: "Sí,
+búscalas". Nothing in `src/` or `tools/` changed.
+
+**The screen.** OpenRouter's public lists, read at 13:02 UTC, hold 468 models,
+against 453 on 6 November, and 958 zero-retention endpoints, against 1,051 on
+20 November. The tests of 20 November were applied with the one for reasoning
+of 6 November restored, and one added: a model outside the annotator's family
+that reads and writes text, holds 32,000 tokens or more, does not require
+reasoning and is served on `/api/v1/messages`, which the client speaks, on a
+zero-retention endpoint that takes a temperature and a JSON schema and is up
+and answered at least 90% of the last day or gives no figure. Of the 42 models
+the list dates after 6 November, 17 of them after the list of 20 November was
+read, six pass. The index below is Artificial Analysis's intelligence index,
+which the list carries for some models; a call is priced at about 4,020 tokens
+in and 677 out, what medium 3.5's corpus passes used, as on 20 November.
+
+| Model | Listed | Index | Zero-retention endpoints that pass | A call |
+| --- | --- | --- | --- | --- |
+| `tencent/hy4-flash` | 16 November | 24 | `pearl-research/fp8`, `fireworks`, `deepinfra/fp4` | $0.0003 to $0.0005 |
+| `thinkingmachines/inkling-2-mini` | 21 November | 20 | three of `primeintellect`'s, `deepinfra/fp4`, `io-net/nvfp4` | $0.0003 to $0.0010 |
+| `radixark/daisyrose-27b` | 21 November | — | `deepinfra/fp8` | $0.0019 |
+| `xiaomi/mimo-v2.6-flash-mopd` | 23 November | — | `featherless/fp8` | $0.0013 |
+| `upstage/solar-mini-4-5` | 24 November | — | `upstage/zdr` | $0.00007 |
+| `inclusionai/lingsante-3.1-air-vl` | 26 November | — | `deepinfra/fp4` | $0.0004 |
+| `xiaomi/mimo-v2.6-pro`, the route | 21 September | 30 | `deepinfra/fp8` | $0.0021 |
+
+All six are their families' smaller tiers, flash, mini and air, or a 27B model,
+and none is indexed above mimo. Every model listed after 6 November and indexed
+above it is shut out by something else. `google/gemini-4-neon` (62),
+`gemini-4-carbon` (60), `gemini-4-hydrogen` (54), `openai/gpt-6.2-astra` (62),
+`gpt-6.2-sol` (57), `amazon/ergo-1.0` (38), `meta/muse-ember` (36) and
+`thinkingmachines/inkling-2-small` (31) require reasoning, and so does
+`z-ai/glm-5.4`, not yet indexed. OpenAI's two also take no temperature on their
+one zero-retention endpoint, the reason `gpt-5.6-luna` was refused in
+September, and Carbon's two answered 57% and 82% of the last day.
+`qwen/qwen4-max` (43) can answer without reasoning and has no zero-retention
+endpoint, and `anthropic/claude-fable-5.2` (65) is the annotator's family, with
+none either.
+
+**The index does not order recall here.** Over the routes measured on the
+corpus with `extract-6c`, by each one's worst or only pass,
+`mistral-small-2603` (4) finds 0.58, `mistral-medium-3-5` (5) 0.78,
+`solar-pro4` (14) 0.69 and `mimo-v2.6-pro` (30) 0.78; on the 26 reports
+annotated by hand, `claude-sonnet-5-5` (55) finds about the route's recall,
+0.78, and `claude-fable-5-1` (50), the annotator, 0.95. So the six cannot be
+ranked by the index, and a model's recall is known only from a pass.
+
+**Gemini 4 Neon.** The user then had the highest indexed of the excluded models
+that takes a temperature measured, outside the screen: "Sí, mide Neon".
+`google/gemini-4-neon` on `google-vertex/global`, Google's zero-retention
+endpoint on Vertex, a provider new here, at the user's leave, at $3 and $15 a
+million tokens in and out, its thinking billed as output. Its file,
+`corpus/routes/gemini-4-neon.toml` (sha256 `b0ff93fbd60d`), is medium 3.5's
+with the model, the provider and the reasoning effort changed, to `low`, the
+least it accepts. The key was loaded from the user's own environment file into
+each run's process alone.
+
+**Two probes.** `tools/measure_route.py fixture` ran once at 13:27 UTC: the
+fixed report, 442 characters, answered in 41.8 seconds with four claims and no
+defect, for $0.076 by the account. A copy sending `reasoning` `{"max_tokens":
+512}` instead, kept in the scratchpad, answered the same in 58.8 seconds, for
+about $0.10: the cap shortened nothing. The account held $3.41 before the first
+probe, and the hook in distiller draws on it. At the first probe's price a pass
+over the 81 reports, about 90 calls with the fixed report's, comes to $7 or
+more, so a full pass would have run the account out partway and left
+distiller's turns `UNKNOWN` until it was topped up.
+
+**One pass over fifteen reports, with a floor.** At the user's word, "Sí, con
+tope", one pass ran over 15 of the 81 reports instead, drawn with seed 20261203
+from their sorted names: 3,912 characters on average against the corpus's
+4,186, holding 163 of its checkable claims. A watch read the account every 30
+seconds and would stop the run below $1.50, so that distiller kept credit. The
+run was `tools/measure_route.py run --root ~/code/distiller --config
+corpus/routes/gemini-4-neon.toml --corpus corpus/annotations.jsonl --passes 1`,
+given mimo's rows for the 15 as `--same-reports`, with `extract-6c+bf5a552b`,
+the default seed and a wall clock of 150 seconds, from 13:38 to 13:56 UTC:
+`corpus/runs/gemini-4-neon-extract-6c+bf5a552b-sub15.jsonl`.
+
+| On the 15 reports | Calls | Answered | Each call | Each call's cost |
+| --- | --- | --- | --- | --- |
+| Reports of the corpus | 12 | none: 11 stopped at 8,192 tokens of thinking, 1 past 150 s | 69.3 to 75.2 s | $0.133 to $0.144 |
+| The fixed report | 2 | both, four claims, after 4,148 and 4,200 thinking tokens | 37.9 and 39.0 s | $0.073 and $0.074 |
+
+The eleven replies held thinking blocks and no text, with `stop_reason`
+`max_tokens` at the client's cap of 8,192 output tokens (`MAX_TOKENS` in
+`src/ledger/extract.py`), which the client refuses as an answer cut off. The
+shortest report among them has 759 characters; the one past 150 seconds has
+6,282. The watch stopped the run after 14 of its 18 calls, having read $1.43,
+and $1.40 was left at 13:58 UTC. The replies count $1.65 for their 13 calls,
+and the account fell $1.83 over the run: the rest is the call abandoned at 150
+seconds and distiller's own calls in that window, which all answered. With the
+probes, Neon cost about $2.0.
+
+On the same 15 reports mimo, scored from its runs, finds 0.56, 0.72 and 0.69 in
+the passes of 20 November and 0.67 in the pass of 6 November, against 0.78 to
+0.84 over the corpus: one report, `97d9d2dc`'s fourth turn, holds 22
+`command_run` claims it missed in all three passes. The draw is harder than the
+corpus, which a comparison on the same reports allows for, but Neon gave
+nothing to compare.
+
+**So there is no recall figure for Neon**, and the question it was asked,
+whether what keeps the extractor from 0.90 is the model's capacity, stays open.
+What is shown is narrower. At its lowest effort and under the client the hook
+uses, Neon thinks past 8,192 tokens on every report of the corpus it was asked
+about, so under the hook every turn would be `UNKNOWN`, at the 20-second
+deadline or, without one, after about 70 seconds and $0.14 of thinking; an
+answer would need a larger cap, set in a copy of the tree, on calls longer
+still. And the screen gives no candidate: the six that pass it are small tiers,
+none indexed above mimo, and every model listed since 6 November that is
+indexed above mimo requires reasoning or has no zero-retention endpoint. The
+route stays `mimo-v2.6-pro`. `docs/limits-and-results.md` gains Neon, in its
+paragraph on the extractor having stalled. The lists read, the screen's script
+and the probe capped at 512 tokens were kept in the scratchpad only.
+
+Not checked: whether Neon's thinking goes round or does work, since the run
+keeps no thinking text and part of each reply's comes redacted; whether it
+would answer at a temperature other than the 0 every route here is sent, or
+under a larger cap, and with what recall; whether the fifteenth call, which the
+watch cut short, was billed; the six that pass the screen and the strong models
+other than Neon, none of which was asked anything; a model listed before 6
+November that has gained a zero-retention endpoint since, which one reading of
+the lists cannot show; and the speed of any endpoint, which the public lists
+leave blank.
