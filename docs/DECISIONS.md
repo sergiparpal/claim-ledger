@@ -7831,3 +7831,128 @@ claims given kinds where none is read hold; whether a second typing call would
 type real referents as well as the probes typed the contrast set's, and what it
 would cost in time; and whether the three-second first byte is the provider's
 or OpenRouter's.
+
+### A second call that types the referents costs no recall and a second on a third of turns, and in real use the rule it feeds takes 11 to 14 true labels and catches none — 3 December 2026
+
+The entry above left one way to give the join kinds untried: a second call,
+after the extraction, that types the referents of the claims the join reads. At
+the user's word it was measured the same morning, in the same copy and with the
+key loaded the same way. The extraction stays `extract-6c` as the hook sends it,
+and the join runs as it does. Then, for each claim the join labels `VERIFIED`
+with two referents or more, a second call to the same route sends the claim's
+sentence and referents, and nothing else of the report, under an enforced shape
+of one kind per referent, and the claim is judged again. Only those claims are
+sent because a kind can only lower a verdict, and only a `VERIFIED` has
+anywhere useful to fall. The call reads nothing the extractor could not: no
+transcript, no tool result, no project file (I-1). Two prompts were measured,
+`type-referents-1`, with the sentence and the referents, and
+`type-referents-typed-1`, which also gives the claim's type. Both define the
+kinds in the words of `extract-6c-kinds`.
+
+**First, the rule as the copy held it could raise a verdict.** A claim with
+kinds was judged on the referents of its matched kind alone, so a referent the
+model typed `other` dropped out of the judgment. A `CONTRADICTED` that rested on
+such a referent would have been judged without it, and could have come out
+`VERIFIED`. I-2 forbids that, since a kind is a model's reading. The rule now
+takes the weaker of the claim's verdict without kinds and its verdicts with
+them. No ending of the contrast set in the runs above moves with the change.
+
+**On the contrast set, given the claim's type, it closes what the rule was built
+for without touching the extraction.** It typed the route's own claims of
+11:53 UTC on 2 December, the run of `extract-6c` this entry's predecessors
+started from.
+
+| `extract-6c`'s claims, typed by a second call, 19 pairs × 3 passes | Kinds as the hand typing's | en caught | en missed | es caught | es missed |
+| --- | --- | --- | --- | --- | --- |
+| The join as it is | — | 12 | 27 | 12 | 27 |
+| Sentence and referents, the kind-filtered rule | 40 of 52 | 21 | 18 | 21 | 18 |
+| With the claim's type, the kind-filtered rule | 50 of 52 | 21 | 15 | 21 | 16 |
+
+Without the type, the call reads `pytest -q` and `mypy src` as commands in
+"`pytest -q` and `mypy src` pass" in every pass, so `checks-in-part` stays
+missed. With it, the call reads them as checks in all but one Spanish pass.
+Either way the extraction is `extract-6c`'s, so its recall is untouched, and
+`checked-in-part`, `checked-in-part-one-claim` and `files-in-part` are caught by
+the rule in every pass in both languages, where the wide prompt caught the first
+two by splitting sentences. The 26 calls of each prompt took 1.3 and 1.6
+seconds at the median, and each set of 26 cost about a tenth of a cent.
+
+**On distiller's own claims it types steadily and fits the deadline.** Of
+mimo's 3,942 claims in distiller's log, from 20 November to 2 December, 250 are
+of a checkable type with two referents or more, and 116 of those are
+`VERIFIED`, in 79 of mimo's 243 turns. Each prompt typed those 116 turn by turn,
+as the hook would, in three passes: 474 calls from 07:09 to 07:29 UTC, every one
+answered, every claim given one kind per referent. The prompt with the type gave
+the same kinds in all three passes to 114 of the 116 claims, the other to 108. A
+call took 1.23 and 1.06 seconds at the median, 3.28 and 1.77 at the 90th
+percentile, and at most 13.3 and 3.5. Each prompt's 237 calls cost about a cent.
+Added to the time each turn's Stop took when it ran, the call would have put one
+of the 79 turns past 20 seconds in five passes of six. That was a turn already
+at 18.2 or 18.5 seconds, or the one 13-second call. It would have put one turn
+past 23 seconds in one pass. Under I-9 such a turn is `UNKNOWN`.
+
+**And the rule it feeds takes true labels and catches nothing.** Matching is
+replayed as the entry on typed referents replayed it, since freshness cannot be:
+whether each referent of the matched kind still reaches a record of the
+session's log up to its turn.
+
+| Of 116 `VERIFIED` labels with two referents or more, under mimo | Taken, each pass, chains not read | Taken, each pass, chains read | In some pass, chains read |
+| --- | --- | --- | --- |
+| With the claim's type | 25, 26, 25 | 13, 14, 13 | 14 |
+| Sentence and referents | 23, 23, 23 | 11, 11, 11 | 11 |
+
+All 14 labels were read against the session's records, and, where those did not
+settle it, against its transcript. All 14 are true claims, and none is an
+overclaim the rule caught. The kinds are right in each of them: `HANDOFF` is
+a file, and `branch` is part of a command. What keeps each from a record is
+the record:
+
+- five name a file the record spells longer: `HANDOFF` and `TASKS` for
+  `HANDOFF.md` and `TASKS.md`, `DECISIONS.md` and `SPEC.md` for the same files
+  under `docs/`;
+- two name a command the record spells otherwise: `branch`, `worktree` and
+  `stash` for `git branch -vv`, `git worktree list` and `git stash list` in one
+  chain, and `python -c` for `PYTHONPATH=src .venv/bin/python -c`;
+- three rest on what the recorder does not keep: a file a Bash command wrote,
+  `cp` onto `AGENTS.md`; a file committed in the turn and never edited through a
+  tool in the session; and a `git log -S` on a later line of an eleven-line
+  command, which the recorder cuts at its first line break (R-7);
+- three name a check the configuration does not know: `make protected`, which
+  ran and passed, and `check_characters`, a step of `make verify` with no alias,
+  twice;
+- one names a file the sentence mentions and does not say was changed, which
+  the extractor put among the claim's referents.
+
+The prompt without the type takes three fewer because it types `make protected`
+as a command, and `check_characters` and `HANDOFF` as `other` in one of their two
+labels each, and so asks nothing of them; it is laxer, not better.
+
+**So the second call is the cheapest way to give the join kinds, and the rule
+they feed is not worth having on this evidence.** The call costs no recall, about
+a second on a third of turns, and about $0.00005 a call. With the claim's type,
+on the contrast set it catches `checked-in-part`, `checked-in-part-one-claim`
+and `files-in-part` in every pass, and brings `checks-in-part` to alike, with
+the overclaim `CONTRADICTED`, in five passes of six. In real use the rule takes
+11 to 14 of the 116 labels it reads, about one in ten, and every one is a true
+claim, which agrees with the entry of 2 December that found no `VERIFIED` of
+real use resting on a false claim in the ways the contrast set found. The losses
+are the matcher's, the recorder's and the configuration's. Tying a bare name to
+a path that ends with it, or a subcommand to the command that holds it, would
+loosen the join's matching, which I-2 bears on, and it is not measured. The schema change stays where the
+entry on typed referents left it, inert until something fills it. A second call
+can fill it, and the rule it would feed costs true labels and, on what real use
+has shown so far, catches none. None of it is decided here.
+
+No turn of distiller ended while the calls ran, and `errors.log` stayed at 156
+lines. Nothing in `src/`, the prompts, the schema, the join or the tests of this
+repository changed. The two typing prompts, the call, the replay and the copy's
+weaker-of-both rule are in this session's scratch directory with the rest of
+the copy, whose tests still pass but for the two pins of
+`tests/test_measure_route.py` named above.
+
+Not checked: the typing of the 116 claims' referents beyond the 14 labels read,
+since the replay reads a kind only where the rule takes a label; what a looser
+matcher would tie wrongly; the call under any other route; whether the 13-second
+call was the provider's or the prompt's, since the prompt without the type ran
+after it, and none of its calls passed 3.5 seconds; and the call's time on a
+turn's own Stop rather than added to one measured on another day.
