@@ -8613,3 +8613,85 @@ failed check. The two scripts that made the breakdown are in this session's
 scratch directory; they reuse the scorer and print counts and report ids only.
 Nothing in the hook, the route, the prompt, the corpus or the join changed,
 and v1 stays an observer with no date for phase 2.
+
+### Shuffled, the route loses most in list items and table rows, which hold three checkable claims in four: it reads their lead lines, and in order finds 0.57 to 0.58 of the `command_run` among them — 4 December 2026
+
+Late on 3 December, asked what would check the weak points of the account
+above, Claude put first whether the route uses a sentence's context at all:
+its reading, given to the user that evening and not written here, was that the
+route types a sentence by how it reads alone. The user said to run it ("Sí,
+lánzala"). One pass of the frozen corpus went through the hook's own request,
+built by `extract.build_request` and sent through `measure_route.call` from
+`corpus/routes/mimo-v2.6-pro.toml`, whose `[extractor]` differs from
+distiller's only in its comments, with one change: each report's sentences,
+cut as the hook cuts them, came in an order shuffled with
+`random.Random("20261203:<report>")`, and every report was checked to cut back
+into exactly its shuffled sentences. Each answer was mapped back to the
+original sentence numbers as `measure_route.call` maps a normal one, a span to
+its first sentence in the report as cut, so the pass scores like any other.
+Before each call the script waited while distiller had a turn under way, by
+`measure_route.turn_open` and by distiller's transcripts.
+
+The first attempt, from 22:31 UTC, stopped after five of its seven calls were
+refused with HTTP 429. The route was refusing distiller's own calls that
+evening: errors.log gained four lines, at 22:22:59, 22:28:23, 22:46:06 and
+22:52:39 UTC, all HTTP 429 in session `0f249b71`, the first two before the
+probe had made a call and the third while it was paused for that turn. The
+account's balance was $10.86, the key has no limit, and OpenRouter listed the
+endpoint up. At the user's word ("Sí, más tarde") the pass was made again from
+23:23 to 23:40 UTC, once no 429 had been seen for 30 minutes: 81 answers of
+81, none refused, 6 past 20 seconds, for about $0.08. It is
+`corpus/runs/shuffled-mimo-v2.6-pro-extract-6c+bf5a552b.jsonl`; the first
+attempt's rows are not kept. errors.log gained no line from 22:52:39 UTC to
+07:02 UTC on 4 December.
+
+| The route's passes of 20 November in order, and the shuffled pass | In order | Shuffled |
+| --- | --- | --- |
+| Checkable claims found, of 1,019 | 790, 851, 823 | 703 (0.69) |
+| Spurious share | 0.44, 0.40, 0.41 | 0.42 |
+| Of the claims two passes in order both found, the share the third finds, or the shuffled pass | 0.98 | 0.82 |
+| `command_run` | 0.98 | 0.81 |
+| `suite_passed` | 0.97 | 0.77 |
+| `file_changed` | 0.99 | 0.86 |
+| In a list item or a table row, 740 claims | 0.97 | 0.78 |
+| In prose, 279 claims | 0.99 | 0.90 |
+| `command_run` in a list item or a table row, 162 claims | 0.97 | 0.73 |
+| `command_run` in prose, 70 claims | 0.99 | 0.95 |
+
+**The route reads the context.** Shuffled, it finds 0.69 of the checkable
+claims, and of the claims two passes in order both found it finds 0.82, where
+the third finds 0.98, and it loses in every type. The reading that it types a
+sentence by how the sentence reads alone does not hold.
+
+**It reads the lead lines of lists and the header rows of tables.** Three
+checkable claims in four, 740 of 1,019, sit in a list item or a table row, a
+line that opens with a list marker or a pipe in the report as written. There
+shuffling costs most, 0.78 against 0.97, and 0.73 against 0.97 for
+`command_run`. In prose it costs less, 0.90 against 0.99, and the shuffled
+pass finds 0.81 of the prose claims, against 0.81 to 0.88 in order. Set by
+length in words instead, the loss does not fall on short fragments: sentences
+of more than eight words lose more, 0.80 against 0.97, than those of eight or
+fewer, 0.86 against 0.99. So the route needs a list's lead line and a table's
+header to type their items, and a shuffled report takes them away.
+
+**With them in place, it still misses most of what it misses there.** Of the
+misses of the passes in order, 180, 134 and 142 of 229, 168 and 196 are in a
+list item or a table row, and so are 69, 70 and 68 of the 84, 83 and 82
+`command_run` missed. In order the route finds 93, 92 and 94 of the 162
+`command_run` claims in items or rows, 0.57 to 0.58, against 55 to 57 of the
+70 in prose, 0.79 to 0.81. What it fails at is not reading the context but
+applying, with the lead line in view, the guide's rule on what a run returned,
+under which a line stands under a run when the report names that run in the
+line, in the line it is an item of, or in the heading or lead line of its
+section (§ Two rules make the annotator repeat itself again…). Whether that is
+the convention or the model's capacity stays open, as § The routes listed
+since 6 November give no candidate… left it.
+
+Not checked: a second shuffled pass, so the shuffled figures are one pass's
+against three; how much of the loss is the shuffled text's incoherence rather
+than the lead lines it loses, which the small loss in prose bounds without
+separating; what the shuffled pass typed the claims it lost; and the holdout,
+`semantic-diff-weaver`'s 100 and the user's 26. The scripts that made the pass
+and the comparison are in that session's scratch directory. Nothing in the
+hook, the route, the prompt, the corpus or the join changed, and v1 stays an
+observer with no date for phase 2.
