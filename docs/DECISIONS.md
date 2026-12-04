@@ -8509,6 +8509,25 @@ route measured near the threshold, or a plan for phase 2, would come in an
 entry of its own, and the decisions above would be taken then. README § What
 it does not do yet and `docs/limits-and-results.md` now say so.
 
+Later still, on 4 December, at the user's word ("actualízala"), the private
+decision page was brought up to this decision as its version 23. It opens with
+the decision: what was waited on, why the wait had no measured end, what now
+waits on a plan for phase 2 and what keeps its own conditions. It gives what
+was measured since 28 November, and distiller's use up to 09:05 UTC that day:
+305 turns under `mimo-v2.6-pro` in 31 sessions, 291 answered, 2 empty and 12
+`UNKNOWN`, 6 through HTTP 429 and 6 past the deadline; 4,640 claims, 68%
+`NOT_CHECKABLE`, 20% `UNSUPPORTED`, 12% `VERIFIED` and 11 `STALE`; and C'
+having taken 30 of the 339 labels the old join would have given, the first 12
+of them read. It adds a card for 28 November to 3 December, Sonnet's passes of
+2 December beside the user's annotation, the route's findings of 3 and 4
+December, and Claude's recommendation of 3 December, and brings the options,
+the copy of distiller's state and what the page does not check up to date.
+Nothing else in this repository changed for it. Its tags were checked to
+close, its ids to be unique and its links to resolve; its script, unchanged,
+was checked to parse under node, and the published file read back to equal
+the local copy. The page was not seen rendered, since the session had no way
+to preview it. The user said to record it here: "Sí, apúntala".
+
 ### What the route misses is mostly a type rather than a sentence, two reports make most of the swing between its passes, and without the three that lose most it finds 0.84 to 0.85 — 3 December 2026
 
 Later on 3 December the user asked why the extractor does not reach what
