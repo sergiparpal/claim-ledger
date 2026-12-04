@@ -8695,3 +8695,24 @@ separating; what the shuffled pass typed the claims it lost; and the holdout,
 and the comparison are in that session's scratch directory. Nothing in the
 hook, the route, the prompt, the corpus or the join changed, and v1 stays an
 observer with no date for phase 2.
+
+Later the same day, asked whether the checks offered on 3 December were
+written down to be made later, three were found in no entry. At the user's
+word ("Sí, añádelas") they are listed here, none waited on and each to be
+made only at the user's word. Giving the route the context made explicit:
+each sentence sent with the heading or lead line it stands under, as the
+guide's rule on what a run returned reads, and the `command_run` claims in
+list items and table rows measured again, which would tell whether the route
+misses them for want of that context in view or in spite of it; three passes
+of the corpus, about $0.26. `claude-fable-5-1` given `extract-6c` rather than
+the guide, on the user's 26 reports, which A-12 allows since their reference
+is the user's: given the guide it finds 0.95 of the user's checkable claims,
+so a figure near that would put the gap in the route's model and a lower one
+in what the prompt keeps of the guide; through the CLI on the user's
+subscription, as the annotator runs. And a strong model of another family
+given time to think, past the 20-second deadline, such as `gemini-4-neon`
+with more than the client's 8,192 output tokens, past which it thought on
+every report it was asked on 3 December: it could never be the route, but it
+would say whether a model's capacity closes the gap; at the $0.14 a report it
+spent then, more than $11 a pass. The other four checks are in the "Not
+checked" of this entry and of the one above.
