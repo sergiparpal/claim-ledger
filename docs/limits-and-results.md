@@ -66,7 +66,10 @@ dependencies and of scope.
   screen are small tiers, none indexed above the route's model, and
   `gemini-4-neon`, the highest indexed that takes a temperature, thinks past
   the client's 8,192 tokens at its lowest effort and answered none of the 12
-  reports it was asked (DECISIONS, 3 December).
+  reports it was asked (DECISIONS, 3 December). Given four times those tokens
+  it answered each of the 17 reports of `semantic-diff-weaver` it was sent,
+  but in 99 seconds at the median, too slow for a route; what it found is in
+  the next item (DECISIONS, 6 December).
 - **What the route lacks is mostly its model, not its prompt.** On the 17
   reports of `semantic-diff-weaver` annotated by hand, from which no rule was
   written, the annotator's own model sent the route's prompt in place of the
@@ -75,11 +78,17 @@ dependencies and of scope.
   the route 0.59; a tenth of what it marked was not the person's, against a
   third for the route. `claude-sonnet-5-5` given the whole guide finds about
   as many there as the route, so what the annotator's model has is not what
-  the guide gives: either it types such reports better than other models, or
-  the convention its disagreements shaped rests on what it does unasked, and
-  the runs do not tell which. It cannot be the route: the frozen corpus is its
-  own annotation, and 70 of its 78 answers took more than 20 seconds
-  (DECISIONS, 6 December).
+  the guide gives. It cannot be the route: the frozen corpus is its own
+  annotation, and 70 of its 78 answers took more than 20 seconds. Sent the
+  same prompt with time to think, `gemini-4-neon`, of another family, found
+  46 of the 66 in one pass (0.70), again a tenth not the person's: more than
+  the route and Sonnet, chiefly the `command_run` claims in list items and
+  table rows that the route misses, and fewer than the annotator's model,
+  with none that model misses in all its passes. So part of the gap is a
+  model's capacity. Whether the rest, the 8 between 46 and the 54 the
+  annotator's model finds in each pass, is that model's capacity or the
+  convention its disagreements shaped, resting on what it does unasked, the
+  runs do not tell (DECISIONS, 6 December).
 - **It does not repeat itself.** Over three passes the route's recall moves by
   6 points, and 8 of the 81 reports get the same answer in all three. A
   candidate was refused in September for varying so; no route measured since

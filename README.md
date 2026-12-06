@@ -174,6 +174,15 @@ This is phase 1: the ledger records, audits and reports. It never blocks.
   measured only the annotator's comes near the person. It cannot be the route,
   since the corpus is its own annotation and 70 of its 78 answers took more
   than 20 seconds ([docs/DECISIONS.md](docs/DECISIONS.md), 6 December 2026).
+  Sent the same prompt with time to think, `gemini-4-neon`, a model of
+  another family, found 46 of the 66 in one pass (0.70), a tenth of what it
+  marked not the person's: more than the route and `claude-sonnet-5-5`, fewer
+  than the annotator's model, and none that model misses in all three of its
+  passes. Part of what the route misses there is a model's capacity, then;
+  whether the rest is the annotator model's capacity or a convention shaped
+  by its disagreements is open. Neon cannot be the route either: its median
+  call took 99 seconds ([docs/DECISIONS.md](docs/DECISIONS.md), 6 December
+  2026).
   On the 35 reports captured after the corpus was
   frozen the route reaches 0.83 by its worst pass, 596 of 714, where
   `mistral-medium-3.1` reached 0.85. On 27 of them `mistral-medium-3.1`
