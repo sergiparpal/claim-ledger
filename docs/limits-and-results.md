@@ -67,14 +67,29 @@ dependencies and of scope.
   `gemini-4-neon`, the highest indexed that takes a temperature, thinks past
   the client's 8,192 tokens at its lowest effort and answered none of the 12
   reports it was asked (DECISIONS, 3 December).
+- **What the route lacks is mostly its model, not its prompt.** On the 17
+  reports of `semantic-diff-weaver` annotated by hand, from which no rule was
+  written, the annotator's own model sent the route's prompt in place of the
+  guide found 0.80 of the person's checkable claims by each set's worst pass,
+  54 of 66 in each of three passes, where it finds 0.89 given the guide and
+  the route 0.59; a tenth of what it marked was not the person's, against a
+  third for the route. `claude-sonnet-5-5` given the whole guide finds about
+  as many there as the route, so what the annotator's model has is not what
+  the guide gives: either it types such reports better than other models, or
+  the convention its disagreements shaped rests on what it does unasked, and
+  the runs do not tell which. It cannot be the route: the frozen corpus is its
+  own annotation, and 70 of its 78 answers took more than 20 seconds
+  (DECISIONS, 6 December).
 - **It does not repeat itself.** Over three passes the route's recall moves by
   6 points, and 8 of the 81 reports get the same answer in all three. A
   candidate was refused in September for varying so; no route measured since
   repeats without losing turns (R-45).
 - **The reference is a model.** Recall is agreement with the annotator, so a
   claim both miss goes unseen. Against the 26 reports annotated by hand the
-  annotator reaches the bar, 0.95 recall with a spurious share of 0.06 to
-  0.08 (DECISIONS, 8 November): a model can, and the routes measured do not.
+  annotator reaches the bar, 0.95 recall with a spurious share of 0.06 to 0.08
+  (DECISIONS, 8 November), but it finds every claim of the 9 its rules were
+  written from and 0.89 on the 17 no rule was written from, just under it. A
+  model comes near, and the routes measured do not.
 - **`UNSUPPORTED` says little.** The join matches a command by its first word,
   a file by its recorded path and a check only when it is declared. Chains,
   pipes, aliases, scripts and files written through Bash escape it. Of the

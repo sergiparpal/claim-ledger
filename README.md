@@ -165,7 +165,16 @@ This is phase 1: the ledger records, audits and reports. It never blocks.
   72 were the person's, while the route finds 39 of the 66 (0.59) by each
   set's worst pass. On the five alone it had found 21 of 22 and the route 16;
   the twelve are harder for both, 38 of 44 for it and 23 for the route, as for
-  `mistral-medium-3.1`. On the 35 reports captured after the corpus was
+  `mistral-medium-3.1`.
+  Sent the route's prompt in place of the guide, the annotator's own model
+  found 53 of those 66 by each set's worst pass (0.80), and 54 in each of its
+  three passes, where given the guide it finds 59 and `claude-sonnet-5-5`
+  given the guide finds about as many as the route: most of what the route
+  misses there is its model's rather than its prompt's, and of the models
+  measured only the annotator's comes near the person. It cannot be the route,
+  since the corpus is its own annotation and 70 of its 78 answers took more
+  than 20 seconds ([docs/DECISIONS.md](docs/DECISIONS.md), 6 December 2026).
+  On the 35 reports captured after the corpus was
   frozen the route reaches 0.83 by its worst pass, 596 of 714, where
   `mistral-medium-3.1` reached 0.85. On 27 of them `mistral-medium-3.1`
   reached 0.85 with `extract-6c`, 0.77 with `extract-5c`, 0.68 with
