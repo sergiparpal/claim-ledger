@@ -8908,3 +8908,115 @@ and the ring moved, was checked to parse under node, and the published file
 read back to equal the local copy. The page was not seen rendered, since the
 session had no way to preview it. The user said to record it here: "Sí,
 apúntalo".
+
+### Given time to think, a strong model of another family finds 0.70 of the user's checkable claims on the reports no rule was written from, between the route's 0.61 and the annotator's model's 0.82 — 6 December 2026
+
+On 6 December, asked again what was open, Claude put first the question the
+entry above leaves open, capacity or convention, with the check it names: a
+strong model of another family given time to think. The user said to prepare
+it, "Sí, prepárala", and, once it was prepared and priced, to send it the 17
+reports of `semantic-diff-weaver` once each with a budget of $8: "Sí,
+lánzala".
+
+**The model.** `google/gemini-4-neon`, the example the entry of 4 December
+gave. OpenRouter's public lists, read at 16:53 UTC, put it at 62 on Artificial
+Analysis's intelligence index, against 50 for `claude-fable-5-1` and 55 for
+`claude-sonnet-5-5`, and of the models outside the annotator's family it is
+the highest indexed that takes a temperature on a zero-retention endpoint.
+That endpoint is `google-vertex/global`, Google's on Vertex, used on 3
+December at the user's leave, at $3 and $15 a million tokens in and out, its
+thinking billed as output; the lists gave it 92.5% of the last day answered.
+`openai/gpt-6.2-astra`, also at 62, takes no temperature and costs $8 and
+$40, and `openai/gpt-6.2-sol`, at 57, $2 and $10; neither was asked anything.
+
+**The pass.** The hook's own request, built by `extract.build_request` from
+`corpus/routes/gemini-4-neon.toml` as on 3 December: `extract-6c`,
+temperature 0, reasoning effort `low`, the least Neon accepts, one provider
+with fallbacks off, data collection denied and every parameter required. Two
+things differ. The answer may run to 32,768 output tokens rather than the
+client's 8,192, a limit set in the POST and nowhere in the tree, and the call
+has 600 seconds rather than 20. Each answer was read through
+`measure_route.call`, as any route's, and kept as sentence numbers and types.
+The 17 went in the order `measure_route.plan` gives with its default seed,
+from the root staged for the entry above. The sender stopped before a call,
+never during one, if the account held less than $1.50, so that distiller's
+hook keeps credit, or if the call at its worst could take the run past $8.
+Before anything was spent, offline checks showed the POST differing from the
+hook's request in `max_tokens` alone, a reply shaped as OpenRouter's read as a
+usable row with its cost and thinking kept, the budget stopping a run before
+its first call, an unreadable balance stopping it cleanly, and the scorer
+giving the annotator's model given `extract-6c` its 54 of 66 again. The first
+two calls were made alone and cost $0.185 and $0.376. The second was a little
+over the $0.35 a call set as the mark for going on; their mean was $0.28, and
+Claude went on with the other 15 and said so.
+
+**The run.** From 16:59 to 17:32 UTC all 17 calls answered at the first
+attempt, each ending its turn and none with a defect. They thought for 6,313
+to 23,936 tokens, 11,265 at the median; 15 of the 17 answers ran past 8,192
+output tokens and none reached 32,768. A call took 99 seconds at the median
+and 220 at most. The replies count $3.53, and the account fell from $9.27
+before the first call to $5.73 at 17:34 UTC. Distiller's turns captured while
+the run went on, the fifth to the eighth of `9b3d775b`, all answered, and the
+ninth, just after it, too. Its second and fourth had ended `UNKNOWN` before
+the run, the second refused with HTTP 429 at 16:47:57 UTC and the fourth past
+its deadline at 16:58:22 (`errors.log`, lines 164 and 165); until the run's
+first call, at 16:59:00, Claude had called OpenRouter only to read its public
+lists, without the key.
+
+| Against the user, the 17 of `semantic-diff-weaver` taken as one set: the user's 66 checkable claims found in each pass, recall, and the spurious share | Found | Recall | Spurious |
+| --- | --- | --- | --- |
+| The annotator, `claude-fable-5-1` given the guide | 59 | 0.89 | 0.08 |
+| `claude-fable-5-1` given `extract-6c`, three passes of 6 December | 54 in each | 0.82 | 0.09 to 0.11 |
+| `gemini-4-neon` given `extract-6c` and 32,768 tokens, one pass | 46 | 0.70 | 0.10 |
+| `claude-sonnet-5-5` given the guide, medium effort, three passes of 2 December | 41 to 44 | 0.62 to 0.67 | 0.09 to 0.10 |
+| `mimo-v2.6-pro` given `extract-6c`, the route, its passes of 20 and 22 November | 40 to 42 | 0.61 to 0.64 | 0.32 to 0.33 |
+
+Neon's pass finds 31 of the twelve's 44 and 15 of the five's 22.
+
+**Part of the gap is the model's capacity.** With the prompt held, Neon finds
+6 more of the 66 than the route's worst pass and 4 more than its best, and
+about a tenth of what it marks is not the user's, where for the route it is a
+third. Of the 16 claims it finds that the route misses in all three passes, 12
+are `command_run` in list items or table rows, where § Shuffled, the route
+loses most in list items… found most of the route's losses; it misses 13 that
+the route finds in at least one pass. It also finds 9 that Sonnet given the
+guide misses in all three of its passes.
+
+**It does not reach the annotator's model, and finds nothing past it.** Neon
+misses 20 of the 66: 7 that the annotator's model given `extract-6c` finds in
+every pass, 2 it finds in some, and 11 it misses in every pass, which are all
+that model's misses in every pass on the 17. No claim Neon finds is one that
+model misses in all three passes. The 9 between them are 5 `command_run`, 3
+`file_changed` and 1 `suite_passed`. Where Neon misses it typed the sentence
+`judgment` 11 times, `command_run` 4 times, left it unmarked 4 times and gave
+one sentence three types: mostly `judgment`, as where the route and the
+annotator's model miss.
+
+**So capacity or convention stays open for what is left.** What Neon closes
+is capacity's: with the prompt held, a stronger model finds more of what the
+route misses. The 8 claims between it and the annotator's model are not
+accounted for. Neon is indexed above `claude-fable-5-1`, 62 against 50, but
+§ The routes listed since 6 November give no candidate… found that the index
+does not order recall here, so that alone does not put the 8 on the
+convention. Phase 1 is no nearer: Neon finds 0.70 on the 17, and it could not
+be the route, since its median call took 99 seconds against the hook's 20 and
+15 of its 17 answers ran past the client's 8,192 tokens, where the hook would
+have refused them as cut off, as on 3 December.
+
+Not checked: a second and a third pass, so how far Neon moves between passes,
+where Sonnet's passes moved from 41 to 44 and the route's from 40 to 42; an
+effort above `low`; the 9 reports of distiller, which were not sent; Neon
+given the guide, which would tell whether the guide's written rules carry to
+another strong model, as they add 5 for the annotator's model and leave Sonnet
+at the route's level; the sentences of the claims Neon misses and of those it
+marks that the user did not, counted and not read; whether its thinking does
+work or goes round, since the run keeps no thinking text and part of each
+reply's comes redacted; and any temperature but 0.
+
+The pass is `corpus/runs/gemini-4-neon-32k-extract-6c+bf5a552b-sdw17.jsonl`,
+with sentence numbers and types and no text, and each call's cost and the
+account's balance before it. The sender, its offline checks, the scorer of the
+entry above and a claim-by-claim comparison are in this session's scratch
+directory. Nothing in the hook, the route, the prompt, the corpus or the join
+changed, and v1 stays an observer with no date for phase 2. The user said to
+write it down: "Sí, apúntalo".
