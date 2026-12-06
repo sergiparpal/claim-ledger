@@ -8875,3 +8875,36 @@ here. The sender and the comparison script are in this session's scratch
 directory. Nothing in the hook, the route, the prompt, the corpus or the join
 changed, and v1 stays an observer with no date for phase 2. The user said to
 write it down: "Sí, apúntalo".
+
+Later the same day, at the user's word ("Actualízala"), the private decision
+page was brought up to this entry as its version 24. It opens with this entry:
+the route, `claude-sonnet-5-5` given the guide and the annotator's model given
+each prompt, as bars of the user's 66 checkable claims on the 17 reports of
+`semantic-diff-weaver` beside the threshold's line, then the table above, the
+entry's findings and the run's cost. Two sentences the run contradicts keep
+their place, each with a note dated 6 December beneath it: the reason given on
+3 December that the recall missing is set by the reports and the guide more
+than by the model, and the finding that a stronger model lowers the spurious
+share without raising recall, which holds for Sonnet and not for the
+annotator's model. The chart against the user gains `mimo-v2.6-pro`, its 17
+now counted together, which takes the ring of the hook's route from medium
+3.1, and the annotator's model given `extract-6c`; the table beside it gains
+that model's row and the figures on the 17 of the route and of Sonnet's three
+passes of 2 December. Its figures on the twelve, 0.84 at 0.10 for the
+annotator's model given `extract-6c` and 0.59 at 0.08 for Sonnet, are the
+scorer's over the stored passes, the worst pass on each, and are not stated
+above. Distiller's use was counted again up to 16:16 UTC that day: 367 turns
+under `mimo-v2.6-pro` in 35 sessions, 353 answered, 2 empty and 12 `UNKNOWN`,
+none since 09:05 UTC on 4 December; the hook a median of 3.3 seconds, 7.2 at
+the 90th percentile and 18.5 at most; 5,410 claims, 66% `NOT_CHECKABLE`, 22%
+`UNSUPPORTED`, 12% `VERIFIED` and 14 `STALE`, with `errors.log` still at 163
+lines; and C' having taken 40 of the 428 labels the old join would have given.
+The copy of distiller's state stands as of 13:13 UTC that day, 783 reports and
+9,741 rows, and what the page does not check gains the two ways of taking the
+worst pass on the 17 and what this entry leaves unchecked. Nothing else in this
+repository changed for it. Its tags were checked to close, its ids to be unique
+and its links to resolve; its script, with two marks added to the chart's data
+and the ring moved, was checked to parse under node, and the published file
+read back to equal the local copy. The page was not seen rendered, since the
+session had no way to preview it. The user said to record it here: "Sí,
+apúntalo".
