@@ -8735,3 +8735,143 @@ every report it was asked on 3 December: it could never be the route, but it
 would say whether a model's capacity closes the gap; at the $0.14 a report it
 spent then, more than $11 a pass. The other four checks are in the "Not
 checked" of this entry and of the one above.
+
+### Given the route's prompt, the annotator's model finds 0.82 of the user's checkable claims on the reports no rule was written from, where the route finds 0.61 and the same model given the guide 0.89 — 6 December 2026
+
+On 6 December the user asked why the project did not reach the threshold of
+phase 1, what failed, and whether its reasons were known and clear. Claude
+answered from the record: where the route misses is measured (§ What the route
+misses is mostly a type rather than a sentence…, § Shuffled, the route loses
+most in list items and table rows…), and whether the shortfall is the models'
+capacity or the convention is not. It said at first that no test had separated
+the two; the one-pass probe of 7 November, `claude-fable-5-1` sent the hook's
+request with `extract-6c` on 14 reports, had begun to (§ Claude models sent
+the hook's request mark far less that the user did not…), and Claude said so
+before the run. The user said to run the check the entry of 4 December listed,
+`claude-fable-5-1` given `extract-6c` rather than the guide on the 26 reports
+the user annotated by hand, which A-12 allows since their reference is the
+user's: "Sí, lánzala".
+
+**The runs.** They went as the probes of 7 November and 2 December went: the
+hook's own request, built by `extract.build_request` from the `[extractor]` of
+`corpus/routes/mimo-v2.6-pro.toml` with the model and the provider replaced
+and no parameters, since the CLI pins none; its system prompt as the CLI's
+`--system-prompt`, the report's numbered sentences as the user turn and the
+answer's schema as `--json-schema`; through the Claude Code CLI, 2.1.316, in
+print mode at its own effort, with no tools, no MCP, no slash commands, no
+saved session and project settings only, from an empty folder and without the
+variables a session sets for its children (`annotate_model.cli_command` and
+`cli_env`); and each answer read through `measure_route.call`, as any route's.
+There were three passes of the 26, each in the order `measure_route.plan`
+gives with its default seed and no fixed report, 78 calls, and a call made
+first on one report to check the sender, which is not among them. The 26 were
+staged into one root from distiller's tree and the private repository. Before
+the run the denominators were checked, 143 checkable claims on the 26, 77 on
+the 9 of distiller, 66 on the 17 of `semantic-diff-weaver`, 44 on the twelve
+and 22 on the five, and the scorer over stored figures: Sonnet's medium
+passes, 119, 113, 111 and 112 of 143; the pass of 7 November, 91 of 99, and 15
+of the five's 22; the annotator, through `agreement`, 136 of 143 and 59 of the
+17's 66; and the route's stored passes over the same 26, 108 and 109 of 143.
+
+The first attempt, from 13:47 UTC, got 22 answers. From the 23rd call on,
+every call failed within 3 seconds, the CLI exiting 1 without reaching the
+API. That is taken to be the subscription's usage limit, which the session
+sending the calls reached at the same time; once it had reset, the same calls
+went through. The sender was to stop on a limit and did not know this form of
+it, so it wrote 56 failed rows. They were set aside, the sender was made to
+stop on a call that never reaches the API, and the 56 calls were made again
+from 14:56 to 15:26 UTC. All 78 answers were usable at the first attempt, with
+no defect, and each was written by `claude-fable-5-1`; the CLI also used
+`claude-haiku-5-5` for tasks of its own, as on 7 November. The median answer
+took 29.7 seconds and the slowest 77.7, 70 of 78 past 20 seconds, with 1,941
+output tokens at the median. The CLI put the 78 calls at $9.74, on the user's
+subscription, which bills nothing to the extractor's key.
+
+| Against the user, the worst pass on each figure: recall on checkable claims, then the spurious share | All 26 (143) | The 9 of distiller (77) | The 17 of `semantic-diff-weaver` (66) |
+| --- | --- | --- | --- |
+| The annotator, `claude-fable-5-1` given the guide | 136 (0.95), 0.08 | 77 (1.00), 0.08 | 59 (0.89), 0.08 |
+| `claude-fable-5-1` given `extract-6c`, three passes of 6 December | 128 (0.895), 0.12 | 74 (0.96), 0.16 | 54 (0.82), 0.11 |
+| The same, one pass of 7 November on 14 reports | 91 of 99 (0.92), 0.14 | 76 (0.99), 0.14 | 15 of the five's 22 (0.68), 0.14 |
+| `claude-sonnet-5-5` given the guide, medium effort, three passes of 2 December | 111 (0.78), 0.10 | 68 (0.88), 0.10 | 41 (0.62), 0.10 |
+| `mimo-v2.6-pro` given `extract-6c`, the route, its passes of 20 and 22 November | 108 (0.76), 0.38 | 66 (0.86), 0.44 | 40 (0.61), 0.33 |
+
+**With the route's prompt, the annotator's model finds 14 more of the 66 than
+the route on the reports no rule was written from, and the guide adds 5.** No
+rule of the guide or of `extract-6c` was written from the 17 of
+`semantic-diff-weaver`, and their reference is the user's. There the
+annotator's model given `extract-6c` finds 54 of the 66 checkable claims in
+each pass, where the route finds 40 to 42, and about a tenth of what it marks
+is not the user's, where for the route it is a third. Given the guide, the
+same model finds 59. So, on these reports, the prompt costs the annotator's
+model 5 claims, 0.89 against 0.82; with the prompt held, the route's model
+costs 14, 0.82 against 0.61; and with the guide held, Sonnet finds 41, 0.62.
+Most of the route's shortfall on them is its model's, and the smaller part is
+what `extract-6c` keeps of the guide. The entry of 4 December set the test so:
+a figure near the annotator's 0.95 would put the gap in the route's model, and
+a lower one in what the prompt keeps of the guide. Over the 26 it is 0.895
+against 0.95, and on the 17, 0.82 against 0.89.
+
+**What the prompt costs falls mostly on five reports, and on distiller's in
+what it marks.** Set against the guide claim by claim, the three passes lose 4
+or 5 of the five's 22 checkable claims, 1 or 2 of the twelve's 44, where each
+pass also finds one the guide misses, and 1 to 3 of distiller's 77. On
+distiller's reports the spurious share is 0.12 to 0.16, against the
+annotation's 0.08: over the three passes the model types `judgment` 46
+sentences the user left unmarked there, about 15 a pass, where the annotation
+holds 8. `extract-6c` carries the guide's rules of 4 November, not the two of
+5 November, the first of which leaves a description unmarked wherever it
+stands (§ Two rules make the annotator repeat itself again…); whether the 46
+are such descriptions was not read. On the 17 what it adds most is
+`command_run` where the user typed otherwise, 40 over the three passes against
+the annotation's 9.
+
+**It is not any strong model.** Sonnet given the whole guide is at the route's
+level on the 17, 0.62 against 0.61, and 20 points under the annotator's model
+given `extract-6c`. What the annotator's model has is therefore not what the
+guide gives. Either it types these reports better than other models, or the
+convention, whose rules were written where it disagreed with itself and with
+the user's anchors, rests on what it does unasked; these runs do not tell the
+two apart. Of the 7 checkable claims the annotator misses on the 17 given the
+guide, the passes miss 6 in all three, so there the model differs from the
+user whatever it is given.
+
+**The figures hold across passes.** The model finds 54 of the 17's 66 in every
+pass and 128 to 130 of the 26's 143, and gives the same answer in all three
+passes on 2 of the 26 reports, where the route's stored passes give it on
+none; on these 26 the route's recall moves little too, 108 to 109. It misses
+12 checkable claims in all three passes, 11 of them on the 17, and where it
+missed them it typed the sentence, summed over the passes, mostly `judgment`
+for a `file_changed` (12) or for a `command_run` (9), and `command_run` for a
+`suite_passed` (6).
+
+**Phase 1 is no nearer.** The annotator's model cannot be the route: 70 of its
+78 answers took longer than the hook's 20 seconds, A-12 keeps its family off
+the frozen corpus, and the CLI is not a zero-retention route. On the 17 it
+finds 0.89 of the user's checkable claims given the guide and 0.82 given the
+route's prompt, so no model measured reaches the threshold on those reports.
+What the runs change is where the shortfall is put, mostly in the route's
+model rather than its prompt; the question § What the route misses is mostly a
+type rather than a sentence… left open, capacity or convention, now stands
+between the annotator's model and every other, Sonnet given the whole guide
+among them.
+
+Not checked: the sentences of the claims missed and of the spurious ones,
+counted by type and by layout and not read, so whether the 46 `judgment` marks
+on distiller's reports are descriptions; the annotator's model given
+`extract-7` or `extract-7b`, which carry the guide's two rules of 5 November
+(§ extract-7 and extract-7b, with the guide's two rules of 5 November, stay
+out of the hook), which would tell whether those rules are what the prompt
+loses on the five; a strong model of another family given time to think, the
+third check of 4 December, which would bear on capacity against convention;
+the annotator's model at another effort; whether `claude-fable-5-1` resolved
+to the snapshot that annotated the reference on 5 and 6 November, which the
+CLI does not say; and a temperature, which the CLI cannot pin. The 26 hold
+fewer than the 50 reports phase 1 asks, so none of these figures is phase 1's.
+
+The passes are
+`corpus/runs/cli-claude-fable-5-1-extract-6c+bf5a552b-r2.jsonl`, with sentence
+numbers and types and no text; the first attempt's 56 failed rows are not kept
+here. The sender and the comparison script are in this session's scratch
+directory. Nothing in the hook, the route, the prompt, the corpus or the join
+changed, and v1 stays an observer with no date for phase 2. The user said to
+write it down: "Sí, apúntalo".
