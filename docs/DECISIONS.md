@@ -9020,3 +9020,110 @@ entry above and a claim-by-claim comparison are in this session's scratch
 directory. Nothing in the hook, the route, the prompt, the corpus or the join
 changed, and v1 stays an observer with no date for phase 2. The user said to
 write it down: "Sí, apúntalo".
+
+### Given the guide, the strong model of another family finds 0.73 of the user's checkable claims on the reports no rule was written from, and one pass cannot tell the guide's part from its own variation — 7 December 2026
+
+On 7 December, asked what was open, Claude put first capacity or convention
+again, with the check the entry above leaves: Gemini 4 Neon given the guide in
+place of `extract-6c`, at an estimate of $3.5 to $4.5 that is in no entry.
+The user said to prepare it, "Sí, prepárala", and, once it was prepared and
+priced, to launch it: "Sí, lánzala".
+
+**The pass.** Everything as in the entry above but the prompt. The same model
+on the same endpoint, `google-vertex/global`, which OpenRouter's public lists,
+read at 07:47 UTC, still gave as zero-retention, at $3 and $15 a million
+tokens in and out and with 96% of the last day answered; temperature 0,
+reasoning effort `low`, 32,768 output tokens and 600 seconds a call; the 17
+reports in the same order, from a copy of the same staged root; and the same
+sender, given a switch for the prompt and nothing else, stopping before a call
+under $1.50 or past $8. The prompt is `extract-guide`
+(`extract-guide+35709cd6`), the annotator's instructions and the whole guide,
+changed only where the extractor answers otherwise (§ Neither another route
+nor the guide itself…), which Sonnet's passes with the guide used; neither it
+nor `docs/ANNOTATING.md` (sha256 `349bb2305511`) has changed since. Before
+anything was spent, offline checks showed each of the 17 requests differing
+from the entry above's in the prompt's part of the system prompt alone, the
+POST differing from the hook's request in `max_tokens` alone, a reply shaped
+as OpenRouter's read as a usable row, the budget stopping a run before its
+first call, an unreadable balance stopping it cleanly, and the scorer giving
+the annotator, Neon given `extract-6c` and Sonnet given the guide their
+figures again. A dry run put the pass at about $3.6 if each call thought
+12,000 tokens and $5.65 at 20,000; the input, about 6,300 tokens a call
+against 3,700, adds little.
+
+**The run.** The first two calls were made alone, at 08:00 UTC, and cost
+$0.139 and $0.276, where the same two reports had cost $0.185 and $0.376 given
+`extract-6c`; Claude went on with the other 15 and said so. By 08:37 UTC 16
+of the 17 calls had answered at the first attempt, each ending its turn and
+none with a defect. The seventeenth, the last in the order, thought for all
+32,768 tokens and returned no text, so it has no answer; given `extract-6c`,
+Neon had answered the same report after 20,152. It is one of the twelve and
+holds 2 of the user's 66 checkable claims. The calls thought for 3,170 to
+32,768 tokens, 13,533 at the median against 11,265 given `extract-6c`, and 13
+of the 17 ran past 8,192 output tokens, against 15. A call took 122 seconds at
+the median and 269 at most. The replies count $3.96, against $3.53: the first
+two calls were not the pattern, and Claude, who had told the user after them
+that the guide made Neon think less and cost about a quarter less, corrected
+it once the run was done. The account read $5.72 before the first call and
+$2.40 before the last; its reads lag what is spent by a call or more, and it
+held about $1.76 when the run ended. Distiller ran no turn while it went on.
+
+| Against the user, the 17 of `semantic-diff-weaver` taken as one set: the user's 66 checkable claims found in each pass, recall, and the spurious share | Found | Recall | Spurious |
+| --- | --- | --- | --- |
+| The annotator, `claude-fable-5-1` given the guide | 59 | 0.89 | 0.08 |
+| `claude-fable-5-1` given `extract-6c`, three passes of 6 December | 54 in each | 0.82 | 0.09 to 0.11 |
+| `gemini-4-neon` given the guide and 32,768 tokens, one pass, 16 reports answered | 48 | 0.73 | 0.07 |
+| `gemini-4-neon` given `extract-6c` and 32,768 tokens, one pass | 46 | 0.70 | 0.10 |
+| `claude-sonnet-5-5` given the guide, medium effort, three passes of 2 December | 41 to 44 | 0.62 to 0.67 | 0.09 to 0.10 |
+| `mimo-v2.6-pro` given `extract-6c`, the route, its passes of 20 and 22 November | 40 to 42 | 0.61 to 0.64 | 0.32 to 0.33 |
+
+The report left unanswered counts as finding nothing, as the hook's `UNKNOWN`
+turn would. Taken out of every row alike, the 16 left hold 64 of the user's
+claims: the annotator finds 58, its model given `extract-6c` 53 in each pass,
+Neon 48 given the guide and 45 given `extract-6c`, Sonnet 41 to 44 and the
+route 39 to 41. Neon's pass with the guide finds 28 of the twelve's 44 and 20
+of the five's 22, where given `extract-6c` it found 31 and 15.
+
+**What the guide moves.** Given the guide, Neon finds 10 of the user's claims
+it missed given `extract-6c`, 5 `command_run`, 3 `suite_passed` and 2
+`file_changed`, and misses 8 it found, 7 of them `command_run`, 5 in list
+items or table rows, and 1 in the report it left unanswered. Of the 9 that
+the annotator's model given `extract-6c` finds and Neon given `extract-6c`
+missed, it now finds 6, 5 of them among the 7 that model finds in every pass.
+It also finds 4 that the annotator's model given `extract-6c` misses in all
+three passes, all of which the annotator finds, and nothing it finds is one
+the annotator misses. Where it misses in the 16 reports it answered, it typed
+the sentence `judgment` 14 times in 16, `command_run` once, and once gave one
+sentence three types: mostly `judgment`, as given `extract-6c`.
+
+**So capacity or convention stays open.** At 48, Neon given the guide is 2
+above itself given `extract-6c`, 6 short of the annotator's model given
+`extract-6c` and 11 short of the annotator. Before the run Claude had told the
+user how to read it: near 59 would put the 8 on the convention, no better than
+46 would leave the question open, and 47 or 48 would say little. Claim by
+claim, the 6 of the 9 it finds when given the guide, and the 4 that both
+models find only when given it, are what convention would look like. But 18 of
+the user's claims change between Neon's two passes, and between two passes
+with one prompt the annotator's model given `extract-6c` changes 2, the route
+2 to 4, and Sonnet given the guide 7 or 8 within a day and 17 to 19 between
+its pass of 8 November and those of 2 December. How far Neon moves between
+passes with one prompt was never measured, so how much of the 18 is the
+guide's and how much its own variation cannot be told from one pass of each.
+The guide adds 5 for the annotator's model, 2 here for Neon, 3 on the 16 it
+answered, and leaves Sonnet at the route's level. Phase 1 is no nearer: Neon
+given the guide could not be the route either, at 122 seconds a call at the
+median against the hook's 20, and one report thought past even 32,768 tokens.
+
+Not checked: a second pass with either prompt, so how far Neon moves between
+passes; the report left unanswered, asked again or given more than 32,768
+tokens; the sentences of the 18 claims that changed, counted and not read, so
+whether the 6 are those the guide's rules speak to; an effort above `low`; the
+9 reports of distiller; and any temperature but 0.
+
+The pass is `corpus/runs/gemini-4-neon-32k-extract-guide+35709cd6-sdw17.jsonl`,
+with sentence numbers and types and no text, and each call's cost and the
+account's balance before it. The sender with its switch, its offline checks,
+the scorers and a claim-by-claim comparison are in this session's scratch
+directory. Nothing in the hook, the route, the prompt, the corpus or the join
+changed, and v1 stays an observer with no date for phase 2. The user said to
+write it down: "Sí, apúntalo".
