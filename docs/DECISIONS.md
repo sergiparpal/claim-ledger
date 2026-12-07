@@ -9127,3 +9127,41 @@ the scorers and a claim-by-claim comparison are in this session's scratch
 directory. Nothing in the hook, the route, the prompt, the corpus or the join
 changed, and v1 stays an observer with no date for phase 2. The user said to
 write it down: "Sí, apúntalo".
+
+Later the same day, the user asked how many passes of Neon it would take,
+"cuantas rondas hacen falta con Neon?", adding that it spends far more of the
+account than the models before it. On the 17 a call costs $0.21 given
+`extract-6c` and $0.23 given the guide, against $0.0004 for the route: $3.53
+and $3.96 a pass against $0.007. Nearly all of it is thinking, 11,546 and
+13,814 output tokens at the median against the route's 348, billed at $15 a
+million, and it cannot be made cheaper without losing answers: `low` is the
+least effort Neon accepts, and a cap of 16,384 tokens would have cut short 5
+of the 17 calls given the guide and 6 given `extract-6c`. The passes of
+`claude-sonnet-5-5` and of the annotator's model spent none of the account:
+they ran through the CLI, on the user's subscription.
+
+Looking at where the 18 changes fall, Claude found half of them in two
+reports, each read whole one way given one prompt and the other way given the
+other. On a report of 8 sentences Neon given `extract-6c` marked 2 claims and
+none of the user's 5 checkable ones, four of which the route finds in each of
+its three passes and four the annotator's model in each of its; given the
+guide it found all 5. So 5 of the 6 of the 9 it found given the guide are that
+one report, which looks more like a report Neon passed over in one pass than
+like a convention the guide taught it. On a report of 31 sentences Neon given
+`extract-6c` found 4 of the user's `command_run` claims, and given the guide
+typed every sentence holding them `judgment`. The 4 that both models find
+only when given the guide sit in two other reports, and the sixth of the 6 in
+a third. What the entry says above, that the 6 of the 9 and the 4 are what
+convention would look like, holds at most for those 5, and capacity or
+convention stays open.
+
+Claude advised against more full passes. Judged by its worst of three passes
+with each prompt, as a candidate is, Neon would need two more with each, four
+in all, about $15 and a top-up of the account, for a question no decision
+waits on; and with whole reports turning by four or five claims, three might
+not be enough. The cheapest step it named was three calls on each of the two
+reports, each given the prompt under which Neon missed the user's claims
+there, `extract-6c` for the first and the guide for the second, about $1
+after a top-up: if Neon turns them with the prompt unchanged, the flips are
+its own, and Neon's line could be closed. Nothing was sent. The user said to
+write it down: "Sí, apúntalo".
