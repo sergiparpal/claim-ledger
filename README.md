@@ -183,6 +183,15 @@ This is phase 1: the ledger records, audits and reports. It never blocks.
   by its disagreements is open. Neon cannot be the route either: its median
   call took 99 seconds ([docs/DECISIONS.md](docs/DECISIONS.md), 6 December
   2026).
+  Given the guide in place of that prompt, Neon found 48 of the 66 in one
+  pass (0.73), under a tenth of what it marked not the person's, and
+  answered 16 of the 17 reports, thinking past 32,768 tokens on the last:
+  two more than with the route's prompt and 11 fewer than the annotator. It
+  found 6 of the 9 claims that the annotator's model given the route's prompt
+  finds and it had missed, but missed 8 it had found, and how far Neon moves
+  from one pass to the next has not been measured, so whether the rest is
+  capacity or convention stays open ([docs/DECISIONS.md](docs/DECISIONS.md),
+  7 December 2026).
   On the 35 reports captured after the corpus was
   frozen the route reaches 0.83 by its worst pass, 596 of 714, where
   `mistral-medium-3.1` reached 0.85. On 27 of them `mistral-medium-3.1`

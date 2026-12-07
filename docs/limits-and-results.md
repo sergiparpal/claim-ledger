@@ -69,7 +69,9 @@ dependencies and of scope.
   reports it was asked (DECISIONS, 3 December). Given four times those tokens
   it answered each of the 17 reports of `semantic-diff-weaver` it was sent,
   but in 99 seconds at the median, too slow for a route; what it found is in
-  the next item (DECISIONS, 6 December).
+  the next item (DECISIONS, 6 December). Given the guide as well, it took 122
+  seconds at the median and thought past 32,768 tokens on one report of the
+  17 (DECISIONS, 7 December).
 - **What the route lacks is mostly its model, not its prompt.** On the 17
   reports of `semantic-diff-weaver` annotated by hand, from which no rule was
   written, the annotator's own model sent the route's prompt in place of the
@@ -88,7 +90,16 @@ dependencies and of scope.
   model's capacity. Whether the rest, the 8 between 46 and the 54 the
   annotator's model finds in each pass, is that model's capacity or the
   convention its disagreements shaped, resting on what it does unasked, the
-  runs do not tell (DECISIONS, 6 December).
+  runs do not tell (DECISIONS, 6 December). Given the guide in place of that
+  prompt, Neon found 48 of the 66 in one pass (0.73), under a tenth not the
+  person's, and left one report unanswered. It found 6 of the 9 claims that
+  the annotator's model finds and it had missed, and 4 that the annotator
+  finds and its model given the route's prompt misses in every pass, but
+  missed 8 it had found, 5 of them `command_run` in list items and table
+  rows. Those 18 changes are as many as Sonnet's passes show on different
+  days, and how far Neon moves between passes has not been measured, so the
+  pass does not tell the guide's part from Neon's own variation, and the
+  question stays open (DECISIONS, 7 December).
 - **It does not repeat itself.** Over three passes the route's recall moves by
   6 points, and 8 of the 81 reports get the same answer in all three. A
   candidate was refused in September for varying so; no route measured since
