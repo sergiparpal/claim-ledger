@@ -9177,3 +9177,48 @@ distiller's route spends from the same account. The user closed it:
 "Sí, ciérrala". No further call to Neon is to be made unless the user asks,
 and the question stays open, to be named whenever the user asks what is open.
 The user said to write it down: "Sí, apúntalo".
+
+Later the same day, asked again what was open, Claude named among the upkeep
+that the private decision page carried neither of Neon's passes, and at the
+user's word ("Sí, actualízala") the page was brought up to this entry as its
+version 25. Its lede says what Neon found and that the line is closed. Neon's
+two passes join the bars of the user's 66 checkable claims on the 17 reports
+of `semantic-diff-weaver`, between Sonnet given the guide and the annotator's
+model given `extract-6c`, and the table beside them, with a dash where
+distiller's 9 reports were not sent. A subsection after the findings of 6
+December gives this entry and the one above: what Neon closes as capacity, the
+8 claims it leaves between itself and the annotator's model, the 2 the guide
+adds and the two reports that flip whole, why it cannot be the route, what it
+cost, and the line closed at the user's word. Eight passages these passes bear
+on keep their words, each followed by what 6 and 7 December add: two of 6
+December's findings, two lines under the decision of 3 December, two findings
+on where the route stops, the direction of (c) that gives reasoning models
+more time, and the line among what the page does not check that named as
+untried a strong model of another family given time to think. The list of what
+(c) leaves unmeasured now says that more time to reason was measured on those
+days, outside the hook. One card records the decisions of 6 and 7 December,
+and another gives the advice to close Neon's line. The table against the user
+gains both passes: on the twelve they find 31 and 28 of the user's 44, as
+above, and the scorer over the stored passes puts their spurious shares there
+at 0.09 and 0.06, which are not stated above. The chart against the user does
+not draw Neon, since given `extract-6c` it falls almost on Sonnet's pass at
+medium effort of 7 November, with the same recall, as the chart against the
+corpus leaves out medium 3.5. Distiller's use was counted again up to 11:06
+UTC: 382 turns under `mimo-v2.6-pro` in 37 sessions, 366 answered, 2 empty and
+14 `UNKNOWN`, 7 refused with HTTP 429 and 7 past the deadline, the last two on
+6 December before Neon's first call and none since; the hook a median of 3.2
+seconds, 7.1 at the 90th percentile and 18.5 at most; 5,580 claims, 66%
+`NOT_CHECKABLE`, 22% `UNSUPPORTED`, 12% `VERIFIED` and 14 `STALE`, with
+`errors.log` at 165 lines; and C' having taken 43 of the 451 labels the old
+join would have given. Neon's passes were scored again with
+`tools/measure_recall.py`, given the user's blind anchors as both `--anchor`
+and `--corpus`, which makes the user the reference, the two joined into one
+file for the 17: they gave 46 of 66 at 25 of 243 spurious, and 48 of the 64
+claims in the 16 reports answered at 17 of 233, which is 48 of 66 with the
+report left unanswered counted as finding nothing; the annotator's model given
+`extract-6c` gave its 54 of 66 at 27 of 256 again. Nothing else in this
+repository changed for it. Its tags were checked to close, its ids to be
+unique and its links to resolve; its script, unchanged, was checked to parse
+under node; and the published file read back to equal the local copy. The page
+was not seen rendered, since the session had no way to preview it. The user
+said to record it here: "Sí, apúntalo".
