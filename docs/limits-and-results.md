@@ -112,10 +112,23 @@ dependencies and of scope.
   model comes near, and the routes measured do not.
 - **`UNSUPPORTED` says little.** The join matches a command by its first word,
   a file by its recorded path and a check only when it is declared. Chains,
-  pipes, aliases, scripts and files written through Bash escape it. Of the
-  282 `UNSUPPORTED` claims read by hand from 6 October to 1 November, none was
-  work claimed and not done, and 7 in 10 of those the join could have matched
-  were work done that it could not tie (DECISIONS, 8 November).
+  pipes, aliases, scripts and files written through Bash escape it, as do a
+  command's lines after its first, which the log does not keep (R-7), and what
+  the log never records: a Read, the pull-request tool, CI. Of the 282
+  `UNSUPPORTED` claims read by hand from 6 October to 1 November, none was work
+  claimed and not done, and 7 in 10 of those the join could have matched were
+  work done that it could not tie (DECISIONS, 8 November). Under the route it
+  is the same. Of its 1,422 up to 8 December, 990 have no referent, or none
+  shaped as the command or path their type needs, so no record could match them
+  whatever the agent did; of 62 read by form, none was work claimed and not
+  done, and weighted by form about 94% are work done and the rest claim no
+  work. The largest cause sits where the extractor takes referents from the
+  sentence as written, which only a change to the frozen prompt or the frozen
+  join could move: for about four in five claims of work done, weighted by
+  form, no referent is one a record can match, such as a branch, a pull
+  request, a hash or a file by its base name. About one in five is an earlier
+  turn's work, whose record C' counts against the claim, or another session's.
+  No single change would tie most of them (DECISIONS, 8 December).
 - **Some `VERIFIED` labels rest on the wrong record.**
   `tools/daily_use.py misplaced` flags 42 of the route's 441 `VERIFIED` labels
   (10%), up to 2 December, verified through the one-check fallback or, before
