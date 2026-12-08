@@ -9222,3 +9222,118 @@ unique and its links to resolve; its script, unchanged, was checked to parse
 under node; and the published file read back to equal the local copy. The page
 was not seen rendered, since the session had no way to preview it. The user
 said to record it here: "Sí, apúntalo".
+
+### Under the route too, distiller's unsupported claims are work its log cannot tie or claim no work, and none of 62 read is work claimed and not done — 8 December 2026
+
+On 8 December the user asked whether anything beyond watching real use was
+improving claim-ledger's results. Claude answered that nothing was: the last
+change to a verdict was C', shipped in 0.3.7 on 28 November, and since 3
+December the project has only observed. It proposed measuring first what the
+route's `UNSUPPORTED` labels are, by cause, offline and with no model call, as
+the entry of 8 November did for the routes before it, and the user agreed:
+"Sí, mídelo".
+
+**The set.** Distiller's ledger held 1,422 `UNSUPPORTED` claims of
+`mimo-v2.6-pro` up to line 10,940 of `claims.jsonl`, the last at 11:48 UTC on
+8 December. A script sorted each by its referents against its session's log up
+to its turn, giving it the most work-like form any of its referents reaches:
+
+| Form | Claims |
+| --- | --- |
+| No referent at all: 218 `command_run`, 227 `file_changed` | 445 |
+| `command_run` with no referent shaped as a command: a branch, a pull request, a hash, a decision, a project | 366 |
+| `file_changed` with no referent shaped as a path | 179 |
+| A path the session's Bash commands name without writing it | 106 |
+| `suite_passed` naming no check the configuration declares | 82 |
+| The record that would verify it is an earlier turn's, which C' counts against it (R-6) | 53 |
+| A command that ran as a later part of a recorded command: after `&&`, `;`, `\|`, an assignment, `cd` or a wrapper | 50 |
+| A referent that could match, with no trace in the log | 32 |
+| A record of another, earlier session | 32 |
+| `suite_passed` naming no check at all | 17 |
+| A command's first word inside a recorded command, at the start of no part of it | 17 |
+| A path a Bash command writes: `sed -i`, `>`, `tee`, `mv`, `cp`, `rm`, git's own, or a Python write | 16 |
+| A recorded write's path, given with a line number, `./` or the project's prefix | 11 |
+| A folder holding a recorded write | 8 |
+| A recorded write's base name | 7 |
+| `suite_passed` naming a declared check that never ran | 1 |
+
+No record could match the first three, 990 claims, whatever the agent did; the
+other 432 could have matched one.
+
+**The reading.** 62 were drawn by form with the seed 20261208, the small forms
+more than their share, and each was read against distiller's transcripts, its
+turn taken from the capture before it to its own. 53 are work the transcripts
+show was done. 9 claim no work: 2 come from one draft offered for approval
+before anything was written, and 7 are descriptions or readings, one of them a
+result the project's own documents give. None says that something was not
+done, and none claims work the transcripts do not show. Weighted by the size
+of each form, about 94% of the 1,422 are work done and 6% claim no work. The
+entry of 8 November found the same under the routes before: none of the 282
+it read was work claimed and not done.
+
+**Why the 53 are not tied.** Most have more than one cause:
+
+| What keeps the claim from a record | Claims | The only cause found |
+| --- | --- | --- |
+| Referents no record can match: none, or a branch, a pull request, a hash, a project, a section or a decision; or a file named by its base name, its folder or with a line number | 34 | 11 |
+| The join's first-word match, which misses a command later in a chain or after a `cd` | 14 | 3 |
+| What the recorder does not keep: a Read, the pull request tool and CI, the pre-commit hook inside `git commit`, the result of a job left in the background | 11 | 4 |
+| The command cut at its first line (R-7), so that the lines after a `cd` are not in the log | 10 | 0 |
+| A file written through Bash: a Python script, `cat >`, `mkdir`, `git merge` | 8 | 4 |
+| Work of an earlier turn, which C' counts against the claim (R-6) | 9 | 0 |
+| Work of another session, one of them the parent of a resumed session | 2 | 1 |
+
+Weighted by form, referents no record can match are among the causes of about
+four in five claims of work done, and an earlier turn or another session of
+one in five.
+
+**The cut, counted.** The log keeps a command's first line only, so the forms
+above cannot show the cut. Read from the transcripts instead, with heredoc
+bodies left out, a referent of 136 of the 1,422 appears in its turn only after
+the first line of a Bash command of several lines: 15 of the 32 the log puts
+in another session, and 7 of the 17 it finds inside a recorded command. On the
+62 read, that count flags 8, 6 of them the cut the reading found; it misses 4
+of the reading's 10, whose referents the hidden lines do not name, and it
+cannot see the 445 with no referent. So 136 is a rough floor, and it is one
+session's more than any habit's: 78 of the 136 are from 5ff032b2, of 5 and 6
+December, which wrote 69 of its 116 Bash calls as several lines, and so are 9
+of the reading's 10. Across the 40 sessions that hold the 1,422, 364 of 2,375
+Bash calls have several lines, heredoc bodies aside, and 21 sessions have a
+claim the cut hides. Apart from the cut, 56 of the 1,422 come from 23 turns
+that made no tool call at all; the three read are accounts of earlier work.
+
+**What was known, and what is new.** Most of this was known: a write through
+Bash is invisible to file claims, and the pre-commit hook runs inside
+`git add … && git commit …`, which no configuration can make a check (both 17
+October); a chain hides a command from the first-word match (8 November); and
+C' leaves the work of earlier turns unverified by design (28 November). Two
+things were not. The cut at the first line, met before in single claims (17
+October, 3 December), hides as much as a session writes commands of several
+lines, and one session wrote most of its Bash calls so, its git steps among
+them, under a `cd` of which the log keeps only the `cd`. And a session resumed
+under a new id, f2114232 from 0f249b71 on 5 December, carries its parent's
+conversation while its own log holds nothing before 11:55:26 UTC, after its
+first report, which gives a figure computed in the parent; the join reads only
+the session's own log.
+
+**What it means.** Under the route, as under the routes before it,
+`UNSUPPORTED` marks a claim the log does not tie, and almost never one that is
+false: no reading has yet found one that is work claimed and not done. That is
+how the band shows it, plain, since 21 November. No single change would tie
+most of the work done: referents no record can match are the only cause found
+in 11 of the 53, the recorder's gaps in 8 and the join's first-word match in
+3; 11 are the work of an earlier turn or another session, which the join
+leaves unverified by design, R-6 for the earlier turns; and the other 20 need
+at least two layers changed at once. The largest cause sits where the
+extractor takes referents from a sentence as written, which only a change to
+the FROZEN prompt or to the FROZEN join could move; the cut is R-7's, which
+keeps heredocs and secrets out of the log. Nothing was changed. The user said
+to record it here: "Sí, regístrala".
+
+Not checked: the labels and the causes are one reading, Claude's, not the
+user's; a bound for the 1,422 as a whole, which a sample drawn by form does not
+give, and one within the two largest forms, where 8 of the 445 with no
+referent and 8 of the 366 whose referents are not commands bound little; which
+claims a change would tie, since no join was run again; the `VERIFIED` and
+other labels of the same turns. The scripts and the labels are not kept in
+this repository.
