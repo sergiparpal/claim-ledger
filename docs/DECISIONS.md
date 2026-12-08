@@ -9337,3 +9337,47 @@ referent and 8 of the 366 whose referents are not commands bound little; which
 claims a change would tie, since no join was run again; the `VERIFIED` and
 other labels of the same turns. The scripts and the labels are not kept in
 this repository.
+
+Later the same day, at the user's word ("hazlo"), the private decision page
+was brought up to this entry as its version 26. Its lede adds what this entry
+found: about 94 in every 100 of the route's `UNSUPPORTED` labels in distiller
+are work done that the log cannot tie, and the rest claim no work; none of the
+62 read is work claimed and not done; and no single change would tie most of
+them. A new first section gives the entry: four figures, the 1,422, the 990 no
+record could match, 53, 9 and 0 among the 62 read, and 94% and 6% weighted by
+form; the table of forms; the causes of the 53 as bars, each giving the claims
+it is among the causes of and those it is the only cause of, with the earlier
+turn and the other session drawn apart as unverified by design; and the cut,
+what was known and what is new, and what it means. The table gives the reading
+of each form, which this entry does not, from the tally kept with the
+reading's scripts and labels in the private repository, under
+`distiller-verdicts/unsupported-mimo/`, since the same day at the user's word
+("Sí, guárdalos"): of the 9 that claim no work, 2 fall among paths the
+session's Bash commands name without writing them, 4 among referents with no
+trace, 2 among records of another session and 1 among suite claims that name
+no check, and the one claim naming a declared check that never ran was not
+read. Two passages this entry bears on keep their words, each followed by what
+8 December adds: the paragraph under the decision of 3 December on what waits
+with its own conditions, the join's limits among them, now with how many of
+the 53 have the first-word match among their causes, 14, and as the only one,
+3, and a write through Bash, 8 and 4; and what option (a) gives, now with what
+its `UNSUPPORTED` labels are. The list of what was measured since 28 November
+gains this measurement, and one card records it, its record here and the
+scripts kept apart. Among what the page does not check, it adds where these
+additions come from, and that the labels and the causes are Claude's reading,
+from a sample drawn by form that gives no bound for the 1,422 as a whole.
+Distiller's use was counted again up to 12:49 UTC: 435 turns under
+`mimo-v2.6-pro` in 40 sessions, 415 answered, 5 empty and 15 `UNKNOWN`, 8
+refused with HTTP 429 and 7 past the deadline, the last a 429 at 15:09 UTC on
+7 December and none since; the hook a median of 3.2 seconds, 6.9 at the 90th
+percentile and 18.5 at most; 6,411 claims, 66% `NOT_CHECKABLE`, 22%
+`UNSUPPORTED`, 12% `VERIFIED` and 17 `STALE`, with `errors.log` at 166 lines;
+and C' having taken 53 of the 542 labels the old join would have given, one of
+the 41 taken after the first 12 read falling in this entry's sample, as work
+done. The section on the private copy of distiller's ledger now ends at the
+copy of 23:23 UTC on 7 December, with 848 reports and 10,734 rows of
+`claims.jsonl`. Nothing else in this repository changed for it. Its tags were
+checked to close, its ids to be unique and its links to resolve; its script,
+unchanged, was checked to parse under node; and the published file read back
+to equal the local copy. The page was not seen rendered, since the session had
+no way to preview it. The user said to record it here: "Sí, regístrala".
