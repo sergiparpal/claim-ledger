@@ -9719,3 +9719,46 @@ would have to answer first. The declaration, the scripts and their output are
 not kept in this repository. Nothing in the hook, the route, the prompt, the
 corpus or the join changed, and v1 stays an observer with no date for phase 2.
 The user said to record it: "Sí, apúntalo".
+
+Later the same day, at the user's word ("Pon al día la página de decisiones"),
+the private decision page was brought up to this entry as its version 28. Its
+lede adds that the user asked that afternoon whether only a more capable model
+would move the result, that it had been said too strongly, and that joining the
+route's two stored calls in other ways raises the user's recall by two to
+twelve hundredths without bringing the corpus nearer phase 1. A new first
+section gives this entry: four figures, the vote retyped at 0.62 and 0.37 on
+the user's 17 against 0.59 and 0.41 for `extract-6c`'s worst pass, the vote
+with the call added at 0.71 and 0.41, R's 28 claims gained against 130 matching
+claims turned spurious on the corpus, and the best recall on the corpus, the 8
+November join's 0.82; this entry's table, its seven rows on the five sets; what
+was measured and what was declared before scoring; R's replacements against
+each reference as bars, split into a claim gained, a matching claim turned
+spurious and nothing changed; and the reading, what it means, what was not
+checked, and the commit. The two tables of figures gain rows for the new
+designs, against the annotator on the corpus, the holdout and
+`semantic-diff-weaver`'s 100, and against the user on the 17 and the 26, where
+the vote of 7 November joins them and the twelve, not scored, are dashes; the
+two scatter charts do not draw them, and their captions say so. Dated notes for
+9 December follow the passages the measurement bears on: what the route lacks,
+what was measured since 28 November, the paragraph under the corpus chart, the
+comparison with the user's annotation, where the route stands on the union of
+its passes and on the call for `command_run`, what option (b) yields, and
+option (c)'s extraction by type and what it leaves unmeasured, which now names
+an `extract-run` that keeps a check's results out and a small model tuned on
+annotations. The card for 9 December records the measurement at the user's word
+and both of the day's entries, `75ec504` and `fd75723`, pushed with CI green.
+Among what the page does not check, two new items say where these additions
+come from, that the page gives the join's spurious share on the user's 17 as
+0.41 where this entry gives 0.415, and what the measurement leaves unchecked;
+the sources name the passes it used. Distiller's use was counted again up to
+19:40 UTC: 476 turns under `mimo-v2.6-pro` in 42 sessions, 456 answered, 5
+empty and 15 `UNKNOWN`, the same 8 refused with HTTP 429 and 7 past the
+deadline, none since 15:09 UTC on 7 December; the hook a median of 3.1 seconds,
+6.9 at the 90th percentile and 18.5 at most; 7,061 claims, 66% `NOT_CHECKABLE`,
+22% `UNSUPPORTED`, 11% `VERIFIED` and 24 `STALE`, with `errors.log` still at
+166 lines; and C' having taken 57 of the 609 labels the old join would have
+given. Nothing else in this repository changed for it. Its tags were checked to
+close, its ids to be unique and its links to resolve, and the new classes and
+colours to be defined in its styles; its script, unchanged, was checked to
+parse under node; and the published file read back to equal the local copy. The
+page was not seen rendered. The user said to record it here: "Sí, regístrala".
