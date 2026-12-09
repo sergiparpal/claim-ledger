@@ -9546,3 +9546,55 @@ nine passes are in the private repository, at its commit `dc8276b`. Nothing
 in the hook, the route, the prompt, the corpus or the join changed, and v1
 stays an observer with no date for phase 2. The user said to write it down:
 "apúntalo".
+
+Later the same day, at the user's word ("Pon al día la página de decisiones"),
+the private decision page was brought up to this entry as its version 27. Its
+lede adds that the user reopened Neon's line on 9 December to measure how far
+Neon moves from one pass to the next, and what this entry found: 2 of the 8
+claims between Neon and the annotator's model are capacity, the rest moves by
+whole reports, and whether that rest is a convention leaning on what the
+annotator's model does is not decided. A new first section gives this entry:
+four figures, Neon's 46, 53 and 47 of the user's 66 given `extract-6c` and 48,
+48 and 50 given the guide, the 1 to 7 claims that change between two passes
+with one prompt against 11 to 20 between prompts, and the 2 that are capacity;
+each pass on the 17 taken as one, drawn as a dot on one scale against the 59.4
+claims phase 1 asks for, Neon's six passes beside the route's three, Sonnet's
+three at medium effort, the three of the annotator's model given `extract-6c`,
+and the annotation itself; the 52 claims that model finds in all three of its
+passes, by the reading declared before the run, as bars, with the claims of a
+single report that turns whole drawn apart; and what was kept, the reading as
+declared and as applied, how far Neon moves, what the answers show, what the 8
+were, the run, and the files and commits. Where the page gave one pass of Neon
+with each prompt, in the bars and the table on what the route lacks and in the
+comparison with the user's annotation, it now gives the worst of three in each
+figure: on the 17, 46 (0.70) given `extract-6c` with a spurious share of 0.12,
+where one pass gave 0.10, and 48 (0.73) and 0.07 given the guide; on the
+twelve, 0.70 and 0.11 given `extract-6c`, where one pass gave 0.09, and 0.64
+and 0.06 given the guide, with recall over the 44 as this entry counts it and
+the spurious shares, which this entry does not give, from
+`tools/measure_recall.py` over the stored passes. The scorer also gives the
+route's 40, 40 and 42 of 22 November and Sonnet's 43, 41 and 44 of 2 December
+that the dots draw, where this entry gives ranges. The passages on Neon written
+on 6 and 7 December keep their words, each followed by what 9 December adds, as
+do those that cite them: under the decision of 3 December, where the route
+stands, option (c) and what it leaves unmeasured, and the recommendation of 7
+December. The list of what was measured since 28 November gains this
+measurement; the card of 6 and 7 December says the line was reopened; and a
+card for 9 December records the line reopened at the user's word, the passes
+committed as `165af90` with the tools kept in the private repository, and this
+entry as `75ec504`, both pushed with CI green. Among what the page does not
+check, Neon's items now give its three passes and what they leave unchecked,
+and a new item says where these additions come from. Distiller's use was
+counted again up to 12:03 UTC: 465 turns under `mimo-v2.6-pro` in 42 sessions,
+445 answered, 5 empty and 15 `UNKNOWN`, the same 8 refused with HTTP 429 and 7
+past the deadline, none since 15:09 UTC on 7 December; the hook still a median
+of 3.2 seconds, 6.9 at the 90th percentile and 18.5 at most; 6,894 claims, 66%
+`NOT_CHECKABLE`, 22% `UNSUPPORTED`, 11% `VERIFIED` and 18 `STALE`, with
+`errors.log` still at 166 lines; and C' having taken 57 of the 591 labels the
+old join would have given, 45 of them after the first 12, which were read. The
+section on the private copy of distiller's ledger adds `neon-variation/`.
+Nothing else in this repository changed for it. Its tags were checked to close,
+its ids to be unique and its links to resolve, and the new section's classes
+and colours to be defined in its styles; its script, unchanged, was checked to
+parse under node; and the published file read back to equal the local copy. The
+page was not seen rendered. The user said to record it here: "Sí, regístrala".
