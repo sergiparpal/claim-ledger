@@ -9598,3 +9598,124 @@ its ids to be unique and its links to resolve, and the new section's classes
 and colours to be defined in its styles; its script, unchanged, was checked to
 parse under node; and the published file read back to equal the local copy. The
 page was not seen rendered. The user said to record it here: "Sí, regístrala".
+
+### Joined with a vote or used to retype, the call for `command_run` raises the user's recall by up to 0.12 and brings the corpus no nearer phase 1 — 9 December 2026
+
+After the entry above, the user asked again whether Claude still did not know
+why claim-ledger falls short of what was wanted, and Claude gave the reasons
+these entries hold, ending with this: only a model nearly as capable as the
+annotator's, answering inside 20 seconds and of another family, would move the
+result. The user asked whether that was so: "estás seguro que no hay nada que
+se pueda hacer para mover el resultado que no sea usar un modelo más potente y
+por ende más caro y más lento?". It was said too strongly. These entries hold
+designs on the route's model that moved recall at a cost in the spurious share
+(§ A call for `command_run` alone finds more of it on every set; § Extraction
+by type reaches 0.85 on the corpus with four calls a turn), and designs never
+tried: a reviewer of another family, or one asked about one type at a time, and
+a call for `command_run` that keeps a check's results out, which those entries
+name, and a small model tuned on annotations, which none does. Two could be
+measured with nothing called, from passes already stored: replacing a type
+instead of adding a claim, which the review step of 6 November was barred from
+(§ A review step after the extraction costs recall faster than it saves the
+spurious share), and a vote over `extract-6c`'s passes joined with the call for
+`command_run`, which were never combined. The user said to measure them: "Sí,
+mídelos".
+
+**The data and the method.** The passes are medium 3.1's, the route of 8
+November; on the corpus `mimo-v2.6-pro`'s worst pass is the same, 0.78. They
+are three of `extract-6c` and three of `extract-run` over the corpus, the
+holdout and `semantic-diff-weaver`'s 100, in `corpus/runs/`. They were scored
+against the references those entries used, `corpus/annotations.jsonl`
+(`20ce8755afcd`), `corpus/holdout.jsonl` (`86126b791b69`) and the annotator's
+annotation of `semantic-diff-weaver` (`351d0bdc13c3`), and against the user's
+own: the 17 reports of `semantic-diff-weaver` annotated blind, and the user's
+26, those 17 with the 9 of distiller in `corpus/anchor.jsonl` (`3c94491963ee`)
+and `corpus/anchor-blind.jsonl` (`7a3507354391`), 6 in the corpus and 3 in the
+holdout, taken pass with pass. Answers were joined in a scratch copy and scored
+by `tools/measure_recall.py`'s own functions. Before any new design was scored,
+the method gave back the figures of 7 and 8 November exactly on every set, the
+user's 26 included.
+
+**Declared before any new design was scored.** R retypes: in each pass, where
+`extract-run`'s same pass marks `command_run` on a sentence that `extract-6c`
+typed `judgment` and not `command_run`, the `judgment` becomes `command_run`,
+and `extract-run`'s other marks are dropped. M adds `extract-run`'s
+`command_run` only at sentences `extract-6c` marked, keeping its types, which
+separates dropping `extract-run`'s marks on unmarked sentences from replacing
+`judgment`. VR is `extract-6c`'s vote, the pairs in all three of its passes as
+on 7 November, retyped as R where `extract-run` marks `command_run` in two
+passes or more. VA is the same vote with `extract-run`'s `command_run` in two
+passes or more added where the vote has none in that sentence, 8 November's
+rule. A design moves both figures on a set when its worst pass, or a vote's one
+answer, has recall at least 0.01 above `extract-6c`'s worst pass and a spurious
+share at least 0.01 below it; the user's sets weigh most; and each sentence R
+replaces is counted by what the reference holds there.
+
+| Recall on checkable claims, then the spurious share: the worst pass, or a vote's one answer | Corpus, 81 reports | Holdout, 35 | `semantic-diff-weaver`'s 100 | The user's 17 | The user's 26 |
+| --- | --- | --- | --- | --- | --- |
+| `extract-6c` alone | 0.78, 0.48 | 0.85, 0.55 | 0.73, 0.38 | 0.59, 0.41 | 0.75, 0.41 |
+| `extract-6c` with `extract-run` added (8 November) | 0.82, 0.55 | 0.87, 0.64 | 0.82, 0.42 | 0.71, 0.415 | 0.82, 0.44 |
+| R, retyped | 0.79, 0.50 | 0.85, 0.55 | 0.75, 0.40 | 0.62, 0.41 | 0.78, 0.40 |
+| M, added where `extract-6c` marked | 0.81, 0.54 | 0.85, 0.63 | 0.80, 0.42 | 0.64, 0.42 | 0.78, 0.43 |
+| The vote, in all three passes (7 November) | 0.77, 0.39 | 0.83, 0.42 | 0.72, 0.34 | 0.59, 0.37 | 0.74, 0.39 |
+| VR, the vote retyped | 0.77, 0.40 | 0.83, 0.43 | 0.73, 0.36 | 0.62, 0.37 | 0.77, 0.39 |
+| VA, the vote with `extract-run` added | 0.80, 0.50 | 0.86, 0.57 | 0.83, 0.40 | 0.71, 0.41 | 0.83, 0.43 |
+
+A vote counts the reports answered in all three passes: 78 of the corpus's 81,
+34 of the holdout's 35, 94 of `semantic-diff-weaver`'s 100, and all of the
+user's.
+
+**Retyping is wrong more often than right against the annotator.** Over the
+three passes R replaced 238 types on the corpus: 28 at sentences where the
+annotator holds `command_run`, 5 of them with `judgment` beside it, each a
+claim gained; 130 where it holds `judgment` and not `command_run`, each a
+matching claim turned spurious; and 80 where it holds neither, which changes
+nothing. On `semantic-diff-weaver`'s 100 it is 18 gained against 80 turned. On
+the user's 26 it is 16 against 12, in 29 replacements at 18 sentences, which
+are few. Where `extract-6c` saw a judgment, the call's `command_run` is the
+user's about half the time and the annotator's about one time in eight on the
+corpus and one in six on `semantic-diff-weaver`'s 100. So R raises the user's
+recall by three hundredths with the spurious share unchanged, on the 17 and on
+the 26; on the corpus it raises the share from 0.48 to 0.50 with recall up by
+less than a hundredth; on `semantic-diff-weaver`'s 100 it trades; and on the
+holdout nothing moves.
+
+**The vote retyped moves both figures on the user's reports**, by its one
+answer against `extract-6c`'s worst pass: from 0.59 and 0.41 to 0.62 and 0.37
+on the 17, and from 0.75 and 0.41 to 0.77 and 0.39 on the 26. Its recall is the
+retyping's. Its spurious share is the vote's, and against `extract-6c`'s passes
+taken one by one it lies within their range on the user's sets, 0.36 to 0.41 on
+the 17 and 0.37 to 0.41 on the 26: against the user the vote takes off little,
+where against the annotator it takes the corpus's share from 0.47 and 0.48 to
+0.39. On the corpus VR lowers the share to 0.40 with recall within a hundredth
+of `extract-6c`'s worst pass, on `semantic-diff-weaver`'s 100 to 0.36 with
+recall unchanged, and on the holdout it trades, recall 0.83 against 0.85.
+
+**The vote with the call added** is 8 November's join with the vote's trim. On
+the user's 17 recall rises from 0.59 to 0.71 with the share unmoved; on the 26
+from 0.75 to 0.83 with the share up two hundredths; on the annotator's sets it
+trades, the corpus at 0.80 and 0.50 where the join without a vote gave 0.82 and
+0.55. M, adding only where `extract-6c` marked, finds less than the join on
+every set at nearly its share. What the join adds besides, `extract-run`'s
+marks on sentences `extract-6c` left unmarked, is 205 claims over the corpus's
+three passes, which find 22 more of the annotator's checkable claims, and 24
+over the user's 17, which find 16 more of the user's.
+
+**What it means.** Without a stronger model the user's recall moves: by two or
+three hundredths with nothing more marked that is not the user's, by retyping
+with or without the vote, and by twelve on the 17 with the call added. Phase 1
+comes no nearer: on the corpus the best recall of any design is the join's 0.82
+and the lowest share the vote's 0.39, and none has recall of 0.80 or more with
+a share of 0.40 or less. And where `extract-6c` saw a judgment the call divides
+the two references, so what gains against one loses against the other; the
+user's 18 sentences are too few to say whose convention it follows.
+
+Not checked: these are medium 3.1's passes, not `mimo-v2.6-pro`'s, which
+extracts more; a vote's worst of three, which would take nine passes of each
+call; six calls a turn, as VR and VA take, against the hook's deadline; and
+whether the `command_run` claims added or retyped would be labelled `VERIFIED`
+on a run that does not back them in real use, which any change to the hook
+would have to answer first. The declaration, the scripts and their output are
+not kept in this repository. Nothing in the hook, the route, the prompt, the
+corpus or the join changed, and v1 stays an observer with no date for phase 2.
+The user said to record it: "Sí, apúntalo".
