@@ -97,9 +97,20 @@ dependencies and of scope.
   finds and its model given the route's prompt misses in every pass, but
   missed 8 it had found, 5 of them `command_run` in list items and table
   rows. Those 18 changes are as many as Sonnet's passes show on different
-  days, and how far Neon moves between passes has not been measured, so the
-  pass does not tell the guide's part from Neon's own variation, and the
-  question stays open (DECISIONS, 7 December).
+  days, so one pass of each could not tell the guide's part from Neon's own
+  variation (DECISIONS, 7 December). Two more passes with each prompt did:
+  Neon finds 46, 53 and 47 given the route's prompt and 48, 48 and 50 given
+  the guide, 48.7 on average with either and 46 with either by each set's
+  worst pass, so the guide changes which of the person's claims it finds,
+  11 to 20 between a pass with one prompt and a pass with the other, and
+  not how many. On its own Neon moves by whole reports: 1 to 7 claims change
+  between two passes with one prompt, nearly all in two reports, one it
+  passes over in two passes of three given the route's prompt and one it
+  thinks past 32,768 tokens on in two of three given the guide. Of the 5.3
+  by which it falls short of the annotator's model on average, 2 are claims
+  it never finds, its capacity; whether the rest is a convention the passes
+  do not settle, since the claims that look like one are a single report and
+  one claim (DECISIONS, 9 December).
 - **It does not repeat itself.** Over three passes the route's recall moves by
   6 points, and 8 of the 81 reports get the same answer in all three. A
   candidate was refused in September for varying so; no route measured since

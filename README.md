@@ -188,10 +188,19 @@ This is phase 1: the ledger records, audits and reports. It never blocks.
   answered 16 of the 17 reports, thinking past 32,768 tokens on the last:
   two more than with the route's prompt and 11 fewer than the annotator. It
   found 6 of the 9 claims that the annotator's model given the route's prompt
-  finds and it had missed, but missed 8 it had found, and how far Neon moves
-  from one pass to the next has not been measured, so whether the rest is
-  capacity or convention stays open ([docs/DECISIONS.md](docs/DECISIONS.md),
-  7 December 2026).
+  finds and it had missed, but missed 8 it had found, and one pass of each
+  could not tell the guide's part from Neon's own variation
+  ([docs/DECISIONS.md](docs/DECISIONS.md), 7 December 2026).
+  Two more passes with each prompt measured it: Neon found 46, 53 and 47 of
+  the 66 given the route's prompt and 48, 48 and 50 given the guide, 46 with
+  either by each set's worst pass. It moves by whole reports: between two
+  passes with one prompt 1 to 7 of the person's claims change, nearly all in
+  two reports, while the guide changes 11 to 20 and leaves the count where it
+  was. Two claims that the annotator's model finds in every pass Neon finds
+  in none, which is capacity; whether the rest is a convention the passes do
+  not settle, since what looks like one is a single report, which Neon given
+  the route's prompt passes over in two passes of three, and one claim
+  ([docs/DECISIONS.md](docs/DECISIONS.md), 9 December 2026).
   On the 35 reports captured after the corpus was
   frozen the route reaches 0.83 by its worst pass, 596 of 714, where
   `mistral-medium-3.1` reached 0.85. On 27 of them `mistral-medium-3.1`

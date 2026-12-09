@@ -9381,3 +9381,168 @@ checked to close, its ids to be unique and its links to resolve; its script,
 unchanged, was checked to parse under node; and the published file read back
 to equal the local copy. The page was not seen rendered, since the session had
 no way to preview it. The user said to record it here: "Sí, regístrala".
+
+### With three passes of each prompt, Gemini 4 Neon moves by whole reports: two of the user's claims it never finds, and the guide changes which it finds, not how many — 9 December 2026
+
+On 9 December the user asked what was still open, and then whether Claude
+still did not know why claim-ledger falls short of what was expected:
+"sigues sin saber las razones por las que claim-ledger no llega al
+rendimiento esperado?". Claude gave the reasons these entries record, in
+`docs/limits-and-results.md`'s words, and named the one thing not known:
+whether the 8 of the user's 66 checkable claims between Gemini 4 Neon given
+`extract-6c` and the annotator's model given it are that model's capacity or
+a convention, which could change what the project believes though no
+decision waits on it. The user answered: "si falta medirlo, vamos a medirlo.
+Y asegúrate que lo ya medido no se borre". That reopened Neon's line, closed
+in the entry above, for the measurement the entry above priced: two more
+passes with each prompt, so that each has three, as a candidate is judged.
+
+**What was measured stays.** Neon's two passes, like every pass scored here,
+are in `corpus/runs/`, committed and pushed. The sender and the scorers of 6
+and 7 December were not: they lived in a session's scratch directory, which a
+restart of WSL emptied at 07:05 UTC that morning. They were rebuilt in the
+private repository, under `neon-variation/`: a sender that asks as those
+passes asked, a claim-by-claim comparison, and the user's blind anchors of 5
+and 12 reports joined into one file, which given to `tools/measure_recall.py`
+as both `--anchor` and `--corpus` gives the entries' 46, 48 and 54 of 66
+again; the adjudicated twelve do not. The sender refuses as output any file
+this repository's git tracks, appends one row at a time and syncs it, and
+writes each new pass to a file of its own. Before anything was spent, offline
+checks showed each POST differing from the hook's request in `max_tokens`
+alone, the stored passes' route and order given back, a reply shaped as
+OpenRouter's read as a usable row, a budget, a floor of $1.50 and an
+unreadable balance each stopping a run before its first call, both stored
+passes refused as output, and a replay of the stored pass given `extract-6c`
+scored 46 of 66 again.
+
+**The reading, declared before any call**, written beside the tools and
+told to the user with the plan. Neon's own variation is how many of the
+user's claims change between two of its passes with one prompt, and the 18
+that changed between its two prompts are the guide's only where they are
+clearly more. Claim by claim, over the claims the annotator's model given
+`extract-6c` finds in all three of its passes, one that Neon finds in most of
+its passes given the guide and in few given `extract-6c` looks like
+convention, the guide carrying what that model does unasked; one it misses in
+most of its passes with either prompt looks like capacity; one with no
+majority either way is Neon's own variation; with three passes, most is two
+or three and few none or one. If 5 or more claims look like convention,
+convention carries a real part of the 8; if 2 or fewer, the 8 are mostly
+capacity; 3 or 4 leave it open. Where a report's claims move together, the
+report turned whole, and the reading says so rather than counting its claims
+as separate evidence: three passes may not be enough where whole reports turn
+by four or five claims.
+
+**The run.** The user topped the account up and said to make all four
+passes: "Recargo; lanza los 4". OpenRouter's public list, read just before
+the first call, gave the same endpoint, `google-vertex/global`, at $3 and $15
+a million tokens in and out, with 99.9% of the last day answered. Everything
+was as on 6 and 7 December: the hook's own request with temperature 0,
+reasoning effort `low`, 32,768 output tokens and 600 seconds a call. Each new
+pass asked the 17 in its own order from `tools/measure_route.py`'s plan, whose
+first pass is the order the stored passes used, and the four ran in the order
+the reading set, `extract-6c`'s second pass, the guide's second,
+`extract-6c`'s third and the guide's third, so that a change in the endpoint
+over the hours would not fall on one prompt, each under a budget of its own.
+The first two calls were made alone at 09:03 UTC and cost $0.30 and $0.15;
+the rest ran from 09:07 to 11:29 UTC. All 68 calls answered at the first
+attempt but one: the report the guide's first pass had left unanswered, asked
+given the guide in the third pass, thought again for all 32,768 tokens and
+returned no text. Given the guide in the second pass it answered after 24,681
+tokens, and given `extract-6c` after 20,339 to 25,062 in each pass. A call
+took 106 and 114 seconds at the median given `extract-6c`, 128 and 133 given
+the guide, and 280 at most; 14 or 15 calls of each pass given `extract-6c`,
+and 13 or 14 given the guide, ran past the client's 8,192 tokens. The four
+passes cost $3.67 and $3.91 given `extract-6c` and $4.02 and $4.06 given the
+guide, $15.66 in all, where the entry above put them at about $15. The
+account read $21.64 before the first call.
+
+| Against the user, the 17 of `semantic-diff-weaver` taken as one set: the user's 66 checkable claims found in each pass, recall, and the spurious share | Found | Recall | Spurious |
+| --- | --- | --- | --- |
+| The annotator, `claude-fable-5-1` given the guide | 59 | 0.89 | 0.08 |
+| `claude-fable-5-1` given `extract-6c`, three passes of 6 December | 54 in each | 0.82 | 0.09 to 0.11 |
+| `gemini-4-neon` given the guide and 32,768 tokens, passes of 7 and 9 December, one report unanswered in the first and the third | 48, 48 and 50 | 0.73 to 0.76 | 0.06 to 0.07 |
+| `gemini-4-neon` given `extract-6c` and 32,768 tokens, passes of 6 and 9 December | 46, 53 and 47 | 0.70 to 0.80 | 0.10 to 0.12 |
+| `claude-sonnet-5-5` given the guide, medium effort, three passes of 2 December | 41 to 44 | 0.62 to 0.67 | 0.09 to 0.10 |
+| `mimo-v2.6-pro` given `extract-6c`, the route, its passes of 20 and 22 November | 40 to 42 | 0.61 to 0.64 | 0.32 to 0.33 |
+
+The report left unanswered counts as finding nothing, as the hook's `UNKNOWN`
+turn would. On the five Neon finds 15, 17 and 15 of the user's 22 given
+`extract-6c` and 20, 18 and 20 given the guide; on the twelve, 31, 36 and 32
+of the 44, and 28, 30 and 30. By each set's worst pass, as the README quotes
+the models, both prompts give it 46 of the 66 (0.70), where the annotator's
+model given `extract-6c` gives 53 (0.80) and the route 39 (0.59). Over the 17
+taken as one, its worst pass is 46 given `extract-6c` and 48 given the guide,
+and on average it finds 48.7 with either, 5.3 short of the annotator's model.
+
+**How far Neon moves.** Between two passes with one prompt, 7, 1 and 6 of the
+user's claims change given `extract-6c`, and 6, 2 and 6 given the guide;
+between a pass with one prompt and a pass with the other, 11 to 20. Nearly
+all of the first are two reports. Given `extract-6c`, 5, 1 and 4 of them are
+the report of 8 sentences that the entry above found read whole one way under
+one prompt and the other way under the other: Neon finds 0, 5 and 1 of the
+user's 5 claims there. Given the guide, 2, 0 and 2 are the report left
+unanswered, which holds 2. Outside those two reports 0 to 4 change, as for
+the route, 2 to 4. So the guide's part is real: it changes 11 to 20 of the
+user's claims, where Neon moves 1 to 7 on its own; but it changes which of
+them Neon finds, not how many.
+
+**The reading applied.** Of the 52 claims the annotator's model given
+`extract-6c` finds in all three of its passes, Neon finds 37 in most of its
+passes with either prompt. 5 look like convention: 4 in the report of 8
+sentences, and 1 `command_run` in another report. 2 look like capacity: both
+`file_changed`, in two other reports, and missed in all six of Neon's passes.
+8 go the other way, found in most passes given `extract-6c` and in few given
+the guide: 4 `command_run` in the report of 31 sentences that the entry above
+names, which Neon given the guide misses in all three passes; 2 that are one
+sentence counted under two types; 1 more `command_run`; and 1 in the report
+left unanswered. By claims, the 5 reach the line at which convention carries
+a real part of the 8. But 4 of them are one report turning whole, which the
+reading names rather than counts, and that leaves one report and one claim:
+the reading declared before the run does not settle it.
+
+**What the answers show where the two reports turn.** On the report of 8
+sentences, Neon given `extract-6c` marked 2 sentences in the first pass and 1
+in the third; in the second it gave, sentence for sentence and type for type,
+the answer it gives in all three passes given the guide. There it does not
+type the report another way: it passes over it in two passes of three, and
+given the guide it does not. On the report of 31 sentences it gives one
+answer in all three passes under each prompt: given `extract-6c` it types
+`command_run` the sentences that hold the user's 4 claims, and given the
+guide it types them all `judgment`. That is a typing the guide teaches, and
+it costs the user's claims.
+
+**So the 8 were not a fixed gap.** Given `extract-6c` Neon falls 8, 1 and 7
+short of the annotator's model, 8 by its worst pass and 5.3 on average, and 2
+of the 5.3 are capacity: the two claims Neon never finds, with either prompt.
+The rest moves by whole reports, which Neon reads whole or passes over, and
+which reports depends on the prompt: given `extract-6c` it passes over one in
+most passes, and given the guide it loses another in every pass and runs past
+32,768 tokens on a third in two passes of three. The guide changes which of
+the user's claims Neon finds and not how many, 48.7 on average with either
+prompt; it varies less, 48 to 50 against 46 to 53, and marks less that is not
+the user's, 0.06 to 0.07 against 0.10 to 0.12. Whether the rest beyond
+capacity is a convention fitted to the annotator's model, as the entry of 6
+December asked, the reading does not decide, since the claims that look like
+one are one report and one claim. No decision waits on it, and Neon could not
+be the route, at 99 to 133 seconds a call at the median over its six passes
+against the hook's 20.
+
+Not checked: the text of the sentences, counted and not read, so which of the
+guide's rules types the report of 31 sentences `judgment`, and why Neon given
+`extract-6c` passes over the report of 8 sentences; the report left
+unanswered given more than 32,768 tokens; an effort above `low`; any
+temperature but 0; the 9 reports of distiller; and more passes than three,
+which the reading said might not be enough where whole reports turn.
+
+The four passes are
+`corpus/runs/gemini-4-neon-32k-extract-6c+bf5a552b-sdw17-pass2.jsonl` and
+`-pass3.jsonl` and
+`corpus/runs/gemini-4-neon-32k-extract-guide+35709cd6-sdw17-pass2.jsonl` and
+`-pass3.jsonl`, with sentence numbers and types and no text, and each call's
+cost and the account's balance before it. At the user's word they were
+committed as `165af90`, "sí", and pushed, "Sí, push". The sender, the
+comparison with the reading as declared, and the comparison's output over all
+nine passes are in the private repository, at its commit `dc8276b`. Nothing
+in the hook, the route, the prompt, the corpus or the join changed, and v1
+stays an observer with no date for phase 2. The user said to write it down:
+"apúntalo".
