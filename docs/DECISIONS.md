@@ -9889,3 +9889,53 @@ again.
 Not checked: the labels are Claude's readings, of which the user read twenty
 of 8 November blind; the tree half of freshness is put back from what each
 turn recorded, as on 20 November; and the 76 come from one project's use.
+
+Later the same day, at the user's word ("Sí, ponla al día"), the private
+decision page was brought up to this entry as its version 29. Its lede now says
+that distiller runs 0.3.9 since 10 December, that the 60 `VERIFIED` labels the
+one-check fallback gave under the route were read by hand and 40 do not hold,
+and that the user chose that the only check count against such claims, never
+for them. A new first section gives this entry: four figures, the 60 labels and
+the 40 that do not hold, the 38 results of other programs and the 2 drafts
+among those, B's 76 labels across the log and the 47 of them that do not hold,
+and the 18 `STALE` verdicts B would make milder; the 60 labels as bars, by what
+their sentence describes; what was read, B replayed over the whole log, the 18
+`STALE` verdicts, and B' with the recommendation; this entry's table by route;
+the change to the join, its tests, the replay through the new join, the commits
+and the ship; and what was not checked. Dated notes for 10 December follow the
+passages the change bears on: the join's limits, which keep their conditions
+while another rule of the join changed the other way; the contrast set, which
+under 0.3.9 ends 6 caught, 5 alike, 1 inverted and 7 missed, the pair
+`linter-for-the-tests` now caught as the route types it too, in its 6 loose
+readings and in 6 of the 9 carried inside a report, which this entry does not
+give; what was measured since 28 November; the replay of 28 November, whose
+figure for dropping the fallback now has this entry's beside it; option (a),
+what changes and what it yields; and the recommendation of 20 November, whose
+advice to keep the fallback is corrected. Claude's recommendation of B' is a
+new box, and a card for 10 December records the reading, the replay, the user's
+choice, the commits `ce3ee00` and `93d7ec1` pushed with CI green, and the ship
+at 22:41 UTC, after a first try with the command Claude gave, which lacked
+`--project`, was refused by `tools/ship.py`'s checks with nothing moved. The
+card also records that the 9 `VERIFIED` labels naming several referents since 8
+December were read at the user's word, and that each names only what happened
+in its turn, so typed referents stay parked; that reading is not in this file.
+The box on distiller's state names 0.3.9 and what the private repository now
+keeps. The page also corrects version 28, which said the scripts of the second
+9 December entry were kept in no repository: that night, at the user's word,
+they were kept in the private repository's `call-combinations/`. Among what the
+page does not check, two new items say where these additions come from and what
+they leave unchecked, and that the private replay now takes the fallback's
+labels away in its base and native joins too; the sources name the readings,
+the replay and `tools/contrast.py`. Distiller's use was counted again up to
+22:49 UTC: 503 turns under `mimo-v2.6-pro` in 43 sessions, 483 answered, 5
+empty and 15 `UNKNOWN`, none since 15:09 UTC on 7 December; the hook a median
+of 3.2 seconds, 6.8 at the 90th percentile and 18.5 at most; 7,562 claims, 65%
+`NOT_CHECKABLE`, 23% `UNSUPPORTED`, 12% `VERIFIED` and 28 `STALE`, with
+`errors.log` still at 166 lines; and C' having taken 59 of the 686 labels the
+old join would have given. The first turn under 0.3.9, at 22:47 UTC, held no
+`suite_passed` claim. Nothing else in this repository changed for it. Its tags
+were checked to close, its ids to be unique and its links to resolve, and it
+uses only classes its styles already define; its script, unchanged, was checked
+to parse under node; and the published file read back to equal the local copy.
+The page was not seen rendered. The user said to record it here: "Sí,
+regístrala".
