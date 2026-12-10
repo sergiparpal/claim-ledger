@@ -53,7 +53,8 @@ the log holds, and recall, matched by sentence and type, does not see it.
 match a pattern the readings of 19 and 20 November 2026 found behind verdicts
 that do not hold (docs/DECISIONS.md). `fallback`: a `suite_passed` naming no
 check, so verified through the one-check fallback on whatever check the session
-ran. `earlier`: decided by a record of an earlier turn, which is how a plan's
+ran; since 0.3.9, of 10 December 2026, that check counts against such a claim,
+never for it, so `fallback` finds only claims an older join recorded. `earlier`: decided by a record of an earlier turn, which is how a plan's
 steps read as verified. R-6 admitted such a record until 0.3.7, of 28 November
 2026; since then the join makes such a claim `UNSUPPORTED`, so `earlier` finds
 only claims an older join recorded, and on those, the labels 0.3.7 takes away.
@@ -70,8 +71,8 @@ whichever of them it names. `later-pass`: the record that decided passed while
 another the referents reach, anywhere in the log before it, failed. That is as
 much as the log can show of a claim that tells of a failure and rests on a
 later pass; whether the sentence tells of one is a reading's to say.
-`fallback` or `earlier` is the count that stands for the patterns, and on
-claims 0.3.7 recorded, `fallback` alone; `alias` is shown beside it, since of
+`fallback` or `earlier` is the count that stands for the patterns, on claims
+0.3.7 and 0.3.8 recorded `fallback` alone, and on claims 0.3.9 records neither; `alias` is shown beside it, since of
 the 17 claims read by hand that it flagged and the other two did not, 1 did not
 hold. `other-run` and `later-pass` are shown beside it too, and are lists to
 read rather than counts: on the route of 20 November 2026, `other-run` flags 30

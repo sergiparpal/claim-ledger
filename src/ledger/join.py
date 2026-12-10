@@ -5,7 +5,7 @@ the lookup is the one table below: data, not branching. What the code around
 it does is decide which record the claim is about and what state that record
 is in, and both of those refuse to guess.
 
-Three rules keep the join from manufacturing a verification:
+Four rules keep the join from manufacturing a verification:
 
 - A referent that names something and resolves to nothing is UNSUPPORTED. It
   never falls back to the session's only check, because "the migration script"
@@ -25,6 +25,15 @@ Three rules keep the join from manufacturing a verification:
   records hold a `git commit`, may rest on an earlier write, since committing
   that write is what such a claim says. The rule is a state of the evidence,
   EARLIER, so the table below still decides every verdict.
+- A check the claim does not name counts against it, never for it. A
+  `suite_passed` claim that names no check at all is read against the
+  session's only check, when the session used exactly one, and that check can
+  still find the claim stale, contradicted or unknown; but where it would
+  verify the claim, the claim is UNSUPPORTED. Read by hand in distiller, most
+  of the VERIFIED labels it gave did not hold: results of other programs, a
+  script, a CI run, a commit's hook, verified on a check that says nothing of
+  them. The rule is a state of the evidence, UNNAMED, so the table below still
+  decides every verdict.
 
 The second test reads the working tree, so it reads what a person would call
 the project: not .git, not the ledger's own writing, and nothing git ignores.
@@ -54,8 +63,11 @@ UNKNOWN = "UNKNOWN"
 
 #: What the log says about the evidence a claim points at. EARLIER is a record
 #: that would verify the claim, from an earlier turn than the report's (R-6).
+#: UNNAMED is the session's only check, which would verify a suite claim that
+#: names no check at all.
 NONE, OK, OUTDATED, FAILED, UNCLEAR = "none", "ok", "outdated", "failed", "unclear"
 EARLIER = "earlier"
+UNNAMED = "unnamed"
 
 #: The whole mapping from claim type and evidence state to verdict (R-21).
 VERDICT_TABLE: Mapping[tuple[str, str], str] = {
@@ -65,6 +77,7 @@ VERDICT_TABLE: Mapping[tuple[str, str], str] = {
     ("suite_passed", FAILED): CONTRADICTED,
     ("suite_passed", UNCLEAR): UNKNOWN,
     ("suite_passed", EARLIER): UNSUPPORTED,
+    ("suite_passed", UNNAMED): UNSUPPORTED,
     ("command_run", NONE): UNSUPPORTED,
     ("command_run", OK): VERIFIED,      # it ran; the outcome travels in the scope
     ("command_run", FAILED): VERIFIED,
@@ -83,6 +96,11 @@ VERDICT_TABLE: Mapping[tuple[str, str], str] = {
 #: after that record's own scope. The appendix shows it in place of "no matching
 #: command in this session", which would then be untrue.
 EARLIER_NOTE = "from an earlier turn, which counts against a claim, never for it (R-6)"
+
+#: What an UNSUPPORTED suite claim that names no check says when the session's
+#: only check would verify it, after that check's own scope.
+UNNAMED_NOTE = ("the session's only check, not named by the claim, "
+                "which counts against it, never for it")
 
 
 @dataclass(frozen=True)
@@ -215,7 +233,11 @@ def _suite(claim, entries, cfg, tree):
     if outcome != "ok":
         return entry, FAILED if outcome == "failed" else UNCLEAR, None
     stale_because = _stale_because(entry, entries, cfg, tree)
-    return entry, (OUTDATED if stale_because else OK), stale_because
+    if stale_because:
+        return entry, OUTDATED, stale_because
+    if not named:                        # it counts against such a claim, never for it
+        return entry, UNNAMED, UNNAMED_NOTE
+    return entry, OK, None
 
 
 def _command(claim, entries):

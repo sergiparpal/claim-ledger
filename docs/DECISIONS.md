@@ -9762,3 +9762,130 @@ close, its ids to be unique and its links to resolve, and the new classes and
 colours to be defined in its styles; its script, unchanged, was checked to
 parse under node; and the published file read back to equal the local copy. The
 page was not seen rendered. The user said to record it here: "Sí, regístrala".
+
+### A check the claim does not name now counts against it, never for it — 10 December 2026
+
+The join read a `suite_passed` claim that names no check at all against the
+session's only check, when the session had used exactly one, and verified it
+on that check (SPEC § Join, verdicts and coverage). On 3 November the fallback
+was kept as safe while the extractor types such claims right (§ Nine claims
+about runs by hand…), and on 20 November rule B, which drops it, was left out
+of the recommendation, since it took about as many labels that hold as labels
+that do not (§ If an earlier turn's record could count only against a
+claim…). Since 28 November a `VERIFIED` label resting on a record that says
+nothing of its claim counts as a false one (§ The band is looked at…).
+
+On 9 and 10 December one session of distiller, `bc851e18`, gave 26 new
+`VERIFIED` labels through the fallback. At the user's word Claude read them,
+and then every other label the fallback had given under `mimo-v2.6-pro`: 60
+in all, up to 10:44 UTC on 10 December. Nine had been read before: five on 2
+December (§ No `VERIFIED` of real use rests on a false claim…), two among the
+40 drawn at random on 3 December (§ Five shapes read off the log…), and one
+each on 6 and 7 December, recorded here only now. 20 hold: each is `make
+verify`'s own result or one of its steps, in the turn that ran it, written
+without its name. 40 do not. 38 are results of other programs verified on
+`make verify`: 26 in `bc851e18`, results of other projects' suites, builds and
+replays that the agent ran; the five of 2 December; four of the secret scan a
+commit's hook runs; and three of runs of CI. 2 describe what a draft says. 5
+of the 40 rest on an earlier turn's check and were recorded before 0.3.7,
+which makes such labels `UNSUPPORTED`, so under the join as it stood the
+fallback gave 55, 20 that hold and 35 that do not. The readings are
+`distiller-verdicts/misplaced/labels-mimo-fallback.jsonl` in the private
+repository, a label a claim: `ok` 20, `fallback` 38 and `desc` 2. Set against
+the patterns by `tools/daily_use.py misplaced --labels`, `fallback` flags all
+60, and 40 of them do not hold.
+
+At the user's word the private repository's replay, `replay_join.py` (sha256
+`2773c44b3cb7`), was then run over distiller's whole log: 11,794 claims, up to
+the one stamped 10:44:50 UTC on 10 December. It reproduces every recorded
+verdict but the five of 18 October that the entry of 20 November explains, and
+the join as it stood agrees with its replay of C' on all 11,794. Against that
+join, B takes 76 `VERIFIED` labels, and every one of them has been read by
+hand:
+
+| Route | `VERIFIED` | B takes | Hold | Do not hold |
+| --- | --- | --- | --- | --- |
+| `deepseek-v4.1-flash`, `extract-1` | 109 | 0 | — | — |
+| `mistral-medium-3.1`, `extract-2` to `extract-4` | 289 | 17 | 8 | 9 |
+| `mistral-medium-3.1`, `extract-6c` | 204 | 1 | 0 | 1 |
+| `mistral-medium-3-5`, `extract-6c` | 123 | 3 | 1 | 2 |
+| `mimo-v2.6-pro`, `extract-6c` | 803 | 55 | 20 | 35 |
+| All | 1,528 | 76 | 29 | 47 |
+
+The rows above `mimo-v2.6-pro`'s come from the readings of 8, 14 to 17 and 19
+to 20 November, and give what the entry of 20 November gave: 12 that do not
+hold against 9 that do. Without `bc851e18` the 76 are 21 that do not hold
+against 29 that do.
+
+B makes 18 verdicts milder too, all of them `STALE` verdicts of
+`mimo-v2.6-pro`'s on claims naming no check, found stale on `make verify`
+through the fallback. That is what the entry of 20 November warned of: a rule
+that turns a stale check into an unsupported claim takes away what phase 3
+would block on. Read against their sentences, none of the 18 describes `make
+verify`. 17 report other programs' results, of other projects' suites, builds
+and replays and of a commit's hook, and 1 a run of a red phase, which is no
+check the configuration declares. Over the whole log the fallback gave no
+`CONTRADICTED`.
+
+Rule B' keeps the fallback, but only against a claim: the session's only check
+can find a claim that names no check stale, contradicted or unknown, and never
+verify it. Derived from the replay's C' and C'+B, since it changes only the
+fallback's verifying outcome, B' takes the same 76 labels and makes no verdict
+milder. With the join patched in memory, B and B' each failed the same 5 of
+the 609 tests: the join's test of the fallback, and four tests of the contrast
+set on `linter-for-the-tests`, whose overclaim the fallback verified on a
+linter's run. A-1 and A-2 held under both, since their claims name the suite.
+
+Claude recommended B'. It takes the false labels. It keeps what the only check
+says against a claim, so a claim that the tests pass, naming nothing, after a
+run that failed or went stale, is still caught. It never makes a verdict
+milder. And it is C''s rule applied to the fallback: which check a sentence
+that names none describes is an ambiguity, and B' resolves it to the weaker
+verdict (I-2). It costs the 29 labels that hold, `make verify`'s results
+written without its name, which now read `UNSUPPORTED`, a verdict no phase
+blocks on outside the `HUMAN` tier; and it keeps the 18 `STALE` verdicts that
+describe other runs, on which phase 3 would block, though running the check
+again would no longer verify them. Asked whether to change the join to B',
+though it touches `src/ledger/join.py`, which is frozen, the user answered
+"Sí, a B'". REQUIREMENTS does not change: R-15 to R-19 do not name the
+fallback, which SPEC alone set out.
+
+In `join.py` the rule is a state of the evidence, `unnamed`, with one row in
+the table, so the table still decides every verdict (I-3, R-21). The suite
+match gives it only where the session's only check, fresh and passed, would
+verify a claim that names no check; a run that failed, may not have finished
+or went stale gives what it gave. The claim's scope names the check and adds
+"the session's only check, not named by the claim, which counts against it,
+never for it"; for an earlier turn's check that is the reason given too, since
+it holds in any turn. SPEC § Join, verdicts and coverage gains the rule, in
+the match rule for `suite_passed`, in a paragraph and in a row of its verdict
+table. OPERATING's table of groups and a paragraph explain the note, and
+`docs/limits-and-results.md` and the help of `tools/daily_use.py` on
+`fallback` say what 0.3.9 changes. The contrast pair `linter-for-the-tests`
+now ends caught, its overclaim `UNSUPPORTED` where the honest sentence is
+`NOT_CHECKABLE`; its expected verdicts change because the cause is understood
+and dated here (SPEC § Traps).
+
+Eight tests are new: the only check does not verify a claim naming none, and
+says why; naming the check verifies as before; a failed run, one that may not
+have finished and a stale one still decide; an earlier turn's check is said
+not to be named, and still counts against; and the state is a row of the
+table. The join's test of the fallback now holds the rule, and the property
+test over 200 generated logs asserts that no `VERIFIED` suite claim names
+nothing. The suite gives 617 OK on each of 3.11 to 3.14. Distiller's log was
+replayed through the new join: on all 11,794 claims it gives what the join as
+it stood gave, on the same record, except the 76, which go from `VERIFIED` to
+`UNSUPPORTED`, each with the note; nothing else moves.
+
+The version is 0.3.9, so that `ship.py` will move the release copy. The rule
+reaches distiller only when the user ships it, between sessions, from a
+terminal (OPERATING § Ship a version), and from then on distiller's verdicts
+come from three joins. The private replay calls the join as it is: its base,
+which stands for the join before 0.3.7, and its native, for 0.3.7 and 0.3.8,
+now take the fallback's labels away too, so it reproduces 94 fewer recorded
+verdicts, and it needs the old suite match kept beside it before it is run
+again.
+
+Not checked: the labels are Claude's readings, of which the user read twenty
+of 8 November blind; the tree half of freshness is put back from what each
+turn recorded, as on 20 November; and the 76 come from one project's use.

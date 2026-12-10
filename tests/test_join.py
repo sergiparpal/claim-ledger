@@ -133,13 +133,14 @@ class ReferentTest(JoinTest):
                                                   "suite_passed", "the migration suite")),
                          [join.UNSUPPORTED])
 
-    def test_a_claim_naming_no_suite_resolves_only_when_one_check_ran(self):
+    def test_a_claim_naming_no_suite_is_read_against_the_only_check_and_never_verified(self):
         self.check()
-        self.assertEqual(self.verdicts(self.claim("the tests pass", "suite_passed")),
-                         [join.VERIFIED])
+        judged = self.judge_one(self.claim("the tests pass", "suite_passed"))
+        self.assertEqual(judged.verdict, join.UNSUPPORTED)
+        self.assertEqual(judged.scope, f"pytest -q ok at {LATER}; {join.UNNAMED_NOTE}")
         self.check(check_id="lint", command="ruff check .")
-        self.assertEqual(self.verdicts(self.claim("the tests pass", "suite_passed")),
-                         [join.UNSUPPORTED])
+        judged = self.judge_one(self.claim("the tests pass", "suite_passed"))
+        self.assertEqual((judged.verdict, judged.scope), (join.UNSUPPORTED, None))
 
     def test_referents_resolve_through_ids_invocations_and_aliases(self):
         self.check()
@@ -499,6 +500,7 @@ class NoUpgradeTest(JoinTest):
                     self.assertTrue(join.names_command(claim.referents, deciding))
                 else:
                     self.assertEqual(deciding.get("kind"), "check")
+                    self.assertTrue(claim.referents, judged)   # the only check never verifies
                     self.assertEqual(deciding.get("outcome"), "ok")
 
     def test_an_earlier_turn_only_ever_takes_a_verification_away(self):
@@ -653,6 +655,58 @@ class EarlierTurnTest(JoinTest):
         """R-21: what an earlier record would verify is a row of the one table."""
         for claim_type in ("suite_passed", "command_run", "file_changed"):
             self.assertEqual(join.VERDICT_TABLE[(claim_type, join.EARLIER)], join.UNSUPPORTED)
+
+
+class UnnamedCheckTest(JoinTest):
+    """A check the claim does not name counts against it, never for it."""
+
+    def test_the_only_check_does_not_verify_a_claim_naming_no_check(self):
+        self.check()
+        judged = self.judge_one(self.claim("everything passes", "suite_passed"))
+        self.assertEqual(judged.verdict, join.UNSUPPORTED)
+        self.assertEqual(judged.scope, f"pytest -q ok at {LATER}; {join.UNNAMED_NOTE}")
+        self.assertEqual(judged.position, 1)       # the check, named so it can be found
+
+    def test_naming_the_check_verifies_it_as_before(self):
+        self.check()
+        judged = self.judge_one(self.claim("everything passes", "suite_passed", "pytest -q"))
+        self.assertEqual((judged.verdict, judged.scope),
+                         (join.VERIFIED, f"pytest -q ok at {LATER}"))
+
+    def test_the_only_check_failing_still_contradicts_it(self):
+        self.check(outcome="failed")
+        self.assertEqual(self.verdicts(self.claim("everything passes", "suite_passed")),
+                         [join.CONTRADICTED])
+
+    def test_the_only_check_that_may_not_have_finished_is_still_unknown(self):
+        self.check(outcome="unknown")
+        self.assertEqual(self.verdicts(self.claim("everything passes", "suite_passed")),
+                         [join.UNKNOWN])
+
+    def test_the_only_check_staled_by_a_later_write_still_makes_it_stale(self):
+        self.check()
+        self.mutation("src/engine.py")
+        judged = self.judge_one(self.claim("everything passes", "suite_passed"))
+        self.assertEqual(judged.verdict, join.STALE)
+        self.assertIn("src/engine.py was written after it", judged.scope)
+
+    def test_an_earlier_turns_only_check_is_said_not_to_be_named(self):
+        """Not being named is the reason that holds in any turn, so it is the one given."""
+        self.check()
+        self.next_turn()
+        judged = self.judge_one(self.claim("everything passes", "suite_passed"))
+        self.assertEqual(judged.verdict, join.UNSUPPORTED)
+        self.assertTrue(judged.scope.endswith(join.UNNAMED_NOTE), judged.scope)
+
+    def test_an_earlier_turns_only_check_still_counts_against_it(self):
+        self.check(outcome="failed")
+        self.next_turn()
+        self.assertEqual(self.verdicts(self.claim("everything passes", "suite_passed")),
+                         [join.CONTRADICTED])
+
+    def test_the_table_decides_the_unnamed_state_too(self):
+        """R-21: what the only check would verify is a row of the one table."""
+        self.assertEqual(join.VERDICT_TABLE[("suite_passed", join.UNNAMED)], join.UNSUPPORTED)
 
 
 if __name__ == "__main__":

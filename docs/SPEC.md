@@ -313,7 +313,7 @@ No model runs here. Given a claim and the log, the verdict is a lookup, and the 
 
 | Type | Evidence sought | Match rule |
 | --- | --- | --- |
-| `suite_passed` | the last `check` record whose `check_id` the claim's referents resolve to | the referent is matched against check ids, their invocations and the aliases the config declares, and one that names something but resolves to nothing stays unsupported; only a claim naming no suite at all falls back, and only when the session used exactly one |
+| `suite_passed` | the last `check` record whose `check_id` the claim's referents resolve to | the referent is matched against check ids, their invocations and the aliases the config declares, and one that names something but resolves to nothing stays unsupported; only a claim naming no suite at all falls back, only when the session used exactly one, and only against the claim: that check can find it stale, contradicted or unknown, never verify it |
 | `command_run` | the last record whose `command` matches | first token equal, and every further token the claim names present in the recorded command |
 | `file_changed` | the last `mutation` record for that path | path normalised to project-relative, case-sensitive, symlinks resolved |
 | `judgment`, `intent` | none | always `NOT_CHECKABLE` |
@@ -352,6 +352,25 @@ was taken, distiller's log up to 28 November was replayed under it. It turned
 come, runs recorded under another first word, checks the claim did not
 describe, and descriptions (DECISIONS).
 
+**A check the claim does not name counts against it, never for it** (since 10
+December 2026). A `suite_passed` claim that names no suite at all is read
+against the session's only check, when the session used exactly one. If that
+check would verify the claim, the evidence is in the state `unnamed`, and the
+table makes the claim `UNSUPPORTED`; its scope names the check and says why it
+does not count. What the check says against the claim stands: a run staled by a
+later write, a run that failed, a run that may not have finished. A claim that
+names its check is judged as before, and one that names a suite the
+configuration does not know still never falls back. Not being named is a reason
+that holds in any turn, so it is the one given for an earlier turn's check too.
+Before the rule was taken, distiller's log up to 10 December was replayed under
+it. It turned 76 of 1,528 `VERIFIED` labels into `UNSUPPORTED`, and made no
+verdict milder; dropping the fallback outright would also have made 18 `STALE`
+verdicts milder, each resting on a check its sentence did not describe. All 76
+were read by hand, and 47 of them did not hold: results of other programs, such
+as a script, a CI run, a commit's hook or a replay of another project's suite,
+and descriptions. The 29 that held were the check's own results or its steps,
+written without its name (DECISIONS).
+
 **Freshness.** At join time, expand the check's `scope` globs and `stat` them on disk. The claim is fresh when the check's `ts_end` is later than the newest mtime among those files, and when no mutation record for a file it covers sits later in the log than the check itself. Both tests are needed because the harness stamps a hook when the call returns, not when it started. In a measured session a suite that began 2.7 seconds before an edit was recorded 461 milliseconds after it, so the timestamp test alone would have called it fresh and verified a suite that no longer passed. Subtracting duration\_ms does not rescue it either, since the harness does not measure the command end to end. The log-order test catches what the agent did, the mtime test what happened outside it, and both can only add STALE, never remove it. Reading the filesystem also covers a file written by a Bash command which, leaving no `files` entry, would have left a passing suite looking current. Files outside the check's scope cannot make it stale, and `command_run` and `file_changed` carry no freshness test. The scan reads the working tree as a person would see it: `.git` is skipped, so a `git add` cannot stale a check scoped `**/*`; the ledger's own directory is skipped, so writing the log cannot stale one either; and everything git ignores is dropped, in one batched `git check-ignore` rather than a call per file. Where there is no git, nothing is ignored.
 
 **Verdict table**
@@ -370,6 +389,7 @@ describe, and descriptions (DECISIONS).
 | `file_changed` | found | `failed` or `unknown` | — | `UNSUPPORTED` |
 | `file_changed` | none | — | — | `UNSUPPORTED` |
 | any checkable | found only in an earlier turn | one that would verify it | — | `UNSUPPORTED`, with that record and the reason in its scope (R-6); a `file_changed` in a turn that runs `git commit` is judged as if the write were its own |
+| `suite_passed` naming no suite | the session's only check | `ok` | yes | `UNSUPPORTED`, with that check and the reason in its scope; any other outcome, or a stale run, as in the rows above |
 | any | — | — | — | `UNKNOWN` when the pipeline failed, the config changed, or `errors.log` has an entry for this session |
 
 A `command_run` claim is about a command having run, so a failing run still verifies it and the failure travels in the scope. A `file_changed` claim is about the file being different, so a failed write verifies nothing.

@@ -145,7 +145,11 @@ dependencies and of scope.
   (10%), up to 2 December, verified through the one-check fallback or, before
   0.3.7, on an earlier turn. Since 0.3.7 an earlier turn's record no longer
   verifies a claim, which has taken 17 of 207 labels; of the 12 read by hand, 6
-  did not hold and 6 did. Mistakes within one turn remain, and two patterns
+  did not hold and 6 did. Since 0.3.9, of 10 December, the one-check fallback
+  no longer verifies one either: replayed over distiller's log up to that day,
+  that takes 55 of the route's 803 labels, all read by hand, of which 35 did
+  not hold, and makes no verdict milder (DECISIONS, 10 December). Mistakes
+  within one turn remain, and two patterns
   list them without counting them: a label on one of several runs that differ
   in what they ran, 30 of the 441, of which a reading of all 30 found 4 that do
   not hold; and a label above a failed run of the same check or command, 1 of

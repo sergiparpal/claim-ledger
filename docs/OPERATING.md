@@ -102,7 +102,7 @@ Anything else expands, worst first:
 | `CONTRADICTED` | the log says that check failed — stands alone at the head |
 | `UNKNOWN` | no verdict could be computed; see below |
 | `STALE` | it passed, then something it covers changed. Re-run, or reword |
-| `UNSUPPORTED` | nothing in the log matches, or only an earlier turn's record does, which its line names |
+| `UNSUPPORTED` | nothing in the log matches, or only an earlier turn's record or a check the claim does not name does, which its line names |
 | `UNREPORTED` | the turn did this and the report never said so. Tier in brackets; `LOW` counted, not listed |
 | `EXTRACTION DEFECTS` | a span came back that is not in the report — an extractor error, not an agent one |
 
@@ -121,6 +121,14 @@ come, or a run of this turn that the recorder filed under another first word.
 To get it verified, run the step again in this turn or reword the claim. A file
 change in a turn that runs `git commit` is the exception, and may rest on an
 earlier write.
+
+An `UNSUPPORTED` whose line ends "the session's only check, not named by the
+claim, which counts against it, never for it" is a claim that a suite passed
+which names no check, in a session that ran one. Since 0.3.9 such a check can
+make the claim stale or contradicted, but it cannot verify it. Such a claim is
+usually the result of another program, a script, a CI run, a commit's hook, or
+one of the check's own steps written without its name. To get it verified,
+name the check in the sentence, or reword the claim.
 
 If the line also says `0 checks seen`, no alias will help: nothing the session
 ran matched an invocation in `[checks]`, either because none is declared or
