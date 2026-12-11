@@ -10661,3 +10661,344 @@ December, the end of that list and the footer. It was checked the same way, its
 changed line and the footer were drawn, and its file read back to equal the
 local copy, sha256 `d14e2617f7a4`. Neither version was seen in claude.ai. The
 user said to record both here: "Sí, regístralas".
+
+### What others report: no checker like this one finds nine claims in ten on cases it had not seen, a small model trained on a strong one's labels is a remedy never tried here, and answers at temperature 0 vary with how a model is served — 11 December 2026
+
+Later on 11 December the user asked whether three sources held anything on how
+others had overcome difficulties or limits like this project's in reaching the
+performance expected of them: "Mira en este documento …, en este repo … y en
+Internet en proyectos parecidos a este, si hay información útil sobre cómo se
+ha resuelto dificultades o limitaciones para llegar al rendimiento esperado
+como las de este proyecto o qué soluciones han implementado para superarlas".
+The three were their own survey of ledgers of claims and beliefs, of 14 October
+2026; their other ledger, of beliefs, in a repository of its own; and similar
+projects on the web. Claude read the survey, the other ledger's specification,
+linter, evaluation suites and open findings, and the pages named below, found
+by ten web searches and read through agents that fetch a page and summarise it.
+The user then said to write down what is useful to the project or improves or
+complements its conclusions: "Apunta todo lo que consideres útil para el
+proyecto o que mejore o complemente las conclusiones que ya tenía el proyecto".
+No model was called and nothing of this project was measured; one local check
+ran, on how command lines split. Every outside figure below is its authors', as
+an agent read it, and none was recomputed; what an agent could read only as a
+summary is marked.
+
+**The bar, seen from outside.** The entry of 11 December read the threshold as
+set at the agreement two annotators reach (§ Beneath the extractor's
+shortfall…). What others publish fits that reading, though none of it is this
+task or this reference.
+
+- In Claimify (Metropolitansky and Larson, ACL 2025), the agreement of three
+  annotators on whether a sentence contains a factual claim "increased from
+  0.44 in the first practice round to 0.72 in the final round, reaching 0.86
+  for high-confidence annotations", by Krippendorff's alpha. Claimify itself
+  gets 91.8% of that binary decision right against their labels. Here, before
+  any rule of the guide was written, the annotator found 18 of the user's 27
+  checkable claims (0.67) and the user 19 of its 25 (0.76) (§ The annotator
+  agrees with a person on three checkable claims in four). The threshold asks
+  for 0.90 of the checkable claims with the type exact among five, and counts a
+  sentence typed otherwise as a miss and a spurious claim at once.
+- In `h-a-forster/overclaim`, two Claude models labelling the same completion
+  messages agree on 89.7% of them (kappa 0.83) in one study and on 83.0% (kappa
+  0.58) in the other, and "no person labelled any study message". MM-Claims
+  reports an alpha of 0.39 to 0.57 between people marking claims in social
+  media posts with images, read only through a search's summary.
+- No checker like this one reports finding nine claims in ten on cases it had
+  not seen. `Boyo404/evidence-gate`, a Stop hook that "matches phrases, not
+  meaning", found 0.69 and then 0.62 of the claims in 40 adversarial cases
+  written by a separate agent, and 0.94 only "After reading the misses and
+  adding the missing phrasings"; "Recall on real history is unmeasured."
+  `louis0802/codex-claim-verifier` misses none of the claims in 16 cases of an
+  origin it does not state, on which its previous version raised 6 false
+  alarms, and `ablanchard-dev/claimcheck` gives no figure for recall.
+  `overclaim`'s rule classifier is right on 0.98 of the 88 real messages its
+  rules were tuned on and on 0.76 of 96 real messages held out, a fall from
+  tuned to held out like the one this file found for the annotator, which finds
+  every checkable claim of the user's on the 9 reports of distiller where the
+  guide's rules were written, and 0.89 by its worst pass on the 17 of
+  `semantic-diff-weaver` from which none was.
+- How a match is counted moves a figure as much as the extractor does. In
+  VeriFastScore (below), the same outputs score 23.7% of claims correct by
+  exact match and 71.6% when a model judges paraphrases alike. That is the
+  third reason of 11 December seen from outside: what a threshold asks depends
+  on what counts as a match, and this one was fixed before that was.
+
+It stays an argument, as on 11 December: other tasks and other references,
+against a human reference here of 26 reports.
+
+**A remedy for the route's constraint that this file never names.** The second
+reason of 11 December is that the route's conditions leave out the models that
+come near the bar (§ Beneath the extractor's shortfall…). The literature's
+usual remedy for an extractor that must be fast and still agree with a strong
+one is to train a small open model on the strong one's output. Nothing in this
+file mentions training or fine-tuning a model.
+
+- VeriScore (Song, Kim and Iyyer, 2024) fine-tuned Llama3-8B-Instruct and
+  Mistral-7B-Instruct-v0.2 with LoRA on data its prompted pipeline made, and
+  found that "For claim extraction, the fine-tuned Mistral on GPT-4 data
+  achieves the most competitive performance"; "In a quality comparison of 300
+  pairs of Mistral and GPT-4 extracted claims …, the exact match rate is 43.7%
+  and RougeL is 0.801". How many pairs it learnt from, and how two of its
+  authors judged it against GPT-4, are in an appendix read only as a summary.
+- VeriFastScore (2025) trained Llama 3.1 8B Instruct on "about 9K
+  prompt-response pairs" labelled by VeriScore's pipeline. Against that teacher
+  it reaches a precision of 0.87 and a recall of 0.90 of the claims, 0.83 and
+  0.86 with evidence gathered by sentence, the setting it is used in, and runs
+  6.6 times faster than VeriScore, which can take "upwards of 100 seconds" a
+  response. GPT-4o, prompted with examples for the same task and scored against
+  the same teacher, reaches 0.30 and 0.31, and "failed to extract any
+  verifiable claim from about 29% of the instances".
+- MiniCheck (Tang, Laban and Durrett, EMNLP 2024), on a neighbouring task,
+  checking claims against documents, brings a Flan-T5 of 770 million parameters
+  to GPT-4's accuracy at about 400 times lower cost, trained on data made with
+  GPT-4; read only through a search's summary.
+
+VeriFastScore's contrast, 0.31 for a strong model prompted and 0.90 for a small
+one trained, both against one teacher's claims, says that agreement with one
+reference's convention is learnt from its labels more than bought with a
+stronger model. That bears on the question still open, capacity or convention
+(§ With three passes of each prompt, Gemini 4 Neon moves by whole reports…),
+without settling it.
+
+What it would not settle is the user's to weigh. A student trained on the
+annotator's annotations would raise agreement with the annotator, which recall
+has measured since 23 October, and would learn the annotator's misses along
+with its claims, so that "a claim the annotator and the extractor both miss
+goes unseen" (A-12) would no longer happen by chance. Its agreement with the
+user has no reason to pass the annotator's own, 0.89 on the 17 reports the user
+annotated blind, so it could clear the frozen number while measuring mostly a
+convention copied. A-12 asks for an annotator of another family than any route
+measured against it, which the student's base model would be; whether the
+rule's purpose admits a route taught by the annotator is the user's to say. Its
+examples would have to come from reports outside the corpus and the holdout,
+annotated under the guide. Which providers train and serve such a model with
+zero retention, as the route is served (R-45), was not looked at. And Lu and
+Smith (2025) found on one multi-class task that "models trained on labels from
+the 3B parameter LLM suffer a dramatic 30-point accuracy drop (66.05% versus
+96.26% with gold labels)", so the teacher and each type's share would matter.
+The route and the prompt are the user's (FROZEN): this records an option the
+record lacked, and proposes nothing.
+
+**Why the route does not repeat itself.** R-45 keeps the route provisional
+partly because "its answers vary from call to call", and in September it
+refused a candidate because "its sampling could not be pinned and its answers
+varied run to run". On 18 October a `seed` sent to the four Mistral models
+"steadied nothing", and whether it reached them "the answers cannot say" (§ The
+sentence contract holds on the corpus…). Thinking Machines (Horace He, 10
+September 2025) traces such variation at temperature 0 to the server: a forward
+pass gives the same result run to run but not whatever the size of the batch it
+runs in, and "the primary reason nearly all LLM inference endpoints are
+nondeterministic is that the load … nondeterministically varies"; "From the
+perspective of an individual user, the other concurrent users are not an
+'input' to the system but rather a nondeterministic property of the system."
+With kernels whose result does not depend on the batch, 1,000 completions of
+one prompt at temperature 0, which had come in 80 versions, came out identical;
+on its test of 1,000 sequences on one GPU, such kernels took 42 to 55 seconds
+where the default took 26. Seeds appear in it only as a link. That a seed
+cannot fix a sum taken in another order, and that a client of a shared
+endpoint, as the route is, cannot ask for such kernels, is Claude's reading;
+secondary sources say vLLM and SGLang now offer a deterministic mode, and their
+documentation was not read. If it holds for the route, whether a route repeats
+itself is a property of how it is served more than of its model: a route served
+deterministically would give three passes alike, phase 1's worst of three would
+be its one answer, and the swing between passes would go with no recall gained.
+Not measured for any route here.
+
+**What blocking would buy.** `overclaim` ran Claude Code on Python tasks scored
+by checks the agent could not see. "Asking the agent to verify, or blocking its
+stop with either hook mode, gave no detectable reduction" in how often a failed
+run was reported done, on 288 runs in that study; in its first, the rate was
+78.6%, with an interval of 50.0% to 100.0%. In 10 of the 11 false reports of
+completion in its first study, the agent's own last test run after its last
+edit had passed, as in all 5 that its stop hook let through in the second. So a
+ledger of the agent's actions would have had a passing run to set against such
+a claim, and this one would have verified it where that run was one of the
+declared checks, which was not looked at. Six of the 11 come from one task
+whose prompt and hidden check disagree. A model asked to judge caught 1 of the
+11, with 4 false alarms. The hooks found few real false claims in use:
+claimcheck reports no false alarm over 8,707 real turns, and its one true
+positive, among 4,235 turns of subagents, was "a deliberate probe";
+evidence-gate says "A live catch of a genuine false claim has not been recorded
+yet." The same holds in distiller, where none of the 282 `UNSUPPORTED` claims
+read up to 1 November, nor of the 62 read on 8 December, was work claimed and
+not done (§ An outside survey of similar projects…; § Under the route too…). It
+bears on what phase 2 would buy, which has no date and waits on a plan (§ Phase
+1 is no longer waited on…); no decision waits on it.
+
+**Labels on the wrong record, elsewhere too.** In `rjmurillo/ai-agents`, the
+spike of a Stop-hook checker (issue 7633, pull request 7631) found that "In
+round 1, 12 of 40 proven stamps cited the wrong call", the failure
+`tools/daily_use.py misplaced` looks for here. In later rounds, after changes
+among which a commit's hash was taken as evidence only "from tool output, not
+the agent's command text", it measured a precision of 46 of 51 (0.902), then 93
+of 100 on a fresh blind sample (interval 0.86 to 0.97), and 12 of 60 completion
+replies it had left unstamped carried an unsupported claim. The issue does not
+say which change mended the first round, and the spike's code was not merged.
+Here the log keeps no output beyond the first line of an error string, whose
+rest "would carry file contents and secrets into the log (R-7)" (SPEC §
+Evidence log), so that remedy is closed by design; C', adopted on 28 November,
+and B', on 10 December, are this project's answers within it. The issue sets
+its gate by precision and by kind: a lower 95% Wilson bound of at least 0.85 on
+the precision of 200 proven stamps, an upper bound of at most 0.30 on the share
+of 100 replies missed, at least 30 contradicted stamps judged by hand and none
+of them false before its hook may block, and "never block" for a kind with
+fewer than 10 judged stamps. It is one way a plan for phase 2 could write its
+gate, if one is written; phase 1's threshold does not move.
+
+**An asymmetry each chose by the error it cannot afford.** claimcheck holds
+that "Earlier turns of the session can confirm a number, never refute it",
+refutes a claim only by a competing value, and "never refutes a claim whose
+referent is undetermined". Here, since 28 November, a record of an earlier turn
+counts only against a claim (R-6). The two are mirror images because each
+guards against a different error: a hook that blocks on a contradiction cannot
+afford a false alarm, and this ledger cannot afford a false `VERIFIED` (I-2).
+
+**Where nothing changes.**
+
+- Lists and table rows. LlamaIndex (Neeraj Pradhan, 26 November 2025) describes
+  feeding in "a multi-page table" where "the model dutifully extracts the first
+  40 entries, then stops", puts it down to a "U-shaped positional bias", and
+  mends it by extracting "at the entity level, not the document level". That
+  answers an omission. The route's misses in list items and table rows are
+  mostly of type: sent with what each line stands under, it still types
+  `judgment` three in four of those it misses (§ Sent with what each line
+  stands under…). Claimify too names among its limits that more preceding
+  sentences "may improve performance, especially for answers that contain
+  lengthy bullet-point lists".
+- Patterns for the plain claims. `louis0802/codex-claim-verifier`, a plugin for
+  Codex, says "Clear claims are checked without semantic extraction", and lets
+  an optional model normalise the ambiguous ones: "If extraction fails,
+  ambiguous claims remain inconclusive." It reports 16 cases. Beside the route,
+  that would put two routes in one sample, which the entry of 1 December
+  declined for a fallback (§ An outside survey of similar projects…).
+- Files written through Bash. Entire takes the files an agent changed from the
+  calls of tools "where the tool is `Write`, `Edit`, etc.", snapshots the tree
+  "When the agent finishes a turn", and, when a prompt is submitted, diffs the
+  worktree "against the last checkpoint", which it uses to tell the user's
+  lines from the agent's; its snapshots live in refs of its own, with "No
+  checkout, no stash, no visible side effects." Gemini CLI commits the project
+  to a repository of its own "When you approve a tool that modifies the file
+  system (like `write_file` or `replace`)". Neither says it captures what a
+  shell command writes, though a comparison of trees would, whatever wrote;
+  evidence-gate says of itself "It cannot see what a shell command changed."
+  Here the join reads a file only from a record of kind `mutation`
+  (`join.names_path`), which the recorder gives only to the tools that edit a
+  file by path; a Bash record is `check` or `other` and names no file. So a
+  Bash write found by a snapshot would need the recorder, SPEC's records and
+  the frozen join changed, and, taken once a turn, it would not be an evidence
+  event as REQUIREMENTS § Definitions has it, "one record the harness writes
+  when a tool call runs". A snapshot taken when the prompt is submitted would
+  set aside what the user changed between turns, but not what the user changes
+  while the agent works. Tracing the agent's processes to tie a file to the
+  command that wrote it was set aside on 1 December, for 7 of 171 claims; on 8
+  December a file written through Bash was a cause for 8 of the 53 claims of
+  work done read, and the only cause found for 4 (§ Under the route too…).
+- Commands in chains. None of the projects read says how it treats a chain;
+  evidence-gate matches a word anywhere in a command line, so that `ls tests/`
+  counts as a test run, a trade that under I-2 would buy chains with false
+  `VERIFIED` labels. On four command lines, Claude set Python's `shlex`, with
+  `punctuation_chars` and `whitespace_split`, beside `str.split`, which
+  `names_command` uses, and beside the split of the typed-referents prototype,
+  parked in the private corpora repository. On `git branch -vv;git stash list`,
+  `shlex` and the prototype both give the two commands, where `str.split` keeps
+  `-vv;git` as one token. On `echo "a && b" && git status`, `shlex` keeps `a &&
+  b` as one token, where the prototype breaks it into segments `echo "a` and
+  `b"`; on `python3 tools/run_suite.py 2>&1 | tail -5`, `shlex` gives `2`, `>&`
+  and `1`, where the prototype makes a segment `1` of its own. Those
+  differences fall on tokens a claim is unlikely to name. Neither reaches `git
+  for-each-ref` inside `$(…)`: `shlex` returns `$`, `(` and `);` as tokens, and
+  the prototype keeps `$(git` as one. Typed referents stay parked.
+- Something to borrow from the survey. It suggested taking from
+  `bloknayrb/claudestuff`'s Claim Ledger, a mod of the same name for Claude
+  Code, its measure of false positives: how many flagged claims were later
+  backed by a run with no edit between. Neither the calibration log as SPEC has
+  it nor any entry here took it up; the readings by hand up to 1 November and
+  of 8 December already answer what it would estimate for this ledger, that an
+  `UNSUPPORTED` claim is far more often work done than work claimed and not
+  done.
+
+**The user's other ledger.** It did not meet the problem: it went round it, and
+its own findings say so. Its linter picks assertions by pattern and requires
+each to cite a belief, matching the citation word for word or, failing that, by
+a bounded check of similarity that may accept a citation given but never supply
+one; an assertion that cites nothing is treated as unsupported, and policy
+applies. The suite that measures the linter is 11 synthetic
+cases, at a precision and a recall of 1.0, where its specification asked for
+about 300 claims labelled by hand; its open findings say its suites are
+trivially separable, that every headline metric is perfect, and that its tests
+measure implementation conformance rather than decision quality. Where it still
+extracts, from what users and tools assert, its findings propose to invert the
+default instead, so that nothing is extracted, and to stop extending patterns,
+which they call a treadmill. Its requirement that the agent cite what grounds
+each assertion is the move the survey of 14 October found in NabaOS, where the
+model labels the source of each of its claims itself. Here it would be another
+system: REQUIREMENTS leaves out "Enforcement written as instructions to the
+model", the corpus has to come from turns worked as usual (ANNOTATING § While
+using the plugin), and I-10 keeps the report as written; nor does that ledger
+measure whether an agent cites reliably, which its specification leaves to each
+model and to prompting. What its findings propose to do next, cases from
+something that has not seen the rules, labelled blind, this project has in its
+own form: real reports annotated by a model of another family than the route
+(A-12), 17 of them by the user blind, and the contrast set's pairs of reports
+that differ in one claim (§ Of nineteen kinds of overclaim…).
+
+**The survey of 14 October, two months on.** It found no member or frontier
+case with an extractor measured before it is trusted: the others matched claims
+by patterns, in English, with no figure for recall. That holds less than it
+did: evidence-gate on 40 adversarial cases, `overclaim` on 96 held-out real
+messages and the spike in `rjmurillo/ai-agents` on fresh blind samples now
+measure something of the kind, on small sets. None measures it on a frozen
+corpus of real reports against a threshold declared before the extractor
+existed. Of the two things the survey suggested borrowing, Logz.io's rollout by
+layers, "each layer measured in detection mode before it's allowed to rewrite a
+verdict", is what REQUIREMENTS § Rollout phases already does, as the survey
+said; bloknayrb's measure is above.
+
+**Put right here.** Claude said these things in the conversation, and they were
+not exact:
+
+- It set the spike's 12 of 60 among figures for claims found, though it counts
+  unstamped completion replies that carried an unsupported claim; and it wrote
+  that the spike reached 0.93 after taking evidence from tool output, as if
+  that change did it, which the issue does not say.
+- It listed evidence-gate's figures among results on real data, though its 40
+  cases were written by an agent, and `overclaim`'s 0.98 and 0.76 among figures
+  for recall, though they are a classifier's accuracy on messages.
+- It gave VeriScore's 99,592 training pairs, and a human comparison in which
+  GPT-4 came out slightly ahead, as read, when both come from summaries of the
+  paper's appendix; two summaries disagree on the comparison, and neither
+  figure was confirmed in its text.
+- It said Lu and Smith measured drops of about 30 points; they give one, on one
+  multi-class task.
+- It said the other ledger's way out is for the agent to cite, when its linter
+  already requires that and the inversion its findings propose concerns what it
+  still extracts; and it described that linter as matching tokens exactly,
+  leaving out its bounded check of similarity for a citation given.
+- It said the survey's conclusion stands, that nobody else measures an
+  extractor's recall, and that what it suggested borrowing is already the plan
+  of phases, which holds for one of its two suggestions.
+- It said a ledger like this one would have backed the false completions whose
+  tests had passed, which holds only where each run was a declared check.
+- It opened a paragraph with "La variación a temperatura 0 viene del servidor,
+  no del modelo", which is what the post finds of endpoints in general and is
+  not measured for the route.
+- It said a diff of the tree between the prompt and the stop would not tell the
+  user's edits from the agent's; it would for edits made between turns, and not
+  for those made while the agent works.
+
+**Not checked.** No outside project was run, and every outside figure is its
+authors', read through agents that fetch a page and summarise it. VeriScore's
+appendix on its training data and its human comparison, Claimify's appendices,
+and the part of `overclaim`'s results past its first 40,000 characters were
+read only as summaries, and nothing above rests on them but what is marked;
+MiniCheck and MM-Claims were read only through a search's summary. The spike's
+own report, which may say what mended its first round, was not read, and the
+survey of 14 October was taken as it stands, its sources not read again. That
+the size of the batch is what moves the route's answers was not measured, nor
+whether any provider of the route serves it deterministically. Which providers
+train and serve a small model with zero retention was not looked at. How often
+distiller's log holds `$(…)` or a quoted operator was not counted. Nothing in
+`src/`, `hooks/`, `tools/`, `mods/`, the corpus, any configuration, README,
+SPEC, REQUIREMENTS or `docs/limits-and-results.md` changed: none of this
+measures this project, and what those documents state still holds. The decision
+page does not carry this entry.
