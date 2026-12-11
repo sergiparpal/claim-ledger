@@ -11002,3 +11002,59 @@ distiller's log holds `$(…)` or a quoted operator was not counted. Nothing in
 SPEC, REQUIREMENTS or `docs/limits-and-results.md` changed: none of this
 measures this project, and what those documents state still holds. The decision
 page does not carry this entry.
+
+Later that night, at the user's word ("actualízala"), the private decision page
+was brought up to this entry as its version 36, published at 23:35 UTC. Its
+eyebrow now says it was updated with what similar projects report, and its lede
+tells of the question and of three findings: no checker like this one says it
+finds nine claims in ten on cases it had not seen; what the literature usually
+does under a constraint like the route's, training a small model on a strong
+one's output, was never tried here and is recorded without being proposed; and
+one post traces the variation at temperature 0 to how a model is served, which
+is not measured for the route. The list of what the page holds now names what
+others report. A new section follows the one on what lies beneath the
+shortfall, "Desde fuera: ningún comprobador parecido dice encontrar nueve
+claims de cada diez en casos que no había visto, y hay una vía que aquí no se
+ha probado". It opens with the user's question, what was read and how, that
+nothing of this project was measured and one local check ran, that every
+outside figure is its authors' as an agent read it, and the user's two
+requests, quoted, with this entry's commit, `fc7177e`. Four tiles follow:
+Claimify's three annotators agreeing at 0.44 in the first practice round and
+0.72 in the last; recall against one teacher in VeriFastScore, 0.31 for GPT-4o
+prompted and 0.90 for a Llama 3.1 8B trained on labels the teacher made; 80
+versions among 1,000 answers to one prompt at temperature 0 becoming one, in
+Thinking Machines' test, with kernels that do not depend on the batch; and 10
+of the 11 false reports of completion in `overclaim`'s first study, whose
+agent's own last test after its last edit had passed. Then sixteen items, which
+follow this entry's paragraphs: the bar seen from outside, in two; the remedy
+and what it would not settle, in two; why the route does not repeat itself;
+what blocking would buy; labels on the wrong record; the asymmetry; where
+nothing changes, in five; the other ledger, not named; the survey two months
+on; and what was put right, six of the nine named. They link to the page's
+sections on what lies beneath, on Neon moving by whole reports, on the route's
+`UNSUPPORTED` claims and on a check the sentence does not name. A closing line
+says none of it measures this project or changes what was decided, and names
+what did not change. The card of 11 December gains a tenth item: the question,
+the answer given by reading, with nothing of this project measured, the nine
+corrections, and `fc7177e`, linking to the new section. Among what the page
+does not check, a new item says where this version's additions come from and
+what was read only as summaries; another, what was not measured or looked at,
+as this entry's last paragraph does; and the item on how the page was seen now
+says that what changed with this version was drawn in local copies with
+headless Chromium, the header, the new section, the card of 11 December, the
+end of that list and the footer, and that the rest is unchanged since version
+35, whose changes were drawn the same way. The footer adds REQUIREMENTS §
+Definitions, R-7 and SPEC § Evidence log, and names this entry, its commit and
+the sixteen outside pages behind it, linked. Its search description, still
+true, is unchanged, and nothing else in this repository changed for it. It was
+built from the live version 35, found equal to the local copy, sha256
+`57328f5c3886`, by eight replacements, each applying once. Every figure and
+sentence of the new section was set against this entry before it was published,
+and the draft's sentences that said more than the entry were brought down to
+it. Its tags were checked to close, its 37 ids to be unique and its 69 in-page
+links to resolve; its script, unchanged, was checked to parse under node; every
+part it changed was drawn in a local copy and looked at, the new section in
+five slices, and three phrases changed after the first look were looked at only
+after publication, in a drawing of the published file; and the published file
+read back to equal the local copy, sha256 `143e46787bc0`. It was not seen in
+claude.ai. The user said to record it here: "Sí, regístrala".
