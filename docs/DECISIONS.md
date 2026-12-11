@@ -9960,3 +9960,24 @@ among them, and the join as it is agrees with C'+B' on every claim. By 07:35
 UTC, B' had not yet acted in distiller: the one session since the ship never
 used a single check. Nothing in this repository changed for it. The user said
 to record it here: "Sí, anótalo".
+
+Later the same day, at the user's word ("ponlo al día"), the private decision
+page was brought up to the paragraph above as its version 30. Its eyebrow and
+the range of what the user decided now reach 11 December. The item among what
+the page does not check that said the replay reproduced 94 fewer recorded
+verdicts now says that it did so under 0.3.9 and that since 11 December, with
+the old rule beside it, it reproduces all of them but the five of 18 October. A
+card for 11 December records the replay given the old rule back at the user's
+word, with its figures; the user's words for the private repository's commit
+and push and for the paragraph above, `d9e1afb`, pushed with CI green; and that
+by 07:35 UTC the new rule had not yet acted, since distiller's seven turns
+under 0.3.9 were all of one session that never used a single check. A new item
+says where these additions come from, and that distiller's figures of use stay
+those of 22:49 UTC on 10 December. The footer names the replay's new sha256,
+`8efd9d765a04`, as giving this entry's figures again. The page also carries,
+unseen, a search description, which the server that now publishes the page asks
+of every page it edits. Nothing else in this repository changed for it. Its
+tags were checked to close, its ids to be unique and its links to resolve; its
+script, unchanged, was checked to parse under node; and the published file read
+back to equal the local copy. The page was not seen rendered. The user said to
+record it here: "Sí, regístrala".
