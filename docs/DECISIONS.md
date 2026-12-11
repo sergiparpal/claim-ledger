@@ -9981,3 +9981,100 @@ tags were checked to close, its ids to be unique and its links to resolve; its
 script, unchanged, was checked to parse under node; and the published file read
 back to equal the local copy. The page was not seen rendered. The user said to
 record it here: "Sí, regístrala".
+
+### `tools/daily_use.py happened` leaves to be read 34 of the 308 claims typed referents' reopen condition asks about, among them the 11 labels read as plans, which fit the condition's words and come from before it — 11 December 2026
+
+On 3 December typed referents were parked, to be reopened if real use shows a
+claim naming several commands, checks or files, one of which did not happen,
+labelled `VERIFIED` on the others (§ Typed referents are parked…). From 8 to 11
+December, each time at the user's word, Claude read by hand the candidates
+`tools/daily_use.py verdicts` lists for it, the `VERIFIED` claims verified on
+one of several referents while another reaches nothing, 25 of them, and one
+more like them that the list leaves out: 26 claims, rows 10,177 to 12,360 of
+distiller's claims.jsonl, all under `mimo-v2.6-pro`. Each named
+only what happened: commands sat inside chains the join's first-word match does
+not read, files were read through Read or written by other records of the turn,
+and the commits named were in distiller's git. Those readings were not in this
+file. On 11 December, the readings having stopped finding anything, Claude
+offered to make a script of them that leaves to be read only what it cannot
+explain, set against what had been read, and the user said: "Sí, prepárala".
+
+`happened` reads every `VERIFIED` claim of a checkable type naming two
+referents or more, one or more of which does not reach the record that verified
+it, which takes in `verdicts`' candidates and more. How it reads each referent
+is in its docstring; what is here is why it reads them so, which the
+calibration decided. It was set against two readings. The first is the 40
+claims read for typed referents: the 26 above and the 14 labels the typed rule
+took on 3 December, all true claims (§ A second call that types the
+referents…). They are now in the private repository as
+`typed-referents/labels-happened.jsonl`, all `happened`. The second is every
+earlier reading of `VERIFIED` labels kept there, from 8 November on, in
+`misplaced`'s words: 112 of the candidates were read as `ok`, and 11 as `plan`,
+a step still to come, which the claim names and which had not happened.
+
+Read as the prototype of 2 and 3 December read referents, from the whole
+session up to the claim, it sent 37 of the 308 to be read, 4 of the 40 among
+them. One was a file a `cp` wrote, which it now reads. Most of the rest were
+steps of distiller's `make verify` named beside it, the formatter, the linter,
+the type check and `check_characters`, which no record shows, since the
+recorder sees `make verify` alone. Reading the Makefile, as last committed
+before the claim so that a step added later does not count, and counting what a
+make run that ended well reached, with the programs a command line starts
+through a runner or an interpreter, cleared 14 and left 22 to read. But 3 of
+the 11 plans got through: two named what an earlier turn of their session had
+done, and one a script its turn had written and read but not run. Two rules
+bring them in. The claim's own turn is read first, and what only an earlier
+turn shows is sent to be read, as R-6 would not verify on it either: a summary
+of earlier work, or a plan naming it again, which only a reading tells apart.
+And for a claim that a command ran, a file only read or written is weaker than
+the claim. With both it sends 34, all 11 plans among them, at the cost of 12
+more to read, 7 of which were read as holding.
+
+| Read before as | Candidates | Sent to be read |
+| --- | --- | --- |
+| `happened`, for typed referents | 40 | 2 |
+| `plan` | 11 | 11 |
+| `ok` | 112 | 14 |
+| `alias`, `desc`, `later-pass` or `other-run` | 5 | 1 |
+| Never read | 140 | 6 |
+| All | 308 | 34 |
+
+The 11 plans fit the condition's words: each names a step that had not
+happened, and is labelled `VERIFIED` on another. None is new. They were read as
+plans in the readings of 8 to 20 November, and all come from before the
+condition: five of 19 to 24 October under `mistral-medium-3.1` with `extract-2`,
+each naming the formatter's, the linter's and the type check's targets and
+verified on the run of the red phase its turn made; three of 15 to 17 November
+under the same model with `extract-6c`; and three of 19 November under
+`mistral-medium-3-5` with `extract-6c`. None is under `mimo-v2.6-pro`, the route
+since 20 November, whose labels the measurement of 3 December covered, and no
+reading of its labels has found a plan. Three of the 11 rest on an earlier
+turn's record, which R-6 has made `UNSUPPORTED` since 0.3.7; the other eight
+rest on a run of their own turn, and neither R-6 nor B' would take them.
+Whether they reopen typed referents is the user's to say, and it was put to
+them with these figures. Claude's reading is that they do not by themselves:
+they come from models since replaced, and under the route in use nothing of
+the kind has been seen.
+
+Not checked: `happened` reads names, never whether a sentence tells of
+something done or of something to come, so a plan naming what its own turn did
+passes. It reads a Makefile plainly, its variables, prerequisites and runs of
+make, not its functions, patterns or conditionals, and only as committed. 22 of
+the 77 sessions with candidates have no transcript left. No claim read for
+typed referents has yet named something that did not happen, so that it sends
+such a claim to be read rests on the 11 plans, read for another question, and
+on its tests. And the 34 it sends were not read.
+
+Eleven tests build a project, its git and its Makefile in a temporary folder:
+a command nothing ran, one only an earlier turn ran, a file only named or only
+read, a check whose last run failed, a commit git does not hold, a ref, a
+script's line past the log's cut, a step reached through `make verify`, a step
+added after the claim, and the reading by hand; and how a command line, a path
+and a Makefile are read. The suite gives 628 OK on each of 3.11 to 3.14.
+Nothing under `src/` changed, so nothing is shipped. At the user's word ("Sí,
+los dos") the change was committed as `7a7121d` and the labels in the private
+repository as `e37ffdc`; at their next word, the same, both were pushed, each a
+fast-forward of the head read live, with CI green. Over distiller's log up to
+row 12,438, at 10:57 UTC, it finds no candidate after row 12,384, the last the
+readings by hand reached. The user said to record it here: "Regístralo en
+DECISIONS".
