@@ -10242,3 +10242,122 @@ repository changed for it. Its tags were checked to close, its ids to be
 unique and its links to resolve; its script, unchanged, was checked to parse
 under node; and the published file read back to equal the local copy. The page
 was not seen rendered. The user said to record it here: "Sí, regístrala".
+
+### Sent with what each line stands under, the route finds 97 to 101 of the 162 `command_run` claims in list items and table rows, against 87 the same hours without it, and still types most of those it misses `judgment` — 11 December 2026
+
+Later on 11 December, asked whether Claude knew why the extractor has not
+reached what phase 1 asks of it, Claude answered from the entries of 3 to 10
+December and named, among what was not checked, the one check of the three
+listed on 4 December that had not been made: giving the route the context
+made explicit, each sentence sent with the heading or lead line it stands
+under (§ Shuffled, the route loses most in list items and table rows…). It
+said the check would cost about $0.26 and had a ceiling: a pass that found
+every `command_run` claim in a list item or a table row that the worst pass
+in order misses would go from 0.78 to 0.84, not to 0.90. The user said to
+make it: "hagámosla".
+
+**The pass.** The hook's own request, built by `extract.build_request` from
+`corpus/routes/mimo-v2.6-pro.toml` and sent through `measure_route.call` under
+the 150 seconds `measure_route run` gives, with one change: the user message,
+the report's numbered sentences, was replaced by the same sentences, numbered
+alike, each followed on its line by what it stands under, as the guide's rule
+on what a run returned names it. Every line but a heading carries the heading
+of its section. An item, a row or a line of code also carries the lead line of
+its list, table or block, the section's last line of prose before it; an item
+the items it is nested in; and a row the table's header row. A line of prose
+carries a line ending in a colon just before it or earlier in its paragraph.
+So a line reads `[12] … (under: “Verificación” › “Ejecuté …:”)`. Every report
+of the corpus was checked to cut into exactly the hook's sentences, and the
+POST refused to send any message but the hook's own; the message grew 1.92
+times in characters. The prompt, `extract-6c`, the route, the schema and the
+answer's validation against the report as cut are the hook's. Three passes
+went over the 81 reports, each in its own order (seed 20261211), and a control
+pass with the hook's request unchanged was placed after every third call, so
+that it spans the same hours. Each call waited while distiller had a turn
+under way.
+
+**Declared before any call**, in the README beside the scripts: of the 162
+`command_run` claims in list items and table rows, of which the passes in
+order of 20 November found 93, 92 and 94, the control comes first, and if it
+finds 88 to 99 the stored passes are the baseline, and otherwise the control
+is. The context is "for want of the context in view" if the worst context
+pass finds 112 or more, half the way to what the route finds in prose, 0.80
+of them (130); "in spite of it" if the best finds 100 or fewer; and partial
+between the two, with no reading forced.
+
+**The run.** From 16:12 to 17:13 UTC, 324 calls, every one answered and usable
+at the first try, after 590 seconds of waiting in all for distiller's turns.
+By the replies' own cost it took $0.4426 for the context passes and $0.1067
+for the control, $0.5493 in all, against the $0.26 Claude had said, which was
+what the three passes in order cost on 20 November and left out both the
+control and the longer message. The balance read $13.1713 before and $12.6221
+after, and `errors.log` stayed at 166 lines.
+
+| On the corpus, 1,019 checkable claims | In order, 20 November | Control, 11 December | Context, 11 December |
+| --- | --- | --- | --- |
+| Found | 790, 851, 823 | 818 | 860, 858, 822 |
+| Spurious share | 0.44, 0.40, 0.41 | 0.41 | 0.41, 0.40, 0.43 |
+| `command_run` in items and rows, of 162 | 93, 92, 94 | 87 | 97, 101, 100 |
+| `command_run` in prose, of 70 | 55, 57, 56 | 52 | 54, 56, 53 |
+| `suite_passed` in items and rows, of 299 | 222, 263, 250 | 261 | 266, 256, 231 |
+| `suite_passed` in prose, of 97 | 77, 91, 75 | 76 | 92, 91, 88 |
+| `file_changed` in items and rows, of 279 | 245, 251, 254 | 247 | 256, 257, 253 |
+| `command_run` in items and rows missed and typed `judgment` | 56, 54, 51 | 59 | 49, 46, 46 |
+| `command_run` marked and spurious, items and rows / prose | 94/75, 96/32, 79/73 | 69/69 | 58/26, 90/30, 87/29 |
+| Calls past 20 seconds, of 81 | 0, 0, 5 | 7 | 5, 3, 9 |
+
+**The control has moved a little.** It finds 87 of the 162, one under the band
+declared, so the control is the baseline. Over the corpus it stays within the
+passes of 20 November, 818 found at 0.41.
+
+**The context mends a part.** The context passes find 97, 101 and 100: the
+worst is under 112 and the best over 100, by one, so the result is the
+declared middle, partial. That is 10 to 14 claims more than the control, a
+quarter to a third of the way to what the route finds in prose, against 92 to
+94 in order. Claim by claim, 8 are found in two or three context passes and
+in at most one pass in order, and none the other way; 8 that a single pass in
+order found, 7 of them in one report, `1f1379b2` t1, no context pass finds. Of
+the 75 the control misses, the context passes find 11 in all three and 3 in
+two.
+
+**Most of what the route misses there, it misses with the context beside it.**
+Each context pass misses 61 to 65 of the 162 and types 46 to 49 of those
+`judgment`, against 51 to 56 in order and 59 in the control, and 53 are found
+in none of the six passes, in order or with context. What § Shuffled, the
+route loses most in list items… concluded stands: what the route fails at is
+mostly applying the guide's rule on what a run returned, not having in view
+what a line stands under, and whether that is the model's capacity or the
+convention stays open. What the layout it is sent carries is now measured, and
+it is the smaller part.
+
+**Phase 1 is no nearer.** Over the corpus the context passes find 0.84, 0.84
+and 0.81 at spurious shares of 0.41, 0.40 and 0.43, against 0.78, 0.84 and
+0.81 at 0.44, 0.40 and 0.41 in order. The two reports that swing in order
+swing here too: they find 72, 60 and 35 of their 77 `suite_passed` claims,
+against 19, 69 and 40 in order and 51 in the control.
+
+Reported, and not read as the declaration reads: the context passes find more
+`suite_passed` claims in prose, 88 to 92 of 97 against 75 to 91 in order and
+76 in the control, and mark fewer spurious `command_run` claims in prose, 26
+to 30 against 32 to 75 in order and 69 in the control. And 3 to 9 calls a pass
+took longer than the hook's 20 seconds, against 7 in the control and 0 to 5 on
+20 November, so the endpoint was slower that afternoon for both.
+
+Not checked: the sentences, counted and not read, so which lines the context
+mends and why 53 are never found; a second control pass; other forms of
+context, such as the list markers and hashes put back in place of the pieces;
+the holdout, `semantic-diff-weaver`'s 100 and the user's 26; the route with
+thinking or at another temperature; and what a request nearly twice as long
+would do to the hook's 20 seconds in daily use, which any change to the hook
+would have to answer first.
+
+The context passes are
+`corpus/runs/context-mimo-v2.6-pro-extract-6c+bf5a552b.jsonl` and the control
+`corpus/runs/control-mimo-v2.6-pro-extract-6c+bf5a552b.jsonl`, rows with
+sentence numbers and types and no text, and each call's cost. The renderer,
+the sender, the scorer, which gives back the figures of 3 and 4 December
+exactly over the stored passes, the claim-by-claim comparison, the reading as
+declared and the run's log are in the private repository, under
+`context-probe/`. Nothing in `src/`, `hooks/`, the prompt, the route, the
+schema or the corpus changed, and v1 stays an observer with no date for phase
+2. The user said to record it: "Sí, regístralo".
