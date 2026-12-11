@@ -8,6 +8,7 @@
     python3 tools/daily_use.py referents [--root PROJECT]
     python3 tools/daily_use.py misplaced [--root PROJECT] [--labels FILE]
     python3 tools/daily_use.py earlier [--root PROJECT] [--since TS] [--labels FILE] [--spans]
+    python3 tools/daily_use.py happened [--root PROJECT] [--transcripts DIR] [--labels FILE]
 
 `recording` sets every tool call in a session's Claude Code transcript beside
 the session's evidence log. A call the recorder's matcher covers that left no
@@ -103,8 +104,37 @@ set against a reading by hand in `misplaced`'s words, said of the `VERIFIED`
 an earlier join would have given it: `ok` for one that would have held, so a
 label lost, and any other for one that would not have, so rightly taken.
 
+`happened` reads, for the condition that reopens typed referents ("a claim
+naming several commands, checks or files, one of which did not happen,
+labelled `VERIFIED` on the others", docs/DECISIONS.md, 3 December 2026), every
+`VERIFIED` claim of a checkable type naming two referents or more, one or more
+of which does not reach the record that verified it, and leaves to be read by
+hand only those where something named is not shown to have happened. Each such
+referent is read off its shape as a commit, a check, a ref, a file, a command
+or other, as the measurements of typed referents read them, and is shown by
+the claim's own turn first: its records, read by segment of a chain, through a
+runner or an interpreter (`uv run pytest`, `python3 scripts/x.py`); its
+transcript's calls, whose Bash commands hold the lines the log cuts (R-7); the
+files of the commits a `git commit` of the turn made; and the targets and
+recipes a make run of the turn that ended well reached, read off the Makefile
+as last committed before the claim. A commit is shown by the project's git
+holding it from before the claim. What only an earlier turn shows is sent to
+be read, said so, since that is a summary of earlier work or a plan naming it
+again; so is a showing weaker than the claim: a file only named or read where
+the claim says it changed, a file no command named where it says a command ran
+or a suite passed, a command only named. Refs and other referents are counted,
+not read. The check reads names, never whether a sentence tells of something
+done or of something to come. Set against distiller's log on 11 December 2026
+it sent 34 of 308 candidates to be read: all 11 that readings of the labels
+had found to be plans, 14 of the 112 found to hold, and 2 of the 40 read for
+typed referents since 3 December. With --labels FILE the candidates sent are set
+against a reading by hand, {"claim_id": ..., "label": ...} a line, `happened`
+where every command, check and file the claim names happened, and `missed`
+where one did not. No span is shown.
+
 Transcripts are read from where Claude Code keeps them for PROJECT, or from
---transcripts. Nothing is written anywhere.
+--transcripts. Nothing is written anywhere; `happened` only reads the project's
+git.
 
 `verdicts`, `defects` and `earlier` print the extractor's spans only with
 --spans: without it, `verdicts` and `earlier` show claim ids, referents and the
@@ -118,9 +148,12 @@ from __future__ import annotations
 import argparse
 import dataclasses
 import difflib
+import fnmatch
 import json
+import os
 import re
 import statistics
+import subprocess
 import sys
 from collections import Counter, defaultdict
 from collections.abc import Iterable, Mapping, Sequence
@@ -132,6 +165,7 @@ sys.path[:0] = [str(REPO / "src"), str(REPO / "tools")]
 
 from ledger import config, evidence, join, record, turn  # noqa: E402
 import measure_route  # noqa: E402  the fast run, the yardstick for "x fast"
+from ship import GIT_REPOSITORY_VARIABLES  # noqa: E402  left set by a hook, they move git
 
 CHARS_PER_TOKEN = 3.2      # characters of answer per output token, 17 October 2026
 HOOK_OVERHEAD_S = 0.1      # the pipeline around the call, as the too-long turns took
@@ -144,6 +178,60 @@ FLAGGED = {"fallback", "earlier"}                      # the patterns the count 
 #: What join.py writes after the scope of a claim that only a record of an
 #: earlier turn would verify (R-6), and after no other.
 EARLIER_SUFFIX = "; " + join.EARLIER_NOTE
+#: What a reading of `happened`'s candidates may say: every command, check or file
+#: the claim names happened, or one of them did not.
+HAPPENED_LABELS = ("happened", "missed")
+#: The kinds of referent the reopen condition of typed referents speaks of, and a
+#: commit, which it does not, but which a claim names as work done all the same.
+CONDITION = ("command", "check", "file", "commit")
+COMMIT = re.compile(r"[0-9a-f]{7,40}")
+CHECK_NAME = re.compile(r"[A-Za-z_][\w.-]*")
+#: Tools whose first argument is a subcommand a report may name alone, as the
+#: looser match of typed referents read them (docs/DECISIONS.md, 3 December 2026).
+SUBCOMMAND_TOOLS = frozenset({"git", "gh", "make", "uv", "npm", "pnpm", "yarn", "cargo",
+                              "docker", "kubectl", "pip", "poetry", "go"})
+CHAIN_OPERATORS = (";", "&&", "||", "|", "&")
+#: Words a shell reads before the command it runs, and assignments it makes.
+LEADING_WORDS = frozenset({"env", "do", "then", "else", "time", "!"})
+LEADING_ASSIGNMENT = re.compile(r"[A-Za-z_][A-Za-z0-9_]*=")
+#: What may stand between a file's name and the rest of a command line.
+AROUND_A_FILE = re.compile(r"[\s'\"=<>();|&,:`]+")
+WRITING_TOOLS = frozenset({"Edit", "Write", "MultiEdit", "NotebookEdit"})
+#: What shows a file a claim names happened, in the order tried: for a claim that it
+#: changed, a write first; for a claim that a command ran, a command naming it.
+CHANGED_BY = ("written", "committed", "written by a command", "named by a command",
+              "named past the log's line", "ran inside a make target",
+              "named by a make recipe that ran", "read")
+RUN_ON = ("named by a command", "named past the log's line", "ran inside a make target",
+          "named by a make recipe that ran", "committed", "written by a command",
+          "read", "written")
+#: What shows less than a claim of its type says, sent to be read: a file only
+#: named or read where the claim says it changed; a file no command named where
+#: the claim says a command ran or a suite passed (a read counts for a claim that
+#: says the file was read, and for a plan to run it all the same, so it is read
+#: by hand); a command only named, never run.
+WEAK = {("file_changed", "file"): frozenset(CHANGED_BY[3:]),
+        ("command_run", "file"): frozenset({"read", "written"}),
+        ("suite_passed", "file"): frozenset({"committed", "written by a command", "written",
+                                             "read"}),
+        ("command_run", "command"): frozenset({"named by a command"}),
+        ("suite_passed", "command"): frozenset({"named by a command"}),
+        ("suite_passed", "check"): frozenset({"named by a command"})}
+EARLIER_ONLY = " in an earlier turn only"
+#: What runs the program named after it: `uv run pytest`, `npx tsc`.
+RUNNERS = (("uv", "run"), ("poetry", "run"), ("pipenv", "run"), ("pdm", "run"),
+           ("hatch", "run"), ("rye", "run"), ("coverage", "run"), ("pnpm", "exec"),
+           ("npm", "exec"), ("npx",), ("bunx",))
+#: What runs the script or module named after it: `python3 tools/x.py`, `python -m x`.
+INTERPRETER = re.compile(r"(?:python|pypy)[\d.]*|bash|sh|zsh|dash|node|ruby|perl|deno|bun")
+MAKEFILES = ("GNUmakefile", "makefile", "Makefile")            # the order make reads them
+#: Long flags of a make run that reads another Makefile, or that runs nothing.
+MAKE_ELSEWHERE = ("--directory", "--file", "--makefile", "--dry-run", "--just-print",
+                  "--recon", "--question", "--touch")
+MAKE_ASSIGNMENT = re.compile(r"(?:export\s+|override\s+)?([A-Za-z_][\w.]*)\s*"
+                             r"(:::=|::=|:=|\?=|\+=|!=|=)\s*(.*)")
+MAKE_RULE = re.compile(r"([^\s:=#][^:=#]*?)\s*::?(?!=)(.*)")
+MAKE_VARIABLE = re.compile(r"\$[({]([A-Za-z_][\w.]*)[)}]")
 
 
 class LabelError(Exception):
@@ -593,9 +681,9 @@ def _do_not_hold(n: int) -> str:
     return f"{n} {'does' if n == 1 else 'do'} not hold"
 
 
-def _hand_labels(path: Path) -> dict[str, str]:
+def _hand_labels(path: Path, known: Sequence[str] = LABELS) -> dict[str, str]:
     """A reading by hand: one {"claim_id": ..., "label": ...} object a line, and
-    every label one LABELS knows, so that a misspelt "ok" is not read as a fault."""
+    every label one the count knows, so that a misspelt "ok" is not read as a fault."""
     found = {}
     for number, line in enumerate(path.read_text(encoding="utf-8").split("\n"), 1):
         if not line.strip():
@@ -605,9 +693,9 @@ def _hand_labels(path: Path) -> dict[str, str]:
         except ValueError:
             given = None
         if (not isinstance(given, dict) or not isinstance(given.get("claim_id"), str)
-                or given.get("label") not in LABELS):
+                or given.get("label") not in known):
             raise LabelError(f"{path}:{number}: wants a claim_id and a label, one of "
-                             + ", ".join(LABELS))
+                             + ", ".join(known))
         if given["claim_id"] in found:
             raise LabelError(f"{path}:{number}: {given['claim_id']} is labelled twice")
         found[given["claim_id"]] = given["label"]
@@ -679,6 +767,706 @@ def _set_against(taken: Sequence[Mapping], labels: Mapping[str, str], path: Path
     if stray:
         print(f"  labels naming no claim counted here: {len(stray)}"
               + "".join(f"\n    {claim_id}" for claim_id in stray))
+
+
+def happened(args) -> int:
+    cfg = config.load(args.root / config.CONFIG_FILENAME)
+    labels = _hand_labels(args.labels, HAPPENED_LABELS) if args.labels else None
+    sources = _Sources(args.root, _transcripts(args), cfg)
+    found, unplaced = [], 0
+    for number, row in _numbered(args.root / evidence.STATE_DIR / "claims.jsonl"):
+        if (row.get("row") != "claim" or row.get("verdict") != join.VERIFIED
+                or row.get("type") not in measure_route.CHECKABLE
+                or len(row.get("referents") or []) < 2):
+            continue
+        shown = sources.referents(row)
+        if shown is None:
+            unplaced += 1
+        elif shown:
+            found.append((number, row, shown))
+    to_read = [(number, row, unshown) for number, row, shown in found
+               for unshown in [_unshown(row, shown)] if unshown]
+    sessions = {row.get("session") for _, row, _ in found}
+    print("VERIFIED claims naming two commands, checks or files or more, of which one or more "
+          f"does not reach the record that verified the claim: {len(found)}"
+          + (f", and {unplaced} whose record the log no longer holds" if unplaced else ""))
+    print(f"  transcripts read for {sum(1 for s in sessions if sources.calls(s) is not None)} "
+          f"of their {_count(len(sessions), 'session')}; git "
+          + ("read" if sources.commits() is not None else "not read: the project has none"))
+    print("  what shows each referent not reached happened, by what it names:")
+    for kind in CONDITION:
+        told = [(str(row.get("type")), how, why) for _, row, result in found
+                for _, k, how, why in result if k == kind]
+        parts = [(label + ": " if label else "") + ", ".join(f"{said} {n}" for said, n
+                                                         in counted.most_common())
+                 for label, counted in (
+                     ("", Counter(how for t, how, _ in told
+                                  if how and how not in WEAK.get((t, kind), ()))),
+                     ("weaker than the claim", Counter(how for t, how, _ in told
+                                                       if how in WEAK.get((t, kind), ()))),
+                     ("shown by nothing", Counter(why for _, how, why in told if not how)))
+                 if counted]
+        if parts:
+            print(f"    {kind}: " + "; ".join(parts))
+    outside = Counter(k for _, _, result in found for _, k, _, _ in result
+                      if k not in CONDITION)
+    if outside:
+        print("    outside the condition, counted only: "
+              + ", ".join(f"{kind} {n}" for kind, n in sorted(outside.items())))
+    if labels is not None:
+        _happened_against(found, to_read, labels, args.labels)
+    routes = Counter((row.get("route") or {}).get("model", "?") for _, row, _ in to_read)
+    print(f"to read: {len(to_read)}" + (", " + ", ".join(
+        f"{model} {n}" for model, n in sorted(routes.items())) if to_read else ""))
+    for number, row, unshown in to_read:
+        said = ("" if labels is None else f"  read: {labels[row['claim_id']]}"
+                if row["claim_id"] in labels else "  not read")
+        alone = "" if sources.calls(str(row.get("session"))) is not None else "  no transcript"
+        print(f"  line {number}  {row['claim_id']}  {row.get('type')}{alone}{said}")
+        for referent, kind, why in unshown:
+            print(f"      {referent!r}, a {kind}: {why}")
+    for session, error in sorted(sources.unreadable.items()):
+        print(f"  {session[:8]}  the log cannot be read: {error}")
+    return 0
+
+
+def _unshown(row: Mapping, shown: Sequence[tuple]) -> list[tuple[str, str, str]]:
+    """What a person should read of a candidate: a command, check, file or commit
+    that nothing of the claim's own turn shows happened, and one whose only showing
+    is weaker than the claim (WEAK)."""
+    claim_type, found = str(row.get("type")), []
+    for referent, kind, how, why in shown:
+        if kind not in CONDITION:
+            continue
+        if not how:
+            found.append((referent, kind, why))
+        elif how in WEAK.get((claim_type, kind), ()):
+            found.append((referent, kind, f"{how}, never shown " + (
+                "written" if claim_type == "file_changed" else
+                "run" if kind != "file" else "in a command that ran")))
+    return found
+
+
+def _happened_against(found: Sequence[tuple], to_read: Sequence[tuple],
+                      labels: Mapping[str, str], path: Path) -> None:
+    """How the candidates sent to be read fare against a reading by hand."""
+    read = [(row["claim_id"], labels[row["claim_id"]]) for _, row, _ in found
+            if row["claim_id"] in labels]
+    sent = {row["claim_id"] for _, row, _ in to_read}
+    stray = sorted(set(labels) - {row["claim_id"] for _, row, _ in found})
+    missed = [claim_id for claim_id, label in read if label == "missed"]
+    held = [claim_id for claim_id, label in read if label == "happened"]
+    print(f"against {path.name}: {len(read)} candidates read by hand, of which "
+          f"{len(missed)} named something that did not happen")
+    print(f"  sent to read: {sum(1 for c in missed if c in sent)} of the {len(missed)} that "
+          f"named something that did not, {sum(1 for c in held if c in sent)} of the "
+          f"{len(held)} whose every command, check and file happened")
+    if stray:
+        print(f"  labels naming no candidate: {len(stray)}"
+              + "".join(f"\n    {claim_id}" for claim_id in stray))
+
+
+class _Sources:
+    """What shows a session's work, each read once: its evidence log, its
+    transcript's own copy of every call, and the project's git."""
+
+    def __init__(self, root: Path, transcripts: Path, cfg: config.Config):
+        self.root, self.transcripts, self.cfg = root, transcripts, cfg
+        self.home = root.resolve()
+        self.commands = measure_route.recorded_commands(root)
+        self.unreadable: dict[str, str] = {}
+        self._logs: dict[str, dict[int, evidence.Entry]] = {}
+        self._calls: dict[str, list[tuple[datetime, str, dict]] | None] = {}
+        self._said: dict[tuple[str, ...], str | None] = {}
+        self._committed: dict[tuple, set[str]] = {}
+        self._commits: dict[str, int] | None = None
+        self._commits_read = False
+        self._makefiles: list[tuple[int, str, str]] | None = None
+        self._rules: dict[str, tuple[dict, str | None] | None] = {}
+
+    def referents(self, row: Mapping) -> list[tuple[str, str, str | None, str | None]] | None:
+        """For each referent that does not reach the record that verified the claim,
+        what it names, and what shows it happened or why nothing does; None when the
+        log no longer holds that record, which is told, as `misplaced` tells it, by
+        its end time standing in the claim's scope."""
+        session = str(row.get("session"))
+        log = self.log(session)
+        decided = log.get(row.get("position"))
+        if decided is None or str(decided.record.get("ts_end")) not in str(row.get("scope")):
+            return None
+        number, claim_type = row.get("turn_number"), str(row.get("type"))
+        numbered = isinstance(number, int)
+        given = [e for e in log.values() if not isinstance(e.record.get("turn_number"), int)
+                 or (numbered and e.record["turn_number"] <= number)]
+        own = _own(given, row.get("turn_id"), number) if numbered else given
+        mine = {id(e) for e in own}
+        claimed = _when(row.get("ts"))
+        calls = [call for call in self.calls(session) or []
+                 if claimed is not None and call[0] <= claimed]
+        # Every Bash call and every write leaves a record, so the calls made after the
+        # last record of an earlier turn are this turn's, give or take a read.
+        since = max((t for e in given if id(e) not in mine
+                     for t in [_when(e.record.get("ts_end"))] if t), default=None)
+        own_calls = [call for call in calls if since is None or call[0] > since]
+        found = []
+        for referent in row.get("referents") or []:
+            if _reaches(claim_type, referent, decided.record, self.cfg):
+                continue
+            name = referent.strip().strip("`'\"").strip().removeprefix("./")
+            if not name:
+                continue
+            kind = self.kind(claim_type, name)
+            how, why = self.shown(name, kind, claim_type, own, own_calls, claimed,
+                                  (session, number))
+            weak = WEAK.get((claim_type, kind), frozenset())
+            if (not how or how in weak) and kind in ("command", "check", "file"):
+                # What only an earlier turn shows is what R-6 would not verify on
+                # its own: a summary of work done, or a plan naming it again.
+                before, _ = self.shown(name, kind, claim_type, given, calls, claimed,
+                                       (session, number, "before"))
+                if before and before not in weak:
+                    how, why = None, before + EARLIER_ONLY
+            found.append((referent, kind, how, why))
+        return found
+
+    def kind(self, claim_type: str, name: str) -> str:
+        """What a referent names, read off its shape, as the measurements of typed
+        referents read it: a commit, a check, a ref, a file, a command, or other."""
+        if COMMIT.fullmatch(name):
+            return "commit"
+        if claim_type == "suite_passed" and join.check_ids_for([name], self.cfg)[0]:
+            return "check"
+        if name in self.refs() and not _at_root(name, self.home):
+            return "ref"
+        if (measure_route.usable("file_changed", [name], self.cfg, self.root, self.commands)
+                or (name.startswith(("/", "~/")) and len(name.split()) == 1)
+                or name in self.stems()):
+            return "file"
+        if claim_type != "file_changed" and measure_route.usable(
+                "command_run", [name], self.cfg, self.root, self.commands):
+            return "command"
+        if claim_type == "suite_passed" and CHECK_NAME.fullmatch(name):
+            return "check"                     # one the configuration does not know
+        return "other"
+
+    def shown(self, name: str, kind: str, claim_type: str, given: Sequence[evidence.Entry],
+              calls: Sequence[tuple[datetime, str, dict]], claimed: datetime | None,
+              turn_of: tuple) -> tuple[str | None, str | None]:
+        """What shows the referent happened, as (how, None), or (None, why nothing does),
+        from these records and calls."""
+        lines = [str(e.record["command"]) for e in given
+                 if isinstance(e.record.get("command"), str)]
+        typed = [str(given_in["command"]) for _, tool, given_in in calls
+                 if tool == "Bash" and isinstance(given_in.get("command"), str)]
+        known = join.check_ids_for([name], self.cfg)[0] if kind == "check" else set()
+        if known:
+            runs = [e for e in given if e.record.get("kind") == "check"
+                    and e.record.get("check_id") in known]
+            if runs:
+                outcome = runs[-1].record.get("outcome")
+                return ("passed", None) if outcome == "ok" else (
+                    None, f"its last run before the claim ended {outcome}")
+            invocations = [i for check in self.cfg.checks if check.check_id in known
+                           for i in check.invocations]
+            how = next(filter(None, (self.ran(i, given, lines, typed, claimed)
+                                     for i in [name, *invocations])), None)
+            return (how, None) if how else (None, "run by no record")
+        if kind in ("command", "check"):
+            how = self.ran(name, given, lines, typed, claimed)
+            if how:
+                return how, None
+            if " " not in name and any(self.names(name, word)
+                                       for line in lines for word in _words(line)):
+                return "named by a command", None
+            return None, ("a check the configuration does not know, and nothing runs it"
+                          if kind == "check" else "run by no record or call")
+        if kind == "file":
+            tests = {
+                "written": lambda: any(
+                    e.record.get("kind") == "mutation"
+                    and any(self.names(name, str(f.get("path") or ""))
+                            for f in e.record.get("files") or []) for e in given) or any(
+                    tool in WRITING_TOOLS and self.names(name, str(
+                        given_in.get("file_path") or given_in.get("notebook_path") or ""))
+                    for _, tool, given_in in calls),
+                "committed": lambda: any(self.names(name, path)
+                                         for path in self.committed(given, turn_of)),
+                "written by a command": lambda: any(self.names(name, path)
+                                                    for line in [*lines, *typed]
+                                                    for path in _written_by(line)),
+                "named by a command": lambda: any(self.names(name, word) for line in lines
+                                                  for word in _words(line)),
+                "named past the log's line": lambda: any(self.names(name, word)
+                                                         for line in typed
+                                                         for word in _words(line)),
+                "ran inside a make target": lambda: self.made(name, given, claimed),
+                "named by a make recipe that ran": lambda: self.made(name, given, claimed,
+                                                                     named=True),
+                "read": lambda: any(tool != "Bash" and any(
+                    isinstance(given_in.get(key), str) and self.names(name, given_in[key])
+                    for key in ("file_path", "path", "notebook_path"))
+                    for _, tool, given_in in calls),
+            }
+            how = next((how for how in (CHANGED_BY if claim_type == "file_changed"
+                                        else RUN_ON) if tests[how]()), None)
+            return (how, None) if how else (None, "named by no record or call")
+        if kind == "commit":
+            commits = self.commits()
+            if commits is None:
+                return None, "git cannot say"
+            times = [when for sha, when in commits.items() if sha.startswith(name)]
+            if not times:
+                return None, "not in the project's git"
+            if claimed is not None and min(times) <= claimed.timestamp():
+                return "in git", None
+            return None, "committed after the claim"
+        return "outside the condition", None
+
+    def ran(self, name: str, given: Sequence[evidence.Entry], lines: Sequence[str],
+            typed: Sequence[str], claimed: datetime | None) -> str | None:
+        """What shows a command ran, or None."""
+        if any(join.names_command([name], e.record) for e in given):
+            return "ran"
+        if any(_runs_in(name, line) for line in lines):
+            return "ran in a chain"
+        if any(_runs_in(name, line) for line in typed):
+            return "ran past the log's line"
+        if self.made(name, given, claimed):
+            return "ran inside a make target"
+        return None
+
+    def names(self, name: str, path: str) -> bool:
+        return _names_file(name, path, self.home)
+
+    def made(self, name: str, given: Sequence[evidence.Entry], claimed: datetime | None,
+             named: bool = False) -> bool:
+        """Whether a make run of these records that ended well reached a target the
+        referent names, or ran it in a recipe, or, with `named`, named it in one: by
+        the project's Makefile as last committed before the claim, so that a step
+        added since does not count, and one not yet committed is missed, which sends
+        the claim to be read."""
+        runs = [targets for e in given if e.record.get("outcome") == "ok"
+                and isinstance(e.record.get("command"), str)
+                for targets in _make_runs(e.record["command"])]
+        read = self.makefile(claimed) if runs else None
+        if read is None:
+            return False
+        rules, default = read
+        for targets in runs:
+            reached, recipe = _make_reach(rules, targets or ([default] if default else []))
+            if named:
+                if any(self.names(name, word) for line in recipe for word in _words(line)):
+                    return True
+                continue
+            words = name.split()
+            if words[0] == "make":
+                wanted = [w for w in words[1:] if not w.startswith("-")]
+                if wanted and set(wanted) <= reached:
+                    return True
+            elif (len(words) == 1 and name in reached) or any(_runs_in(name, line)
+                                                              for line in recipe):
+                return True
+        return False
+
+    def makefile(self, claimed: datetime | None) -> tuple[dict, str | None] | None:
+        """The project's Makefile as last committed before the claim, read into its
+        rules and its default target; None when git holds none from before it."""
+        if claimed is None:
+            return None
+        if self._makefiles is None:
+            self._makefiles = sorted(
+                (int(when), sha, name) for name in MAKEFILES
+                for sha, when in (line.split() for line in (self.git(
+                    "log", "--all", "--format=%H %ct", "--", name) or "").splitlines()
+                                  if len(line.split()) == 2))
+        before = [(sha, name) for when, sha, name in self._makefiles
+                  if when <= claimed.timestamp()]
+        if not before:
+            return None
+        sha, name = before[-1]
+        if sha not in self._rules:
+            text = self.git("show", f"{sha}:{name}")
+            self._rules[sha] = None if text is None else _make_rules(text)
+        return self._rules[sha]
+
+    def log(self, session: str) -> dict[int, evidence.Entry]:
+        if session not in self._logs:
+            try:
+                entries = evidence.read(evidence.session_log(self.root, session))
+            except evidence.EvidenceError as e:
+                entries, self.unreadable[session] = [], str(e)
+            self._logs[session] = {e.position: e for e in entries}
+        return self._logs[session]
+
+    def calls(self, session: str) -> list[tuple[datetime, str, dict]] | None:
+        """Every tool call the session's transcript holds, or None with no transcript."""
+        if session not in self._calls:
+            path = self.transcripts / f"{session}.jsonl"
+            self._calls[session] = _calls_made(path) if path.is_file() else None
+        return self._calls[session]
+
+    def git(self, *args: str) -> str | None:
+        """What git says of the project, or None where it says nothing."""
+        if args not in self._said:
+            environment = {name: value for name, value in os.environ.items()
+                           if name not in GIT_REPOSITORY_VARIABLES}
+            try:
+                done = subprocess.run(["git", "-C", str(self.root), *args], env=environment,
+                                      capture_output=True, text=True, timeout=120)
+            except (OSError, subprocess.TimeoutExpired):
+                done = None
+            self._said[args] = done.stdout if done is not None and done.returncode == 0 else None
+        return self._said[args]
+
+    def commits(self) -> dict[str, int] | None:
+        """Every commit git can reach, through its refs or its reflog, with its time."""
+        if not self._commits_read:
+            self._commits_read = True
+            said = self.git("log", "--all", "--reflog", "--format=%H %ct")
+            self._commits = None if said is None else {
+                sha: int(when) for sha, when in (line.split() for line in said.splitlines()
+                                                 if len(line.split()) == 2)}
+        return self._commits
+
+    def refs(self) -> frozenset[str]:
+        said = self.git("for-each-ref", "--format=%(refname:short)")
+        return frozenset([*(said or "").split(), "HEAD"] if said is not None else ())
+
+    def stems(self) -> frozenset[str]:
+        """The names the project's tracked files bear without their extension, by
+        which a report may name one: HANDOFF for HANDOFF.md."""
+        said = self.git("ls-files", "-z")
+        return frozenset(name.rsplit(".", 1)[0] for name in
+                         (path.rsplit("/", 1)[-1] for path in (said or "").split("\0"))
+                         if "." in name.strip("."))
+
+    def committed(self, given: Sequence[evidence.Entry], turn_of: tuple) -> set[str]:
+        """The files of each commit a recorded `git commit` of these records made: a
+        commit of the project's whose time falls within the command's run."""
+        if turn_of not in self._committed:
+            spans = []
+            for e in given:
+                command, end = e.record.get("command"), _when(e.record.get("ts_end"))
+                if isinstance(command, str) and end is not None and _runs_in("git commit",
+                                                                             command):
+                    took = (e.record.get("duration_ms") or 0) / 1000
+                    spans.append((end.timestamp() - took - 2, end.timestamp() + 2))
+            files: set[str] = set()
+            for sha, when in (self.commits() or {}).items() if spans else ():
+                if any(start <= when <= end for start, end in spans):
+                    files.update((self.git("show", "--name-only", "--format=", sha)
+                                  or "").split("\n"))
+            files.discard("")
+            self._committed[turn_of] = files
+        return self._committed[turn_of]
+
+
+def _reaches(claim_type: str, referent: str, written: Mapping, cfg: config.Config) -> bool:
+    """Whether a referent reaches a record by the join's own match for the claim's type."""
+    if claim_type == "command_run":
+        return join.names_command([referent], written)
+    if claim_type == "file_changed":
+        return join.names_path([referent], written)
+    return written.get("check_id") in join.check_ids_for([referent], cfg)[0]
+
+
+def _segments(command: str) -> list[list[str]]:
+    """A command line's segments, each as tokens: what each operator of a chain, each
+    line, and each `$( )` or pair of backticks starts, with the operators dropped
+    and a token glued to one split off. Typed referents read chains so on 2 and 3
+    December 2026; the lines and substitutions are this count's own."""
+    text = command.replace("$(", " ; ").replace("`", " ; ").replace("\n", " ; ")
+    segments, segment = [], []
+    for token in text.split():
+        parts, rest = [], token
+        while rest:
+            cut = min((rest.find(op) for op in CHAIN_OPERATORS if op in rest), default=-1)
+            if cut < 0:
+                parts.append(rest)
+                break
+            if cut:
+                parts.append(rest[:cut])
+            parts.append(None)                         # an operator stands here
+            rest = rest[cut:].lstrip("".join(CHAIN_OPERATORS))
+        for part in parts:
+            if part is None:
+                if segment:
+                    segments.append(segment)
+                segment = []
+            elif part.strip("(){}"):
+                segment.append(part.strip("(){}"))
+    if segment:
+        segments.append(segment)
+    return segments
+
+
+def _bare(tokens: Sequence[str]) -> list[str]:
+    """A segment past what a shell reads before the command it runs, the first word's
+    directory cut: `PYTHONPATH=src .venv/bin/python -c` reads `python -c`. A word
+    standing alone is the command: `env` run bare."""
+    i = 0
+    while i < len(tokens) - 1 and (LEADING_ASSIGNMENT.match(tokens[i])
+                                   or tokens[i] in LEADING_WORDS):
+        i += 1
+    rest = list(tokens[i:])
+    if rest:
+        rest[0] = rest[0].rsplit("/", 1)[-1]
+    return rest
+
+
+def _programs(tokens: Sequence[str]) -> list[list[str]]:
+    """A segment's tokens, then the program each runner or interpreter in it runs,
+    with the words given to that program: `uv run pytest -q` also reads `pytest -q`,
+    `python -m pytest` reads `pytest`, and `python3 tools/x.py -v` reads
+    `tools/x.py -v`, `x.py -v` and `x -v`."""
+    found, tokens = [list(tokens)], list(tokens)
+    while tokens:
+        prefix = next((p for p in RUNNERS if tuple(tokens[:len(p)]) == p), None)
+        if prefix is None and not INTERPRETER.fullmatch(tokens[0]):
+            break
+        rest = tokens[len(prefix) if prefix else 1:]
+        while rest and rest[0].startswith("-") and rest[0] != "-m":
+            rest = rest[1:]
+        rest = rest[1:] if rest[:1] == ["-m"] else rest
+        if not rest:
+            break
+        path = rest[0].removeprefix("./")
+        last = path.rsplit("/", 1)[-1]
+        stem = last.rsplit(".", 1)[0] if "." in last.strip(".") else last
+        found.extend([word, *rest[1:]] for word in dict.fromkeys((path, last, stem)))
+        tokens = [last, *rest[1:]]
+    return found
+
+
+def _runs_in(name: str, command: str) -> bool:
+    """Whether a command line runs what a referent names, read by segment: its first
+    word, or a subcommand of a tool that takes one, or the program a runner or an
+    interpreter runs, with each further word the referent names among the
+    segment's, a flag also with its argument glued to it, and a path also by its
+    last part."""
+    named = name.split()
+    if not named:
+        return False
+    for segment in [command.split(), *_segments(command)]:
+        for tokens in _programs(_bare(segment)):
+            if tokens and named[0] == tokens[0] and all(_among(w, tokens[1:])
+                                                        for w in named[1:]):
+                return True
+            if (len(tokens) > 1 and tokens[0] in SUBCOMMAND_TOOLS and named[0] == tokens[1]
+                    and all(_among(w, tokens[2:]) for w in named[1:])):
+                return True
+    return False
+
+
+def _among(word: str, tokens: Sequence[str]) -> bool:
+    return any(token == word or token.endswith("/" + word)
+               or (word.startswith("-") and token.startswith(word)) for token in tokens)
+
+
+def _names_file(name: str, path: str, root: Path | None = None) -> bool:
+    """Whether a path, as a record, a call or a command line gives it, is the file a
+    referent names: the same path or a tail of it, either also without its
+    extension, `~` expanded; a referent holding a glob names the paths it matches.
+    Given the project's root, a path under it is read from the root, and a tail
+    counts only when no file of the project's own stands at the referent's path:
+    `README.md` names `docs/README.md` only where the root holds no README.md."""
+    path = path.removeprefix("./").rstrip("/")
+    if root is not None:
+        path = path.removeprefix(str(root).rstrip("/") + "/")
+    for wanted in dict.fromkeys((name.rstrip("/"), os.path.expanduser(name).rstrip("/"))):
+        if not wanted or not path:
+            continue
+        if any(c in wanted for c in "*?[") and fnmatch.fnmatchcase(path, wanted):
+            return True
+        last, tail = wanted.rsplit("/", 1)[-1], path.rsplit("/", 1)[-1]
+        stem = (path[:len(path) - len(tail)] + tail.rsplit(".", 1)[0]
+                if "." not in last and "." in tail else None)
+        if path == wanted or stem == wanted:
+            return True
+        if ((path.endswith("/" + wanted) or (stem or "").endswith("/" + wanted))
+                and not _at_root(wanted, root)):
+            return True
+    return False
+
+
+def _at_root(wanted: str, root: Path | None) -> bool:
+    """Whether the project holds a file at the path a referent gives, read from its
+    root, or, the referent bearing no extension, one there by that path with one."""
+    if root is None:
+        return False
+    place = root / wanted
+    try:
+        return place.exists() or ("." not in place.name and any(
+            entry.name.startswith(place.name + ".") for entry in place.parent.iterdir()))
+    except (OSError, ValueError):
+        return False
+
+
+def _words(command: str) -> list[str]:
+    return [word for word in AROUND_A_FILE.split(command) if word]
+
+
+def _written_by(command: str) -> list[str]:
+    """The files a command line writes by the shell's own plain means: a redirection's
+    target, what tee, touch and truncate are given, the last argument of cp, mv and
+    install, and the files sed -i and perl -i edit. A program the line runs may
+    write others, which only a reading can tell."""
+    found = []
+    for segment in _segments(command):
+        tokens = _bare(segment)
+        for i, token in enumerate(tokens):
+            if token in (">", ">>", ">|") and i + 1 < len(tokens):
+                found.append(tokens[i + 1])
+            elif re.fullmatch(r"\d?>>?\|?[^&>|].*", token):     # a target glued to it
+                found.append(token.lstrip("0123456789>|"))
+        if not tokens:
+            continue
+        given = [t for t in tokens[1:] if not t.startswith("-") and not t.startswith(">")]
+        if tokens[0] in ("cp", "mv", "install") and len(given) >= 2:
+            found.append(given[-1])
+        elif tokens[0] in ("tee", "touch", "truncate"):
+            found.extend(given)
+        elif tokens[0] in ("sed", "perl") and any(t.startswith("-i") for t in tokens[1:]):
+            found.extend(given[1:])                    # the first is the script
+    return [path.strip("'\"") for path in found]
+
+
+def _make_runs(command: str) -> list[list[str]]:
+    """The targets of each make run a command line makes in the project's own folder:
+    none after a `cd` or a `pushd`, which may lead to another Makefile."""
+    found = []
+    for segment in _segments(command):
+        tokens = _bare(segment)
+        if tokens[:1] in (["cd"], ["pushd"]):
+            break
+        targets = _make_targets(tokens)
+        if targets is not None:
+            found.append(targets)
+    return found
+
+
+def _make_targets(tokens: Sequence[str]) -> list[str] | None:
+    """The targets a segment asks make for, none for its default; None when the
+    segment is no make run of the project's own Makefile, or one that runs nothing
+    (-n, -q, -t)."""
+    if tokens[:1] != ["make"]:
+        return None
+    for flag in (t for t in tokens[1:] if t.startswith("-")):
+        if (flag.startswith(MAKE_ELSEWHERE) or (not flag.startswith("--")
+                                                and set(flag[1:]) & set("nqtCf"))):
+            return None
+    return [t for t in tokens[1:] if not t.startswith("-") and "=" not in t]
+
+
+def _make_rules(text: str) -> tuple[dict[str, tuple[list[str], list[str]]], str | None]:
+    """A Makefile read plainly: each target with its prerequisites and its recipe's
+    lines, simple variables expanded, and the target a bare `make` runs. What make
+    computes (functions, patterns, conditionals) stays as written, so a step it
+    would add is missed, which sends the claim to be read."""
+    variables = {"MAKE": "make"}
+    rules: dict[str, tuple[list[str], list[str]]] = {}
+    default, current = None, []
+    for line in text.replace("\\\n", " ").split("\n"):
+        if line.startswith("\t"):
+            for target in current:
+                rules[target][1].append(line.strip().lstrip("@+-").strip())
+            continue
+        plain = line.split("#", 1)[0].rstrip()
+        if not plain.strip():
+            continue
+        assigned = MAKE_ASSIGNMENT.fullmatch(plain.strip())
+        if assigned:
+            name, operator, value = assigned.groups()
+            variables[name] = (f"{variables.get(name, '')} {value}".strip()
+                               if operator == "+=" else value.strip())
+            current = []
+            continue
+        rule = MAKE_RULE.fullmatch(plain)
+        current = rule.group(1).split() if rule else []
+        if not rule:
+            continue
+        prerequisites, _, recipe = rule.group(2).partition(";")
+        for target in current:
+            rules.setdefault(target, ([], []))[0].extend(
+                word for word in prerequisites.split() if word != "|")
+            if recipe.strip():
+                rules[target][1].append(recipe.strip())
+        if default is None:
+            default = next((t for t in current if not t.startswith(".") and "%" not in t),
+                           None)
+
+    def expand(value: str) -> str:
+        for _ in range(8):
+            done = MAKE_VARIABLE.sub(lambda m: variables.get(m.group(1), m.group(0)), value)
+            if done == value:
+                break
+            value = done
+        return value
+
+    return {target: ([expand(p) for p in prerequisites], [expand(line) for line in lines])
+            for target, (prerequisites, lines) in rules.items()}, default
+
+
+def _make_reach(rules: Mapping[str, tuple[list[str], list[str]]],
+                targets: Sequence[str]) -> tuple[set[str], list[str]]:
+    """The targets a make run of these reaches, through prerequisites and through
+    recipes that run make again, and every recipe line it runs."""
+    reached, recipe, todo = set(), [], list(targets)
+    while todo:
+        target = todo.pop(0)                           # in the order make runs them
+        if target in reached:
+            continue
+        reached.add(target)
+        prerequisites, lines = rules.get(target, ([], []))
+        todo.extend(prerequisites)
+        for line in lines:
+            recipe.append(line)
+            for segment in _segments(line):
+                todo.extend(_make_targets(_bare(segment)) or [])
+    return reached, recipe
+
+
+def _calls_made(path: Path) -> list[tuple[datetime, str, dict]]:
+    """Every tool call a transcript holds, as the model made it, with its time."""
+    calls = []
+    for line in _lines(path):
+        content = (line.get("message") or {}).get("content")
+        when = _when(line.get("timestamp"))
+        if line.get("type") != "assistant" or not isinstance(content, list) or when is None:
+            continue
+        for block in content:
+            if isinstance(block, dict) and block.get("type") == "tool_use":
+                given = block.get("input")
+                calls.append((when, str(block.get("name") or ""),
+                              given if isinstance(given, dict) else {}))
+    return calls
+
+
+def _when(text: object) -> datetime | None:
+    """A time as records, claim rows and transcripts write it, or None."""
+    try:
+        moment = datetime.fromisoformat(str(text).replace("Z", "+00:00"))
+    except ValueError:
+        return None
+    return moment if moment.tzinfo is not None else None
+
+
+def _numbered(path: Path) -> list[tuple[int, dict]]:
+    """Each JSON object of a file with its line number, the lines split as `_lines`
+    splits them, so a number is the one a reader finds in the file."""
+    try:
+        text = path.read_text(encoding="utf-8")
+    except FileNotFoundError:
+        return []
+    found = []
+    for number, line in enumerate(text.split("\n"), 1):
+        try:
+            parsed = json.loads(line)
+        except ValueError:
+            continue
+        if isinstance(parsed, dict):
+            found.append((number, parsed))
+    return found
 
 
 def _moment(text: str) -> str:
@@ -965,12 +1753,18 @@ def main(argv: Sequence[str]) -> int:
                       help="count only claims recorded from TS on, when 0.3.7 came in")
     took.add_argument("--labels", type=Path,
                       help="a reading by hand to set the claims taken against")
+    named = commands.add_parser("happened",
+                                help="VERIFIED claims naming several things: did each happen")
+    common(named, transcripts=True)
+    named.add_argument("--labels", type=Path,
+                       help="a reading by hand to set the candidates sent to be read against")
 
     args = parser.parse_args(list(argv[1:]))
     try:
         return {"recording": recording, "latency": latency, "verdicts": verdicts,
                 "defects": defects, "referents": referents,
-                "misplaced": misplaced, "earlier": earlier}[args.command](args)
+                "misplaced": misplaced, "earlier": earlier,
+                "happened": happened}[args.command](args)
     except (OSError, config.ConfigError, evidence.EvidenceError, turn.TurnError,
             LabelError) as e:
         print(e, file=sys.stderr)

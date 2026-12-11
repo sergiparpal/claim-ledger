@@ -9,17 +9,22 @@ timed though it was not answered, a verdict candidate missed, a pattern of
 misplaced verdicts read off a record other than the one that decided the
 claim or off a turn told otherwise than the join tells it, a reading by hand
 misread, a label the join took away under R-6 missed or set beside the claims
-of another time, and a span shown to someone who did not ask for spans. Every
-project and transcript here is built in a temporary folder.
+of another time, a claim naming something that did not happen left unread or
+one whose every referent happened sent to be read, and a span shown to someone
+who did not ask for spans. Every project, transcript and git repository here is
+built in a temporary folder.
 """
 
 import contextlib
 import io
 import json
+import os
 import shutil
+import subprocess
 import sys
 import tempfile
 import unittest
+import unittest.mock
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -29,6 +34,7 @@ REPO = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(REPO / "tools"))
 
 import daily_use  # noqa: E402
+from tests.test_install import GIT_ISOLATED, GIT_REPOSITORY_VARIABLES  # noqa: E402
 
 SESSION = "0f8fad5b-d9cb-469f-a165-70867728950e"
 EARLIER = "7c9e6679-7425-40de-944b-e07fc1f90ae7"
@@ -706,6 +712,264 @@ class DefectsTest(DailyUseCase):
         self.assertNotIn("La regla va aquí.", shown)
         _, shown = self.run_tool("defects", "--spans")
         self.assertIn("La regla va aquí.", shown)
+
+
+MAKEFILE = """# what make verify runs
+BIN := .venv/bin
+
+.PHONY: verify lint test
+
+verify: lint test
+
+lint:
+	$(BIN)/ruff check .
+	$(BIN)/python scripts/check_chars.py
+
+test:
+	$(BIN)/pytest
+"""
+
+
+class HappenedTest(DailyUseCase):
+    """A project under git whose Makefile, as committed the day before, runs lint and
+    the tests under `make verify`. Turn 1 lists the branches. Turn 2 runs pytest and
+    make verify, edits src/app.py, commits docs/SPEC.md, lists the folder and cats
+    README.md, reads docs/notes.md, runs a script whose fourth line, which the log
+    does not keep (R-7), runs git log, and runs a lint that fails. Each claim of the
+    turn's report names something beside what verified it, or is no candidate."""
+
+    MIMO = {"model": "xiaomi/mimo-v2.6-pro", "prompt_version": "extract-6c+bf5a552b"}
+    SPAN = "Todo hecho y comprobado."
+    TESTED, CLAIMED = "2026-11-21T10:00:10.000Z", "2026-11-21T10:02:00.000Z"
+    SCRIPT = "python3 - <<'EOF'\nprint(1)\nEOF\ngit log -S'needle' --oneline"
+
+    def setUp(self):
+        super().setUp()
+        isolated = unittest.mock.patch.dict(os.environ, GIT_ISOLATED)
+        isolated.start()  # the machine's own git config must not decide these tests
+        self.addCleanup(isolated.stop)
+        for name in GIT_REPOSITORY_VARIABLES:
+            os.environ.pop(name, None)  # nor the repository a hook runs in; stop() restores them
+        shutil.copy(REPO / "claim-ledger.toml", self.project / "claim-ledger.toml")
+        for path, written in {"Makefile": MAKEFILE, "README.md": "# app\n",
+                              "docs/SPEC.md": "spec\n", "src/app.py": "",
+                              "scripts/check_chars.py": ""}.items():
+            (self.project / path).parent.mkdir(parents=True, exist_ok=True)
+            (self.project / path).write_text(written, encoding="utf-8")
+        self.git("init", "-q", "-b", "main")
+        self.commit("2026-11-20T10:00:00+00:00", "Makefile", "README.md", "docs/SPEC.md",
+                    "src/app.py", "scripts/check_chars.py")
+        (self.project / "docs/SPEC.md").write_text("spec, changed\n", encoding="utf-8")
+        self.spec = self.commit("2026-11-21T10:00:39+00:00", "docs/SPEC.md")
+        # A step added after the claims, committed and then in the tree: neither counts.
+        later = MAKEFILE.replace("verify: lint test", "verify: lint test deploy")
+        (self.project / "Makefile").write_text(later + "\ndeploy:\n\ttrue\n", encoding="utf-8")
+        self.commit("2026-11-22T10:00:00+00:00", "Makefile")
+        (self.project / "Makefile").write_text(later + "\ndeploy:\n\tfalse\n", encoding="utf-8")
+
+        self.record(SESSION, "toolu_1", command="git branch -a", turn_number=1,
+                    ts_end="2026-11-21T09:50:00.000Z")
+        self.record(SESSION, "toolu_2", kind="check", check_id="python-suite", command="pytest",
+                    turn_number=2, ts_end=self.TESTED)
+        self.record(SESSION, "toolu_3", command="make verify", turn_number=2,
+                    ts_end="2026-11-21T10:00:20.000Z")
+        self.record(SESSION, "toolu_4", tool="Edit", kind="mutation", turn_number=2,
+                    files=[{"path": "src/app.py", "mtime": "2026-11-21T10:00:30.000Z"}],
+                    ts_end="2026-11-21T10:00:30.000Z")
+        self.record(SESSION, "toolu_5", command="git add docs/SPEC.md && git commit -m spec",
+                    turn_number=2, ts_end="2026-11-21T10:00:40.000Z", duration_ms=1500)
+        self.record(SESSION, "toolu_6", command="ls && cat README.md", turn_number=2,
+                    ts_end="2026-11-21T10:00:50.000Z")
+        self.record(SESSION, "toolu_7", command="python3 - <<'EOF'", turn_number=2,
+                    ts_end="2026-11-21T10:01:00.000Z")
+        self.record(SESSION, "toolu_8", kind="check", check_id="lint", command="ruff check .",
+                    outcome="failed", turn_number=2, ts_end="2026-11-21T10:01:10.000Z")
+        self.transcript(SESSION, [
+            {**called("toolu_1", command="git branch -a"),
+             "timestamp": "2026-11-21T09:49:59.000Z"},
+            {**called("toolu_9", "Read", file_path=str(self.project.resolve()
+                                                         / "docs/notes.md")),
+             "timestamp": "2026-11-21T10:00:55.000Z"},
+            {**called("toolu_7", command=self.SCRIPT), "timestamp": "2026-11-21T10:00:59.000Z"}])
+
+        tested = f"pytest ok at {self.TESTED}"
+        wrote = "src/app.py written ok at 2026-11-21T10:00:30.000Z"
+        committed = ("git add docs/SPEC.md && git commit -m spec ok at "
+                     "2026-11-21T10:00:40.000Z")
+        self.claims(
+            self.claim(0, "command_run", ["pytest", "make lint"], 2, tested),
+            self.claim(1, "command_run", ["pytest", "make deploy"], 2, tested),
+            self.claim(2, "command_run", ["pytest", "git log -S"], 2, tested),
+            self.claim(3, "command_run", ["pytest", "git branch"], 2, tested),
+            self.claim(4, "file_changed", ["src/app.py", "README.md"], 4, wrote),
+            self.claim(5, "file_changed", ["src/app.py", "SPEC.md"], 4, wrote),
+            self.claim(6, "file_changed", ["src/app.py", "docs/notes.md"], 4, wrote),
+            self.claim(7, "suite_passed", ["the tests", "lint"], 2, tested),
+            self.claim(8, "suite_passed", ["pytest", "check_chars"], 2, tested),
+            self.claim(9, "command_run", ["git commit", self.spec[:7], "deadbee"], 5,
+                       committed),
+            self.claim(10, "command_run", ["pytest", "main"], 2, tested),
+            self.claim(11, "command_run", ["pytest", "cat"], 2, tested),
+            # no candidates: one referent, another verdict, every referent reaching
+            self.claim(12, "command_run", ["pytest"], 2, tested),
+            self.claim(13, "command_run", ["pytest", "make deploy"], 2, tested,
+                       verdict="UNSUPPORTED"),
+            self.claim(14, "suite_passed", ["pytest", "python -m pytest"], 2, tested),
+            # a record the log no longer holds where the claim says
+            self.claim(15, "command_run", ["pytest", "make deploy"], 2,
+                       "pytest ok at 2026-11-21T09:00:00.000Z"))
+
+    def git(self, *args, when=None):
+        moment = {"GIT_AUTHOR_DATE": when, "GIT_COMMITTER_DATE": when} if when else {}
+        done = subprocess.run(["git", "-C", str(self.project), "-c", "user.name=t", "-c",
+                               "user.email=t@example.com", *args], capture_output=True,
+                              text=True, check=True, env={**os.environ, **moment})
+        return done.stdout.strip()
+
+    def commit(self, when, *paths):
+        self.git("add", *paths)
+        self.git("commit", "-q", "-m", "a commit", when=when)
+        return self.git("rev-parse", "HEAD")
+
+    def claim(self, index, kind, referents, position, scope, verdict="VERIFIED"):
+        return {"row": "claim", "ts": self.CLAIMED, "turn_number": 2,
+                "claim_id": f"{SESSION}-2-{index}", "span": self.SPAN, "type": kind,
+                "referents": referents, "verdict": verdict, "scope": scope,
+                "position": position, "route": self.MIMO}
+
+    def labels(self, *lines):
+        path = self.project / "labels.jsonl"
+        path.write_text("".join(f"{json.dumps(line)}\n" for line in lines), encoding="utf-8")
+        return str(path)
+
+    def check(self, *args):
+        return self.run_tool("happened", "--transcripts", str(self.transcripts), *args)
+
+    def test_what_nothing_of_the_turn_shows_is_sent_to_be_read_and_nothing_else(self):
+        code, shown = self.check()
+        self.assertEqual(code, 0)
+        self.assertIn("does not reach the record that verified the claim: 12, and 1 whose "
+                      "record the log no longer holds\n", shown)
+        self.assertIn("  transcripts read for 1 of their 1 session; git read\n", shown)
+        self.assertIn("to read: 6, xiaomi/mimo-v2.6-pro 6\n", shown)
+        for sent in (
+                f"  line 2  {SESSION}-2-1  command_run\n"
+                "      'make deploy', a command: run by no record or call\n",
+                f"  line 4  {SESSION}-2-3  command_run\n"
+                "      'git branch', a command: ran in an earlier turn only\n",
+                f"  line 5  {SESSION}-2-4  file_changed\n"
+                "      'README.md', a file: named by a command, never shown written\n",
+                f"  line 7  {SESSION}-2-6  file_changed\n"
+                "      'docs/notes.md', a file: read, never shown written\n",
+                f"  line 8  {SESSION}-2-7  suite_passed\n"
+                "      'lint', a check: its last run before the claim ended failed\n",
+                f"  line 10  {SESSION}-2-9  command_run\n"
+                "      'deadbee', a commit: not in the project's git\n"):
+            self.assertIn(sent, shown)
+        self.assertEqual(shown.count("\n  line "), 6)
+
+    def test_each_showing_is_counted_by_what_the_referent_names(self):
+        _, shown = self.check()
+        for counted in ("    command: ran inside a make target 1, ran past the log's line 1, "
+                        "ran in a chain 1; shown by nothing: run by no record or call 1, ran in "
+                        "an earlier turn only 1\n",
+                        "    check: shown by nothing: its last run before the claim ended "
+                        "failed 1\n",
+                        "    file: committed 1, ran inside a make target 1; weaker than the "
+                        "claim: named by a command 1, read 1\n",
+                        "    commit: in git 1; shown by nothing: not in the project's git 1\n",
+                        "    outside the condition, counted only: ref 1\n"):
+            self.assertIn(counted, shown)
+
+    def test_the_candidates_sent_are_set_against_a_reading_by_hand(self):
+        code, shown = self.check("--labels", self.labels(
+            {"claim_id": f"{SESSION}-2-0", "label": "happened"},
+            {"claim_id": f"{SESSION}-2-1", "label": "missed"},
+            {"claim_id": f"{SESSION}-2-3", "label": "happened"},
+            {"claim_id": f"{SESSION}-2-12", "label": "happened"}))
+        self.assertEqual(code, 0)
+        for line in ("against labels.jsonl: 3 candidates read by hand, of which 1 named "
+                     "something that did not happen\n"
+                     "  sent to read: 1 of the 1 that named something that did not, 1 of the "
+                     "2 whose every command, check and file happened\n"
+                     f"  labels naming no candidate: 1\n    {SESSION}-2-12\n",
+                     f"  line 2  {SESSION}-2-1  command_run  read: missed\n",
+                     f"  line 5  {SESSION}-2-4  file_changed  not read\n"):
+            self.assertIn(line, shown)
+
+    def test_a_label_the_reading_does_not_know_stops_the_count(self):
+        told = io.StringIO()
+        with contextlib.redirect_stderr(told):
+            code, _ = self.check("--labels", self.labels(
+                {"claim_id": f"{SESSION}-2-0", "label": "ok"}))
+        self.assertEqual(code, 2)
+        self.assertIn("wants a claim_id and a label, one of happened, missed", told.getvalue())
+
+    def test_no_span_is_shown(self):
+        _, shown = self.check()
+        self.assertNotIn(self.SPAN, shown)
+
+    def test_a_session_without_its_transcript_is_said_to_have_none(self):
+        (self.transcripts / f"{SESSION}.jsonl").unlink()
+        _, shown = self.check()
+        self.assertIn("  transcripts read for 0 of their 1 session; git read\n", shown)
+        self.assertIn(f"  line 3  {SESSION}-2-2  command_run  no transcript\n"
+                      "      'git log -S', a command: run by no record or call\n", shown)
+
+
+class HappenedReadingTest(unittest.TestCase):
+    """How `happened` reads a command line, a path and a Makefile."""
+
+    def test_a_command_is_found_through_chains_runners_and_interpreters(self):
+        for name, line in (("pytest", "uv run pytest -q"), ("pytest", "python -m pytest"),
+                           ("check_chars", ".venv/bin/python scripts/check_chars.py"),
+                           ("status", "git status --short"), ("env", "env | sort"),
+                           ("git log -S", "git log -S'needle' | head"),
+                           ("pytest", "PYTHONPATH=src .venv/bin/pytest -x"),
+                           ("make verify", "ls && make verify")):
+            self.assertTrue(daily_use._runs_in(name, line), (name, line))
+        for name, line in (("deploy.sh", "cat deploy.sh"), ("make lint", "make verify"),
+                           ("git fetch", "git push origin main")):
+            self.assertFalse(daily_use._runs_in(name, line), (name, line))
+
+    def test_a_short_name_names_a_deeper_file_only_where_the_root_has_none_of_its_own(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            (root / "README.md").write_text("", encoding="utf-8")
+            (root / "HANDOFF.md").write_text("", encoding="utf-8")
+            names = daily_use._names_file
+            self.assertFalse(names("README.md", "docs/README.md", root))
+            self.assertTrue(names("README.md", "README.md", root))
+            self.assertTrue(names("SPEC.md", "docs/SPEC.md", root))
+            self.assertTrue(names("HANDOFF", "HANDOFF.md", root))
+            self.assertTrue(names("docs/SPEC.md", str(root / "docs/SPEC.md"), root))
+            self.assertTrue(names("pilots/*.toml", "pilots/a.toml", root))
+            self.assertFalse(names("pilots/*.toml", "pilots/a.json", root))
+            self.assertTrue(names("~/.config/x.yml", os.path.expanduser("~/.config/x.yml")))
+
+    def test_what_a_command_line_writes_by_the_shells_own_means(self):
+        for line, written in (("echo x > out.txt", ["out.txt"]), ("sort a >>log.txt", ["log.txt"]),
+                              ("cp a.txt b.txt", ["b.txt"]), ("sed -i 's/a/b/' f.py", ["f.py"]),
+                              ("make 2>&1 | tee build.log", ["build.log"]),
+                              ("cat a.txt", [])):
+            self.assertEqual(daily_use._written_by(line), written, line)
+
+    def test_a_make_run_counts_only_in_the_project_and_only_when_it_runs(self):
+        for line, runs in (("make verify lint", [["verify", "lint"]]), ("make", [[]]),
+                           ("ls && make -j4 test", [["test"]]), ("make -n verify", []),
+                           ("make --dry-run verify", []), ("make -C sub test", []),
+                           ("cd ../clone && make verify", [])):
+            self.assertEqual(daily_use._make_runs(line), runs, line)
+
+    def test_a_makefile_is_read_through_its_prerequisites_and_its_own_make_runs(self):
+        rules, default = daily_use._make_rules(
+            ".PHONY: verify\nBIN := .venv/bin\nverify: lint test  # both\n"
+            "lint:\n\t@$(BIN)/ruff check .\ntest:\n\t$(MAKE) unit\nunit:\n\tpytest -q\n"
+            "other:\n\techo no\n")
+        self.assertEqual(default, "verify")
+        reached, recipe = daily_use._make_reach(rules, ["verify"])
+        self.assertEqual(reached, {"verify", "lint", "test", "unit"})
+        self.assertEqual(recipe, [".venv/bin/ruff check .", "make unit", "pytest -q"])
 
 
 if __name__ == "__main__":
