@@ -10361,3 +10361,34 @@ declared and the run's log are in the private repository, under
 `context-probe/`. Nothing in `src/`, `hooks/`, the prompt, the route, the
 schema or the corpus changed, and v1 stays an observer with no date for phase
 2. The user said to record it: "Sí, regístralo".
+
+Later the same day, at the user's word ("Sí, ponla al día"), the private
+decision page was brought up to this entry as its version 32, published at
+17:46 UTC. Its eyebrow now tells of each sentence sent to the route with what
+it stands under, and its lede of the result: 97 to 101 of the 162
+`command_run` claims in list items and table rows, against 87 in the control,
+three in four of those still missed typed `judgment` with the context beside
+them, and phase 1 no nearer. The card of 11 December gains an item: the user's
+question, the reading declared before any call, the control's 87 and the
+context passes' 97, 101 and 100, partial and one claim from "in spite of it",
+the $0.55 the calls cost against the $0.26 Claude had said, and this entry's
+commit, `eeb6840`, with the private repository's `ea7dea7`. In the page's
+section on where the route falls short, the finding that the route reads lead
+lines and still fails in lists and tables now ends with this entry's figures:
+the last of the three checks listed on 4 December; 10 to 14 of the 43 claims
+the control lacks to find in lists and tables the share it finds in prose,
+0.80; three in four of the misses typed `judgment`; 53 found in none of the
+six passes; and over the corpus the worst context pass at 0.81 with a spurious
+share of 0.43, against 0.78 and 0.44 in order. The box on the state of
+distiller names `context-probe/` in the private repository. Among what the
+page does not check, a new item says where the afternoon's additions come
+from, and another what the probe leaves unchecked, as this entry does, adding
+that its figures are not drawn in the page's charts. The footer names both
+runs with their sha256, `2a632eb4a5c8` and `7b3ac8f7b2f4`, and the two
+scripts. Its search description, still true, is unchanged, and nothing else in
+this repository changed for it. It was built from the live version 31, read
+first and found equal to what was published at 14:14 UTC. Its tags were
+checked to close, its ids to be unique and its links to resolve; its script,
+unchanged, was checked to parse under node; and the published file read back
+to equal the local copy. The page was not seen rendered. The user said to
+record it here: "Sí, regístrala".
