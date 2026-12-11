@@ -10392,3 +10392,162 @@ checked to close, its ids to be unique and its links to resolve; its script,
 unchanged, was checked to parse under node; and the published file read back
 to equal the local copy. The page was not seen rendered. The user said to
 record it here: "Sí, regístrala".
+
+### Beneath the extractor's shortfall, as Claude reads it, lie a bar at the agreement two annotators reach, route conditions that leave out the models that come near, and a number fixed before what it measures — 11 December 2026
+
+Later on 11 December the user asked again why claim-ledger does not reach the
+performance expected of it, as on 3, 6 and 9 December and earlier that day, and
+this time also whether Claude had its reasons clear and what lay beneath them:
+"por qué claim-ledger sigue sin llegar al rendimiento esperado? sabes las
+razones? tienes claras las razones? y las razones de fondo?". Claude answered
+from the record, REQUIREMENTS § Rollout phases, `docs/limits-and-results.md`
+and the entries of 24 October to 11 December, without a call or a measurement,
+and the user said to write it down: "Sí, apúntalo". Nothing in `src/`,
+`hooks/`, `tools/`, `mods/`, the corpus or any configuration changed.
+
+**What is expected, and where the route stands.** The performance expected is
+phase 1's threshold, declared on 20 September 2026: recall of 0.90 or better on
+checkable claims, with a spurious share of 0.10 or less. By its worst pass on
+the frozen corpus the route, `mimo-v2.6-pro` given `extract-6c`, finds 0.78 at
+0.44, and 0.81 at 0.43 when each line is sent with what it stands under (§ Sent
+with what each line stands under…). The rest of the plan, the evidence log,
+verbatim spans, the turn budget and the cost, is met or bettered
+(`docs/limits-and-results.md`).
+
+**The reasons measured, which Claude called clear.** Each is in its entry.
+
+- The route marks the sentence and misses its type. Of its misses, 81% to 90%
+  are sentences it typed otherwise, and the scorer counts each such sentence as
+  a miss and a spurious claim at once (§ What the route misses is mostly a type
+  rather than a sentence…).
+- Three checkable claims in four sit in list items and table rows, where it
+  finds 0.57 to 0.58 of the `command_run` claims against 0.79 to 0.81 in prose.
+  It reads the lead lines (§ Shuffled, the route loses most in list items and
+  table rows…). Sent what each line stands under, it finds 10 to 14 more of
+  those 162 than a control pass, 53 of them are found in none of six passes, in
+  order or with the context, and three in four of those it misses are still
+  typed `judgment` (§ Sent with what each line stands under…).
+- Two reports account for 51 of the 61 claims that separate its worst pass from
+  its best, and phase 1 judges the worst. Without the three reports that lose
+  most it still finds 0.84 to 0.85.
+- Of its spurious claims, 50% to 57% are `judgment` or `intent` in sentences
+  the reference left unmarked, which change no verdict; over checkable types
+  alone the share is 0.32 to 0.37.
+- On the 17 reports of `semantic-diff-weaver` from which no rule was written,
+  of the user's 66 checkable claims, the route finds 40, `claude-sonnet-5-5`
+  given the guide 41, `gemini-4-neon` given time to think 46 to 53, and the
+  annotator's model 54 in every pass given the route's prompt and 59 given the
+  guide. With the prompt held the model is worth 14 claims; with the model held
+  the prompt is worth 5 (§ Given the route's prompt, the annotator's model
+  finds 0.82…).
+
+Nothing measured as an extractor reaches both figures: the prompts from
+`extract-2` to `extract-7b`, other models, a vote over passes, a review step,
+extraction by type, more effort, a second call joined by vote or used to retype
+(§ Joined with a vote or used to retype…), and the context made explicit.
+
+**What is not clear.** It is not settled whether the 5.3 claims by which
+`gemini-4-neon` falls short of the annotator's model on average are a model's
+capacity or a convention fitted to that model: 2 are claims Neon never finds,
+and the rest are whole reports that fall one way or the other (§ With three
+passes of each prompt, Gemini 4 Neon moves by whole reports…). Claude also said
+that two of its own readings were overturned once measured: that the route
+types a sentence by how it reads alone, given on 3 December and refuted by the
+shuffled pass of 4 December, and that the recall missing is held by the reports
+and the guide more than by the model, written on 2 and 3 December and refuted
+on 6 December. What follows is not measured as such, and carries that discount.
+
+**Beneath them, as Claude reads it.** Three reasons, each resting on measured
+facts and none measured itself.
+
+1. **The bar sits at the agreement two annotators reach.** The types that weigh
+   most are set by the guide's conventions rather than by the text: whether a
+   line that gives a run's result is `suite_passed`, `command_run` or
+   `judgment`, and whether a change told without an editing verb is
+   `file_changed`. The guide's rules were written where the annotator differed
+   from the user or from itself, and the reference was annotated again under
+   each version. At the first comparison with the user's anchor, before any
+   rule was written from where the two differed, the annotator found 18 of the
+   user's 27 checkable claims (0.67), and the user made 19 of its 25 (0.76)
+   (§ The annotator agrees with a person on three checkable claims in four).
+   Under the guide of 4 November it did not repeat itself within the threshold,
+   0.87 at 0.17 by its weaker direction, until two rules of 5 November brought
+   it to 0.96 to 0.98 at 0.04 to 0.06 (§ Two rules make the annotator repeat
+   itself again…). Under the guide as it stands, on the 17 reports from which
+   no rule was written, it finds 0.89 of the user's checkable claims by its
+   worst pass, under the bar. So the threshold asks a model of another family
+   to find more of the annotator's claims than the annotator finds of the
+   user's on new reports: not impossible, but the ceiling of agreement between
+   two annotators rather than the mark of a good extractor. The spurious share
+   is the tighter half: on 24 October the border between `judgment`, `intent`
+   and no claim was found to vary most (§ The annotator repeats itself within
+   the threshold).
+2. **The route's conditions leave out the models that come near.** It answers
+   within the 20 seconds that sit inside the 23-second turn budget (R-13,
+   R-43), which in practice means without reasoning; its sampling is pinned,
+   since an extractor whose answers vary cannot carry a recall figure, and it
+   goes through one provider with data collection denied (R-45, SPEC
+   § Extractor contract); and A-12 keeps Claude's family off the frozen corpus.
+   The models that come near take longer: the annotator's model answered past
+   20 seconds 70 times in 78, and `gemini-4-neon`, which reasons, took 99
+   seconds at the median. Of the models listed from 6 November to 3 December,
+   none of the six that pass the screen is indexed above the route's model
+   (§ The routes listed since 6 November give no candidate…). And those that
+   fit do not repeat themselves at temperature 0 (R-45), which costs more when
+   a route is judged by the worst of three passes.
+3. **The number was fixed before what it measures was defined.** The threshold
+   dates from 20 September, when the extractor copied spans and the corpus was
+   to be annotated by hand. What it measures came later: the sentence contract
+   and the worst of three passes on 18 October, a model's annotation as the
+   reference on 23 October, the scoring of 24 October, confirmed by the user,
+   under which a type must match exactly and a sentence typed otherwise counts
+   twice, and the guide's rules up to 5 November. Freezing the number was
+   deliberate: "A shortfall sends us to the misses, never to the number"
+   (REQUIREMENTS § Rollout phases). But it now measures a harder task than the
+   one in view when it was set, and it weighs alike errors the appendix barely
+   feels and errors that matter: a `command_run` typed `judgment` loses at most
+   a label that says the command ran, while a `suite_passed` typed
+   `command_run` over a failed check can read `VERIFIED` with the failure in
+   its scope rather than `CONTRADICTED`, as SPEC's verdict table reads and R-17
+   does not (§ What the route misses is mostly a type rather than a sentence…).
+
+**Why the rest cannot be settled.** The only reference that is not the
+annotator's own is the user's annotation by hand, and on reports from which no
+rule was written it holds 17 reports and 66 checkable claims. The difference
+asked about, about 5 claims between Neon and the annotator's model, is the size
+of one report of 5 claims that Neon given `extract-6c` found whole in one pass
+of three. No analysis of these runs settles it; only more reports annotated
+blind by the user could, and no decision waits on it.
+
+**Beside the threshold.** Even at 0.90 the appendix's largest weakness in
+distiller would stand. Of the route's 1,422 `UNSUPPORTED` claims up to 8
+December, 990 have no referent, or none shaped as the command or path their
+type needs, so that no record could match them whatever the agent did, and
+weighted by form about 94% of the 1,422 are work done. The largest cause sits
+where the extractor takes referents from the sentence as written, which only a
+change to the frozen prompt or the frozen join could move (§ Under the route
+too, distiller's unsupported claims are work its log cannot tie…). That is not
+recall.
+
+**Put right here.** Three things Claude said in the conversation were not
+exact. Among the route's conditions it named that the route be cheap: no
+requirement declares a cost limit, though the user has weighed cost in choosing
+a route, as when `mistral-medium-3-5` gave way to `mimo-v2.6-pro` at about a
+twelfth of its cost a call; what leaves out the models that come near is the
+time. It said the two reports that swing turn whole from one pass to the next:
+they lose 35, 6 and 36 and 28, 6 and 7 of their 50 and 49 checkable claims, and
+that each swings as a block was left a guess on 3 December, their sentences
+unread. And among the referents no record can match it gave a file without its
+path, which is not among the 990: a recorded write's base name is a form that
+could match, and 7 claims rest on one.
+
+Not checked: the first reason compares figures taken against different
+references, the route's against the annotator's annotation of the corpus and
+the annotator's against the user's annotation of the 17, so it is an argument
+and not a measurement; the 17 hold fewer than the 50 reports phase 1 asks, so
+where the ceiling of agreement between two annotators lies on this vocabulary
+is not measured; and whether the annotator's model, measured against an
+annotator of another family, would itself fall under the bar, which would test
+the first reason from the other side. Nothing in the hook, the route, the
+prompt, the corpus or the join changed. v1 stays an observer with no date for
+phase 2, and the threshold does not move: Claude proposed no change to it.
