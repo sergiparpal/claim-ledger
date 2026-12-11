@@ -9982,6 +9982,34 @@ script, unchanged, was checked to parse under node; and the published file read
 back to equal the local copy. The page was not seen rendered. The user said to
 record it here: "Sí, regístrala".
 
+Later the same day, at the user's word ("Sí, revísalas"), Claude looked again,
+and B' had acted in distiller for the first time. Of the 12,986 claims logged
+up to 18:42:55 UTC on 11 December, one carries the new note: the claim at line
+12,867, stamped 16:57:40 UTC, a `suite_passed` claim that names nothing, in the
+third turn of a session whose only check was `make verify`, run and passed in
+that turn at 16:57:24 UTC and again in two later turns. It is `UNSUPPORTED`,
+its scope the run and the note, and the turn's appendix shows it so, the note
+under the claim and "1 check seen" at its foot; the band, which shows the most
+severe group, was not seen. The label it lost would have held. Its sentence
+restates, part by part, what `make verify` printed sixteen seconds before: the
+tests passed, coverage at 100%, the import contracts kept, pyright without
+errors, and the secret scan, which the target runs last and which passed with
+it. It is of the kind of the 20 that hold above, `make verify`'s own result or
+its steps in the turn that ran it, written without its name: labels B' was
+chosen knowing it gives up. What left it naming nothing lies before the join:
+the sentence names pyright and gitleaks, which distiller's configuration maps
+to `verify`, but the route gave it no referents; with either, the join would
+have read it against `verify` by name, as it did the claim before it in the
+same turn, which it verified on that run. The other nine `suite_passed` claims
+logged since 14:40 UTC, when Claude had last looked, each named one referent,
+so the rule could not act on them. Under 0.3.9 distiller had by then logged 898
+claims in 58 turns of five sessions, none `UNKNOWN`, and `errors.log` stayed at
+166 lines. What this file says of B' not having acted, by 07:35 and by 14:11
+UTC, held at those hours; the decision page still says the note has not been
+seen, in a real turn or in the band. Claude proposed no change: this is one
+case, of a cost B' was chosen knowing. Nothing else in this repository changed
+for it. The user said to record it here: "Sí, apúntalo".
+
 ### `tools/daily_use.py happened` leaves to be read 34 of the 308 claims typed referents' reopen condition asks about, among them the 11 labels read as plans, which fit the condition's words and come from before it — 11 December 2026
 
 On 3 December typed referents were parked, to be reopened if real use shows a
