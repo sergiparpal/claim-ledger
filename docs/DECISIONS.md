@@ -9939,3 +9939,24 @@ uses only classes its styles already define; its script, unchanged, was checked
 to parse under node; and the published file read back to equal the local copy.
 The page was not seen rendered. The user said to record it here: "Sí,
 regístrala".
+
+Later still, on 11 December, at the user's word ("cierra este cabo suelto"),
+the private repository's replay was given back the suite match as it was until
+0.3.9, beside the join's own; `replay_join.py`'s sha256 is now `8efd9d765a04`.
+The old match is the join's own with the new state read as the `OK` it was,
+which is exact, since 0.3.9 changed nothing else in the join. The replay's base
+and the rules built on it call the old match; the join is run twice, with the
+old match for 0.3.7 and 0.3.8 and as it is for 0.3.9; and each claim is set
+against the join that recorded it, 0.3.9's from 22:41:03 UTC on 10 December,
+when the release copy moved. It also replays B', and C'+B', which the join as
+it is must give on every claim. Up to the claim stamped 10:44:50 UTC on 10
+December it reproduces 11,789 of the 11,794 recorded verdicts again, where it
+had reproduced 11,695: every one but the five of 18 October. What it had called
+its base and C' are, claim by claim, its new B' and C'+B', and C'+B against C'
+gives this entry's 76 `VERIFIED` labels and 18 `STALE` verdicts again, by route
+as in the table above. Over the whole log on 11 December, 12,215 claims, it
+reproduces every recorded verdict but those five, the 135 recorded under 0.3.9
+among them, and the join as it is agrees with C'+B' on every claim. By 07:35
+UTC, B' had not yet acted in distiller: the one session since the ship never
+used a single check. Nothing in this repository changed for it. The user said
+to record it here: "Sí, anótalo".
