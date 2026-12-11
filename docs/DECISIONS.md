@@ -10010,6 +10010,40 @@ seen, in a real turn or in the band. Claude proposed no change: this is one
 case, of a cost B' was chosen knowing. Nothing else in this repository changed
 for it. The user said to record it here: "Sí, apúntalo".
 
+Later the same evening, at the user's word ("Sí, ponla al día"), the private
+decision page was brought up to the paragraph above as its version 35,
+published at 20:21 UTC. Its eyebrow now tells of the first time B' acted in
+distiller, and its lede that the label it took would have held, the sentence
+restating what `make verify` had just printed, and that the route gave the
+claim no referents. The section on a check the sentence does not name gains a
+paragraph with the account above: the one claim of 12,986, the run sixteen
+seconds before it, the appendix, why the label would have held, the kind of the
+20 that hold, what left the claim naming nothing, the nine other claims, no
+change proposed, and the commit of the paragraph above, `9c29560`; that
+section's caveat now says the note has been seen once, in a real turn's
+appendix, and not in the band. Where the page told that 0.3.9's first turn held
+no `suite_passed` claim and that the rule had not yet acted, it now says the
+rule did not act in that turn and acted first on 11 December at 16:57 UTC. The
+third item of the card of 11 December, the rule not yet acting at 07:35 and
+14:11 UTC, now points to a ninth, which records the user's words, the claim,
+the figures under 0.3.9, `happened` finding nothing new, and `9c29560`; and
+option (a)'s account of what changes adds that the first time the rule acted it
+took a label that would have held. Among what the page does not check, the item
+on the note says it has been seen once, in an appendix, and not in the band; a
+new item says where these additions come from and what they leave unread, the
+cause of four other `UNSUPPORTED` claims that the tests pass, logged in those
+hours; and the item on how the page was seen now says that every part changed
+that evening was drawn in local copies with headless Chromium and the rest of
+the page was not. The footer names the note's sources. Its search description,
+still true, is unchanged, and nothing else in this repository changed for it.
+It was built from the live version 34, as read back after it was published at
+18:28 UTC. Its tags were checked to close, its 35 ids to be unique and its 64
+in-page links to resolve; its script, unchanged, was checked to parse under
+node; every part it changed was drawn in a local copy before it was published;
+and the published file read back to equal the local copy, sha256
+`57328f5c3886`. It was not seen in claude.ai. The user said to record it here:
+"Sí, regístrala".
+
 ### `tools/daily_use.py happened` leaves to be read 34 of the 308 claims typed referents' reopen condition asks about, among them the 11 labels read as plans, which fit the condition's words and come from before it — 11 December 2026
 
 On 3 December typed referents were parked, to be reopened if real use shows a
