@@ -10212,3 +10212,33 @@ Not checked: freshness, beyond whether each match survives; the call under
 any route but mimo; and the kinds the call gave the labels the rule did not
 take, which were read only where it takes one, so an overclaim a wrong kind
 hides would not show here.
+
+Later the same day, at the user's word ("Sí, ponla al día"), the private
+decision page was brought up to this entry and the one before it as its
+version 31. Its eyebrow and its lede now tell of 11 December: typed referents
+reopened on the plans, measured and parked again. The card of 11 December
+gains three items: `happened`, made at the user's word, with what it sends and
+its commits; the six claims no one had read, read, with theirs; and typed
+referents reopened against Claude's recommendation, measured, with this
+entry's figures, and parked again, with `79890fb` and the private
+repository's `25ee18d`. Its item on the new rule now says that by 14:11 UTC
+the rule still had not acted: in 32 turns under 0.3.9, of three sessions, the
+17 claims that the tests pass naming no check all came when their session had
+run three or four checks; none was `UNKNOWN`, and `errors.log` stayed at 166
+lines. A recommendation of 11 December, first in its section, gives why
+Claude advised parking the thread again, what keeping it would cost, and what
+parking it costs: the eight plans still come out `VERIFIED`. The card of
+10 December and the page's note on that day's sources no longer say that the
+reading of the nine candidates is outside this file, since the entry on
+`happened` holds it, and the card of 3 December points to 11 December. Among
+what the page does not check, the item on where 11 December's additions come
+from now names both entries, the measurement and the reading of 14:11 UTC, and
+a new item says that `happened` reads names, not whether a sentence tells of
+something done or to come, that the readings are Claude's, and what the
+measurement leaves unchecked. The box on the state of distiller names what the
+private repository now holds for both, and the footer names the readings'
+sha256, `d0ca404e36c1`, and the run's, `530d4c67c9c1`. Nothing else in this
+repository changed for it. Its tags were checked to close, its ids to be
+unique and its links to resolve; its script, unchanged, was checked to parse
+under node; and the published file read back to equal the local copy. The page
+was not seen rendered. The user said to record it here: "Sí, regístrala".
