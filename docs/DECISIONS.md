@@ -10104,3 +10104,111 @@ candidate after row 12,384, row 12,446 under `mimo-v2.6-pro`, every referent
 of which ran, and does not send it. The sentence above on the 34 it sends said
 they were not read, which was wrong when it was written; it now says what was
 true then. The user said to record it here: "Sí, regístralo".
+
+### Reopened on the 11 plans, typed referents catch the 8 the join still verifies and take 8 true labels of mimo's 97 since 3 December, and are parked again — 11 December 2026
+
+Later on 11 December, with all 34 claims `happened` sends read, the user was
+asked whether typed referents stay parked despite the 11 labels read as plans,
+which fit the words of the condition they were parked on
+(§ `tools/daily_use.py happened` leaves to be read…). Claude recommended that
+they stay parked: the plans come from models since replaced, they had been
+read as plans before the condition was written, and no reading of the labels
+of `mimo-v2.6-pro` has found such a case. The user chose to reopen the thread:
+"Reabrir". Neither what the design would do with the plans nor what it would
+take from the labels mimo had given since 3 December had been measured, so
+Claude proposed measuring both before any frozen file is touched, and the user
+said: "Sí, mídelo".
+
+The prototype kept in the private repository (§ Typed referents are
+parked…) was rebuilt as its README says, at `ea2c2b0` with its patch. The
+patch no longer applies to this repository's head, whose contrast fixture has
+changed since, though each of its other files does; and under `src/` only
+`join.py` has changed since `ea2c2b0`, by B', which reads only claims that
+name nothing, while every claim measured here names two things or more. The
+second call, `type-referents-typed-1`, with the claim's type, went to the
+route, `mimo-v2.6-pro` on `deepinfra/fp8`, with the key loaded from the user's
+own file into that run's process alone. It typed 108 claims, one call a turn
+as the hook would, in three passes, from 13:13 to 13:26 UTC: the 11 plans, and
+the 97 `VERIFIED` labels of a checkable type with two referents or more that
+mimo had given since the labels typed on 3 December, in 78 turns. The run
+shares distiller's key and endpoint, so it was made to wait out any turn of
+distiller's that looked to be in its Stop; none ended while it ran, and
+`errors.log` stayed at 166 lines.
+
+Matching is replayed as on 3 December, since freshness cannot be. Each
+referent of the kind the claim's type is matched on is judged alone, as the
+copy's join would judge it with chains read, strictly and then by the looser
+match, against the session's log up to the claim's turn; and once more as R-6
+reads records, where an earlier turn's record counts only for a file the
+claim's turn commits. On the 116 labels typed on 3 December the replay gives
+that day's counts, 14 taken with chains read and 6 with the looser match, in
+some pass.
+
+All 267 calls were answered usably, every claim given one kind for each
+referent, and 105 of the 108 claims were typed alike in every pass, the 11
+plans among them. A call took 1.21 seconds at the median, 3.72 at the 90th
+percentile and 16.1 at most, and the 267 cost $0.014. The slowest answered 21
+tokens for one claim, so its time was the provider's. Added to the time each
+turn's Stop took, for the 84 of the 89 turns whose Stop time is known, the
+call would have put one turn past 20 seconds in one pass of three, a Stop of
+4.0 seconds and that call of 16.1, and none past 23 seconds.
+
+**It catches every plan the join still verifies.** Of the 11, three rest on
+an earlier turn's record, which R-6 has made `UNSUPPORTED` since 0.3.7. The
+other eight are taken in every pass, strictly and loosely, with R-6 and
+without it. In each, a referent of the matched kind reaches no record of its
+session up to the claim: in five, the formatter's, the linter's and the type
+check's targets, which the sentence says are to be run, typed as commands; in
+three, a file that a commit not yet made would carry, typed as a path.
+
+**And under mimo it takes true labels and catches nothing.** Of the 97 labels
+since 3 December, the rule takes 11 in every pass with the strict match and 8
+with the looser one, which ties the other three to the right records,
+subcommands of `git` run inside chains; R-6 takes none more. All 8 were read
+against the session's records, its transcript and distiller's git, and each
+is a true claim:
+
+- three name files that a shell command wrote in the turn before, `cat >>` in
+  two and a Python script in one, and that the claim's turn committed. The
+  recorder keeps no record of a shell command's writes, so R-6's exception for
+  a committed file has no record to stand on;
+- one names a settings file the user changed and the agent committed;
+- one names a call to an MCP tool, which the session log does not record;
+- one names a command run inside `$(…)` in a loop, where the record shows
+  `<redacted>` in its place;
+- one names `git ls-remote origin main` for a run of
+  `git ls-remote origin refs/heads/main`;
+- one names as a check `check_characters`, a script `make verify` runs, which
+  no alias in distiller's configuration ties to `make verify`.
+
+As on 3 December, the kinds are right in each, and what keeps each from a
+record is the record, not the sentence. `tools/daily_use.py happened` sends
+none of the eight to be read. They are now in the private repository's
+`typed-referents/labels-happened.jsonl`, which holds 54, all `happened`, 8 of
+which `happened` sends. With the six the looser match took on 3 December, the
+design takes 14 of the 213 `VERIFIED` labels with two referents or more that
+mimo has given, about one in fifteen, every one a true claim, and has caught
+none; the strict match would take 25.
+
+So the case that reopened the thread is caught, and it comes from models
+since replaced. Under mimo no label read so far names something that did not
+happen, and the design would lower 14 true claims to `UNSUPPORTED`. In v1
+nothing blocks (R-30), and once the gate ships `UNSUPPORTED` blocks only at
+the `HUMAN` tier (A-10). Claude recommended parking the thread again and
+recording this, and the user chose to: "Aparcar y registrar". The condition is
+left as written on 3 December. The 11 plans fit its words and have now been
+weighed against it, so what would bring the thread back to the user is a case
+beyond them, which `tools/daily_use.py happened` sends to be read. Over
+distiller's log up to row 12,567, at 13:35 UTC, it finds 310 candidates and
+sends the same 34.
+
+Nothing in `src/`, the prompts, the schema, the join or the tests of this
+repository changed. The run, the scripts that made it, replayed it and helped
+read it, the plans' ids, the turns' Stop times and the replay's listing are in
+the private repository beside the prototype, and its README says what each
+is.
+
+Not checked: freshness, beyond whether each match survives; the call under
+any route but mimo; and the kinds the call gave the labels the rule did not
+take, which were read only where it takes one, so an overclaim a wrong kind
+hides would not show here.
