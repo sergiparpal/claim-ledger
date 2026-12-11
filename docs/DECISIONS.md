@@ -10063,7 +10063,8 @@ make, not its functions, patterns or conditionals, and only as committed. 22 of
 the 77 sessions with candidates have no transcript left. No claim read for
 typed referents has yet named something that did not happen, so that it sends
 such a claim to be read rests on the 11 plans, read for another question, and
-on its tests. And the 34 it sends were not read.
+on its tests. And 6 of the 34 it sends had been read by no one; the other 28
+were read before it, 2 for typed referents and 26 for other questions.
 
 Eleven tests build a project, its git and its Makefile in a temporary folder:
 a command nothing ran, one only an earlier turn ran, a file only named or only
@@ -10078,3 +10079,28 @@ fast-forward of the head read live, with CI green. Over distiller's log up to
 row 12,438, at 10:57 UTC, it finds no candidate after row 12,384, the last the
 readings by hand reached. The user said to record it here: "Regístralo en
 DECISIONS".
+
+Later the same day, asked whether the thread was closed, Claude said that 6 of
+the 34 claims `happened` sends had been read by no one, and the user said to
+read them: "Sí, léelos". They are rows 2,097, 2,739 and 3,398 under
+`mistral-medium-3.1`, 4,545 under `mistral-medium-3-5`, and 4,585 and 9,862
+under `mimo-v2.6-pro`, and each names only what happened. In three the
+referent nothing shows is not something the sentence says was done: a file
+named in the message of a commit the turn made, which is in distiller's git
+and changes only the file the report says, and `git fetch` twice, in sentences
+that name no command and say that `main` and `origin/main` agree, as the push
+and the status their turns ran show. In one the checks nothing shows are steps
+of `make verify`, whose run in the same turn shows each: the tests passed, the
+coverage and the import contracts. In two the file nothing shows was read,
+which is what the sentence says. A rule asking every referent to reach a
+record would take all six labels, and every sentence holds. So all 34 have now
+been read, and among them the 11 plans are still the only ones found to name
+something that did not happen. The 6 readings are in the private repository's
+`typed-referents/labels-happened.jsonl`, which now holds 46, all `happened`;
+against them `happened` sends 8 of the 46 to be read, each a claim that holds.
+
+Over distiller's log up to row 12,482, at 12:11 UTC, `happened` finds one
+candidate after row 12,384, row 12,446 under `mimo-v2.6-pro`, every referent
+of which ran, and does not send it. The sentence above on the 34 it sends said
+they were not read, which was wrong when it was written; it now says what was
+true then. The user said to record it here: "Sí, regístralo".
