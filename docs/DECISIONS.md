@@ -10551,3 +10551,51 @@ annotator of another family, would itself fall under the bar, which would test
 the first reason from the other side. Nothing in the hook, the route, the
 prompt, the corpus or the join changed. v1 stays an observer with no date for
 phase 2, and the threshold does not move: Claude proposed no change to it.
+
+Later the same evening, at the user's word ("Sí, ponla al día"), the private
+decision page was brought up to this entry as its version 33, published at
+18:25 UTC. Its eyebrow now says it was updated with the reasons beneath phase
+1's shortfall, and its lede tells of the evening's question: what was measured
+is clear, whether what remains is capacity or convention is not, and the user's
+17 reports cannot settle it; beneath, as Claude's reading and not a
+measurement, come the three reasons, each named, and the list of what the page
+holds now begins with them. A new first section, "Por debajo de lo medido: el
+listón, la ruta y un número fijado antes que su medida", opens with the
+answer's three layers, linking to the page's sections on where the route falls
+short, on what the route lacks and on Neon moving by whole reports, and with
+the two readings of Claude's that measurement refuted. Four tiles follow: the
+annotator's 0.89 against the user on new reports; its 0.96 to 0.98 against
+itself under the present guide; 70 of 78 answers from its model past 20 s on 6
+December; and the date the threshold was set, 20 September, before the sentence
+contract, the model-made reference and the exact-type count of 18 to 24
+October. Then six items: the three reasons; why the rest cannot be settled;
+what stands beside the threshold, linking to the section on the route's
+`UNSUPPORTED` claims; and the three things put right. A closing line says none
+of it changes what was decided on 3 December and that Claude proposed no change
+to the threshold. The card of 11 December gains an eighth item: the user's
+question, the answer from the record without calls, the three corrections made
+in recording it, and this entry's commit, `d53a67c`. Among what the page does
+not check, a new item says where the evening's additions come from, this entry
+and the entries it cites, from 24 October to 11 December, with nothing
+recalculated and distiller's usage figures still those of 10 December at 22:49
+UTC; another says what the reading leaves unchecked, as this entry does. The
+footer's entries now run from 24 October, and it adds R-13, R-43, R-45 and SPEC
+§ Extractor contract. Its search description, still true, is unchanged, and
+nothing else in this repository changed for it. It was built from the live
+version 32, read first and found equal to what was published at 17:46 UTC. Its
+tags were checked to close, its 35 ids to be unique and its 62 in-page links to
+resolve; its script, unchanged, was checked to parse under node; and the
+published file read back to equal the local copy, sha256 `84c9cdf75775`.
+
+Version 33 kept version 32's last item among what the page does not check, that
+the session that brought it up had no way to preview it, though its top had
+been drawn in a local copy with headless Chromium before it was published.
+After publication the rest of what changed was drawn the same way: the end of
+the new section, the card of 11 December and the end of that list. Version 34,
+published at 18:28 UTC, changes that line alone: the version was not seen in
+claude.ai, only drawn in a local copy with headless Chromium, and only in what
+changed that evening, the header, the section at the top, the card of 11
+December, the end of that list and the footer. It was checked the same way, its
+changed line and the footer were drawn, and its file read back to equal the
+local copy, sha256 `d14e2617f7a4`. Neither version was seen in claude.ai. The
+user said to record both here: "Sí, regístralas".
