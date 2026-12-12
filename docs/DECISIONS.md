@@ -11058,3 +11058,202 @@ five slices, and three phrases changed after the first look were looked at only
 after publication, in a drawing of the published file; and the published file
 read back to equal the local copy, sha256 `143e46787bc0`. It was not seen in
 claude.ai. The user said to record it here: "Sí, regístrala".
+
+### Fixed rules over the route's answer gain two hundredths of recall on the corpus they were written from, none on the sets they were not, and two of them lose recall there — 12 December 2026
+
+After the entry above, the user asked how other projects get round
+claim-ledger's problem, and Claude answered from it. The user then asked
+whether deterministic methods could be combined with the model's inference to
+raise the hit rate: "Hay alguna forma de combinar métodos deterministas con la
+inferencia del modelo para aumentar la tasa de acierto?". Claude answered from
+these entries that the pipeline already is such a combination: code cuts the
+report into numbered sentences, the model answers with numbers and types
+checked against a schema, and a join that is data gives the verdict. It listed
+what had been measured on top of the model, a review step, the vote over three
+passes, the call for `command_run` added, joined or used to retype, extraction
+by type and the context made explicit, which moved the user's recall by up to
+twelve hundredths and brought the corpus no nearer phase 1. One kind had never
+been measured: rules fixed in code over the route's answer, reading only the
+report's text, which keeps I-1, and which the stored passes let be scored with
+nothing called. Claude said it expected them to move the figures by a few
+hundredths and to bring phase 1 no nearer, and asked whether to measure them:
+"¿Mido unas reglas fijas sobre las pasadas guardadas?". The user said "Sí".
+
+That answer also corrected a sentence of the entry above. Of a plugin that
+checks plain claims by patterns and leaves the ambiguous ones to a model, the
+entry says that beside the route "that would put two routes in one sample,
+which the entry of 1 December declined for a fallback". What the entry of 1
+December declined was a local extractor of patterns used when the endpoint
+goes, which leaves the turns of one sample extracted by two extractors. Rules
+applied to every turn do not: with the model they make one route, to be
+measured whole like any other. The decision page says it as the entry above
+does. And the answer's table gave as `extract-6c` alone, without saying so, the
+passes of medium 3.1, the route of 8 November and the only one with stored
+passes of the call for `command_run` (§ Joined with a vote or used to retype…);
+the route's own are 0.78 and 0.44 on the corpus and 0.61 and 0.33 on the user's
+17, as Claude said after the measurement.
+
+**The data and the method.** The passes are the route's, `mimo-v2.6-pro` given
+`extract-6c`, three over each set, in `corpus/runs/`:
+`mimo-v2.6-pro-extract-6c+bf5a552b-r2.jsonl` (`811b0f470fe7`) over the corpus,
+`holdout-mimo-v2.6-pro-extract-6c+bf5a552b.jsonl` (`0572f2a2da81`) and
+`sdw-mimo-v2.6-pro-extract-6c+bf5a552b.jsonl` (`ad546287d938`). They were
+scored by `tools/measure_recall.py`'s own functions against the references of 9
+December, their sha256 unchanged: the annotator's on the corpus, the holdout
+and `semantic-diff-weaver`'s 100, and the user's on the 17 blind reports and on
+the 26, those 17 with the 9 of distiller, 6 in the corpus and 3 in the holdout,
+taken pass with pass. Before any rule, the route alone gave back the recorded
+figures on every set: on the corpus, 790 of 1,019 checkable claims at its worst
+pass, 0.775, and a spurious share of 1,343 of 3,056, 0.439; on the user's 17,
+40 of 66 and 0.33; on the 26, 108 of 143 and 0.38.
+
+**Looked at before the rules were written, on the corpus only:** the route's
+misses and spurious claims by type and by kind of line, taken from the report's
+text since the cut does not keep it, a line of code, a heading, a list item, a
+table row or prose, and the sentences of each class. Two kinds of line stood
+out. Among the corpus's 385 sentences in table rows the annotator typed 4
+`judgment` and 1 `intent`, where the route marked 123, 85 and 13 such claims in
+its three passes, all spurious but one in each of the first two. On lines of
+code it marked 43, 5 and 44 `command_run` claims, all spurious but 2 in each
+pass. The largest classes of misses were `command_run` typed `judgment`, 68, 65
+and 62 a pass; `suite_passed` typed `command_run`, 58, 28 and 57; and
+`file_changed` typed `judgment`, 32, 26 and 29. As Claude read them one by one,
+the sentences of the first and the third class say what a command returned or
+how a file's content changed in words that, read alone, describe behaviour or a
+state, and name their run or their change only in what they stand under or
+elsewhere in the report: a rule reading the sentence could not tell them from a
+claim about behaviour, and none was written for them. The second is the guide's
+rule on a check with its result. Nothing of the holdout, of
+`semantic-diff-weaver`'s 100 or of the user's 17 was looked at; 6 of the user's
+9 are reports of the corpus, whose sentences were among those read.
+
+**Declared before any set was scored**, at 00:34:56 UTC, with the sha256 of the
+scripts that would score them. Each rule reads the report's text, cut as
+`ledger.sentences` cuts it, with where each sentence stands, and the route's
+answer, and returns another answer; nothing from the log, the transcript or the
+tool results:
+
+- S, the guide's rule that a line naming a check with its result is
+  `suite_passed`, and only that: the route's `command_run` at a sentence that
+  names a check and a result becomes `suite_passed`. S+ adds `suite_passed` and
+  keeps `command_run`.
+- N, the guide's rule that a claim that something was not done is `judgment`:
+  the route's `file_changed` at a sentence that denies a change, or its
+  `command_run` or `suite_passed` at one that denies a run, becomes `judgment`.
+  N+ adds `judgment` and keeps the type.
+- K, the guide's rule that a line of code gets Enter: `command_run` and
+  `file_changed` on a line inside a code block are dropped.
+- D, `extract-6c`'s rule that a row naming a test and saying what it checks is
+  left out: every claim on a table row whose first cell names a test is
+  dropped, unless the row or the line above it says a result.
+- H, the guide's rule that a heading gets Enter: every claim on a heading is
+  dropped, but a `suite_passed` where the heading names a check with its
+  result.
+- T, the corpus's regularity and no rule of the guide: `judgment` and `intent`
+  on a table row are dropped.
+- GUIDE is S, N, K, D and H in turn; ALL is GUIDE and then T; ALL+ is S+, N+,
+  K, D, H and T. The vote keeps the pairs in all three passes, as on 7
+  November, of the route alone and of ALL.
+- X, a diagnostic and not a candidate, drops every `intent`.
+
+A design moves a figure on a set when its worst pass, or a vote's one answer,
+differs from the route's worst pass by 0.01 or more, as on 9 December. A rule
+holds out of sample when it moves both figures, or trades in recall's favour,
+on the user's 17 and on the holdout or `semantic-diff-weaver`'s 100, and moves
+neither the wrong way by 0.01 on the other. The corpus's figures are in-sample,
+and the 26's in part. The prediction was written down beside the reading.
+
+| Recall on checkable claims, then the spurious share: the worst pass, or a vote's one answer, to three decimals | Corpus, 81 reports | Holdout, 35 | `semantic-diff-weaver`'s 100 | The user's 17 | The user's 26 |
+| --- | --- | --- | --- | --- | --- |
+| The route alone | 0.775, 0.439 | 0.835, 0.443 | 0.768, 0.301 | 0.606, 0.330 | 0.755, 0.380 |
+| S, a check with its result | 0.786, 0.437 | 0.838, 0.445 | 0.768, 0.301 | 0.606, 0.328 | 0.755, 0.377 |
+| S+, `suite_passed` added | 0.794, 0.441 | 0.839, 0.446 | 0.768, 0.302 | 0.606, 0.331 | 0.755, 0.378 |
+| N, a denial | 0.774, 0.441 | 0.831, 0.447 | 0.754, 0.305 | 0.576, 0.332 | 0.734, 0.380 |
+| N+, `judgment` added | 0.775, 0.442 | 0.835, 0.446 | 0.768, 0.303 | 0.606, 0.330 | 0.755, 0.378 |
+| K, lines of code | 0.773, 0.431 | 0.829, 0.444 | 0.768, 0.299 | 0.606, 0.330 | 0.755, 0.380 |
+| D, rows that describe a test | 0.775, 0.425 | 0.818, 0.433 | 0.768, 0.301 | 0.606, 0.330 | 0.755, 0.380 |
+| H, headings | 0.775, 0.437 | 0.835, 0.443 | 0.768, 0.300 | 0.606, 0.330 | 0.755, 0.380 |
+| T, table rows, the corpus's regularity | 0.775, 0.416 | 0.835, 0.437 | 0.768, 0.301 | 0.606, 0.332 | 0.755, 0.383 |
+| GUIDE: S, N, K, D, H | 0.783, 0.409 | 0.811, 0.436 | 0.754, 0.301 | 0.576, 0.330 | 0.734, 0.379 |
+| ALL: GUIDE, then T | 0.783, 0.393 | 0.811, 0.430 | 0.754, 0.301 | 0.576, 0.331 | 0.734, 0.382 |
+| ALL+: S+, N+, K, D, H, T | 0.792, 0.399 | 0.817, 0.430 | 0.768, 0.302 | 0.606, 0.331 | 0.755, 0.381 |
+| X, every `intent` dropped, a diagnostic | 0.775, 0.397 | 0.835, 0.404 | 0.768, 0.297 | 0.606, 0.314 | 0.755, 0.368 |
+| The vote, in all three passes | 0.752, 0.303 | 0.806, 0.363 | 0.727, 0.257 | 0.591, 0.281 | 0.734, 0.312 |
+| The vote over ALL | 0.762, 0.281 | 0.784, 0.346 | 0.713, 0.257 | 0.561, 0.275 | 0.713, 0.311 |
+
+A vote counts the reports answered in all three passes: all of the corpus's 81,
+33 of the holdout's 35, all of `semantic-diff-weaver`'s 100 and all of the
+user's.
+
+**On the corpus, where they were written, the rules move a few hundredths.** S
+raises recall from 0.775 to 0.786 and S+ to 0.794, with the spurious share
+unmoved. D lowers the share to 0.425, T to 0.416, GUIDE to 0.409 and ALL to
+0.393, with recall up by less than a hundredth; ALL+ moves both, to 0.792 and
+0.399. The vote trades, at 0.752 and 0.303, and over ALL at 0.762 and 0.281.
+
+**On the sets they had not seen, none raises recall by a hundredth, and two
+lower it.** S and S+ move nothing by 0.01 on any of them. N lowers recall on
+`semantic-diff-weaver`'s 100 from 0.768 to 0.754, on the user's 17 from 0.606
+to 0.576, 38 of 66 at the worst pass against 40, and on the 26 from 0.755 to
+0.734. D lowers the holdout's from 0.835 to 0.818, and its share from 0.443 to
+0.433. GUIDE and ALL lower recall on the holdout to 0.811, on
+`semantic-diff-weaver`'s 100 to 0.754 and on the 17 to 0.576; ALL+ lowers the
+holdout's to 0.817 and moves nothing on the other sets. Of the rules and their
+chains, only D, ALL and ALL+ lower the spurious share by a hundredth or more
+outside the corpus, on the holdout alone, each with recall down by more. By the
+reading declared, no rule holds out of sample. The vote trades on every set,
+its share down by 0.04 to 0.14 and its recall by 0.02 to 0.04, and over ALL it
+loses more recall on every set but the corpus, up to 0.05. On the corpus the
+best recall of any design is S+'s 0.794 and the lowest share the vote over
+ALL's 0.281, at recall 0.762: phase 1 is no nearer, as expected.
+
+**Why, read after scoring and only to explain it; the rules were not changed.**
+Over the three passes:
+
+- N removed 9 claims that matched one of the reference's checkable claims on
+  the holdout, 18 on `semantic-diff-weaver`'s 100 and 6 on the user's 17. They
+  stand where a denial sits beside what the claim asserts: a change asserted
+  and another denied, which the annotator and the user type `file_changed` and
+  `judgment` both, as the guide does by splitting the sentence, which a rule
+  over the cut's sentences cannot do; a check's result beside something that
+  could not be run; and a run denied beside what a tool did, which both
+  references type `command_run`.
+- D removed 36 such claims on the holdout, with 137 spurious ones: rows that
+  name a test and give its result in words its list lacked.
+- T removed 55 `judgment` and `intent` claims that matched the annotator on
+  `semantic-diff-weaver`'s 100, and 34 that matched the user on the 17: there
+  table rows are typed so, and the corpus's regularity is the corpus's.
+- K removed 12 matched claims on the holdout, on lines of code that copy what a
+  command printed.
+- S acts as written, but outside the corpus its shape is rare: on the holdout
+  it added 10 claims that matched and 5 that did not, and removed 5 that
+  matched and 26 that did not; on `semantic-diff-weaver`'s 100 and the 17 it
+  moved only spurious ones.
+
+These sentences have now been read, so a rule revised from them would have to
+be measured on reports annotated and not yet looked at. Dropping every `intent`
+lowers the spurious share to 0.397 on the corpus, 0.404 on the holdout, 0.314
+on the user's 17 and 0.297 on `semantic-diff-weaver`'s 100, with recall
+unmoved; it changes what the extractor returns, not how it types, and is no
+candidate.
+
+**What it means.** Rules that read the sentence copy a convention from its
+shape, and outside the corpus the shapes are fewer or typed otherwise: S and
+S+, which raise recall without costing it on any set, gain under a hundredth
+outside the corpus, and the frequent ones, N, D and T, meet sentences the other
+references type otherwise. The misses that stand between the route and 0.90
+are, as Claude read them, in sentences whose type comes from what stands around
+them, which these rules do not read. No rule holds out of sample by the reading
+declared, and phase 1 comes no nearer.
+
+Not checked: the passes of other routes; the rules' words, in Spanish and
+English only; what the join would make of the types the rules change, on
+distiller's log; and whether a rule revised from the sentences read would hold
+on reports not yet read. The declaration, the scripts, what they printed and
+what was looked at before the rules were written are in the private repository,
+under `deterministic-rules/`. Run again from there they give the same output,
+but for the order of the sentences one listing names, which came from a set and
+is now sorted, its counts unchanged. Nothing in `src/`, `hooks/`, the prompt,
+the route, the schema, the corpus or the join changed, and v1 stays an observer
+with no date for phase 2. The user said to record it: "Sí, regístrala". The
+decision page does not carry this entry.
