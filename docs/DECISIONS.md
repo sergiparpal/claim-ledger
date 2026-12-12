@@ -11321,3 +11321,114 @@ section in six slices and its top and table once more at a phone's width, where
 the table scrolls sideways as the page's other tables do; and the published
 file read back to equal the local copy, sha256 `fb98cb628afc`. It was not seen
 in claude.ai. The user said to record it here: "Sí, regístrala".
+
+### Framing the task so that recall does not count fools the project when it changes the measure, and makes another system when it changes the promise in view; a gate by precision is kept in reserve for phase 2 — 12 December 2026
+
+The entry above opens on the user's question of how other projects get round
+claim-ledger's problem. Claude had answered it from the entry of 11 December
+(§ What others report…) with a reading of its own: that none of the projects
+read meets the problem as it stands, four of the ways they take getting round
+it by framing the task so that recall does not count, and a fifth getting
+round the tie of a claim to its evidence by keeping what this log does not
+keep. Later that day the user asked whether that framing would serve the
+project's end or be a way of fooling itself, and, were it the first, whether
+it should be considered should the other ways fail: "esto sería algo útil para
+el fin último de claim-ledger o es una forma de hacerse trampas al solitario?
+si es lo primero, convendría plantearse en el futuro ir por esa vía si las
+demás fracasan". Claude answered from REQUIREMENTS and the entries of 3 and 11
+December, with no call and no measurement; the count of distiller's log below
+was made in recording it. The user said to record it here: "Sí, en
+DECISIONS". Nothing in `src/`, `hooks/`, `tools/`, `mods/`, the corpus, any
+configuration, README, SPEC or REQUIREMENTS changed.
+
+**Where the line runs.** Two moves pass for framing the task so that recall
+does not count.
+
+- Changing the measure, so that the same promise reads as kept. That is the
+  project fooling itself, and REQUIREMENTS rules it out: the threshold was
+  frozen against it, "A shortfall sends us to the misses, never to the number"
+  (§ Rollout phases).
+- Changing the promise, in view of whoever relies on it. That makes another,
+  narrower system, which can serve the project's end if what it promises is
+  declared, with its bar, before anything is measured against them.
+
+Three questions tell them apart: whether the framing would be chosen had the
+route reached 0.90; whether the new promise and its bar are declared before
+they are measured; and whether phase 1's shortfall stays on record as not
+reached. A no to any of them makes it the first move.
+
+**The ways, by that line.**
+
+- Having the agent declare its claims, as the user's other ledger and NabaOS
+  do: of no use here. The purpose is "a verdict that the agent did not write"
+  (REQUIREMENTS § Purpose), and an agent that chooses what is checked writes
+  part of it; REQUIREMENTS also leaves out "Enforcement written as
+  instructions to the model" (§ Scope).
+- Matching phrases without promising recall: honest only as a narrower system
+  that says what it does not look at. In the extractor's place it is the same
+  miss, unsaid; a fallback by pattern beside the route was declined on 1
+  December (§ An outside survey of similar projects…).
+- Measuring against easier references: the first move outright, with no form
+  that helps.
+- Measuring precision rather than recall, because the hook blocks: of use, for
+  phase 2 and not for the observer. A gate that stops a turn only when the
+  record contradicts a claim, its precision measured by kind as the spike in
+  `rjmurillo/ai-agents` sets its own (§ What others report…), promises
+  something else: that it stops a turn only when it is right. A claim it does
+  not see leaves the turn as it would be without a gate, and what costs is a
+  false block, so precision weighs and recall does not.
+- Weighing each error by its consequence, which the entries here have pointed
+  toward: the most tempting and the most dangerous. The entry of 11 December
+  read the threshold as weighing alike errors the appendix barely feels and
+  errors that matter (§ Beneath the extractor's shortfall…, its third reason).
+  But where the route errs is known well enough to tell which way such a bar
+  would lean: 81% to 90% of its misses are sentences it typed otherwise (§ What
+  the route misses is mostly a type rather than a sentence…), three in four of
+  the `command_run` claims it misses in list items and table rows it types
+  `judgment`, which loses at most a label that says the command ran (§ Sent
+  with what each line stands under…), and half its spurious claims or more
+  change no verdict. A bar weighted by consequence, set now, would be set
+  knowing that it likely favours the route, which is the first move.
+
+**For the project's end.**
+
+- The observer's promise is recall itself: a verdict for every factual claim,
+  where today "A sentence backed by a passing test suite and a sentence backed
+  by nothing read alike" (REQUIREMENTS § Purpose). No honest framing makes it
+  not count. What remains is the misses, or saying that the bar is not
+  reached, as README and `docs/limits-and-results.md` already do.
+- For blocking, the way by precision is legitimate, and two things stand
+  against it.
+  - It would buy little in distiller. Counted on 12 December, its log holds
+    8,611 claims under `mimo-v2.6-pro`, from 20 November to 08:15 UTC that
+    day, none `CONTRADICTED`; over the whole log, 4 of 13,154 claims since 6
+    October were, all under `mistral-medium-3.1`, three on 28 October and one
+    on 17 November. Of the `UNSUPPORTED` claims read by hand, 282 up to 1
+    November and 62 on 8 December, none was work claimed and not done
+    (§ What others report…). Such a gate would have stopped no turn of the
+    present route's.
+  - It touches what is frozen. REQUIREMENTS § Rollout phases asks that phase
+    1's threshold be cleared before anything blocks, and a phase 2 by
+    precision would change that condition, in the section that holds the
+    frozen threshold, which only the user can allow (CLAUDE.md § FROZEN). It
+    would have to declare its own bar before it is measured, the precision of
+    `CONTRADICTED` by kind, judged by hand, with no block on a kind of which
+    too few were judged, as the spike sets its own; keep phase 1's shortfall
+    on record as not reached; and never let a turn it does not block read as
+    clean (I-5, I-7).
+
+**What is decided.** The user chose to record this, and with it to keep a gate
+by precision in reserve for phase 2: a way to weigh if a plan for phase 2 is
+ever written while the threshold stays out of reach, as it has since every way
+toward it measured so far fell short or was parked. It is no way for phase 1
+or for the observer, and taking it would be a change to REQUIREMENTS in an
+entry of its own. Nothing else changes: v1 stays an observer with no date for
+phase 2 (§ Phase 1 is no longer waited on…), the threshold does not move, and
+REQUIREMENTS is unchanged.
+
+**Not checked.** The line between the two moves and the reading of each way
+are Claude's and were not measured. That such a gate would have stopped no
+turn rests on distiller's log alone; another project's use may differ. How
+often a gate by precision would block, and how often wrongly, was not
+estimated, and the 4 `CONTRADICTED` claims of the earlier route were not read
+again for it. The decision page does not carry this entry.
