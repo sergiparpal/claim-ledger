@@ -11432,3 +11432,72 @@ turn rests on distiller's log alone; another project's use may differ. How
 often a gate by precision would block, and how often wrongly, was not
 estimated, and the 4 `CONTRADICTED` claims of the earlier route were not read
 again for it. The decision page does not carry this entry.
+
+Later that day, at the user's word ("actualízala"), the private decision page
+was brought up to this entry as its version 38, published at 12:07 UTC. Its
+eyebrow now says it was updated with a gate by precision kept in reserve for
+phase 2, and its lede tells of the question and of the answer: changing the
+measure so that the same promise reads as kept is cheating, and changing the
+promise in view makes another, narrower system; for the observer, recall is the
+promise itself; for blocking one way serves, a gate that stops a turn only when
+the record contradicts a claim, its precision measured by kind; and the user
+chose to keep it in reserve for phase 2, with what stands against it: under the
+present route it would have stopped no turn, and taking it would change a
+condition of REQUIREMENTS in the section that holds the frozen threshold. The
+list of what the page holds now names the gate in reserve. A new section
+follows the one on fixed rules, "Hacer que el recall no cuente es hacerse
+trampas si se cambia la medida, y otro sistema si se cambia la promesa a la
+vista; una puerta por precisión queda en reserva para la fase 2". It opens with
+the user's question of how other projects get round the problem, on which the
+section above opens, and Claude's answer to it, with the reading of its own;
+the user's later question, quoted; how Claude answered, and that the count of
+distiller's log was made in recording it; and the user's two answers, quoted,
+with this entry's commit, `d83e3a3`, and CI green. Four tiles follow: none of
+the 8,611 claims under `mimo-v2.6-pro` `CONTRADICTED`; 4 of the 13,154 over the
+whole log, all under `mistral-medium-3.1`; none of the 282 `UNSUPPORTED` claims
+read by hand up to 1 November, nor of the 62 read on 8 December, work claimed
+and not done; and 81% to 90% of the route's misses sentences it typed
+otherwise. Ten items follow this entry's paragraphs: where the line runs, with
+its three questions; the five ways, one to an item; the observer's promise;
+what such a gate would buy in distiller; what it touches that is frozen; and
+what was decided. A closing paragraph gives what was not checked and what did
+not change. The item on the gate set by the spike in `rjmurillo/ai-agents`, in
+the section on what others report, now ends saying that since 12 December, at
+the user's word, such a gate is kept in reserve for phase 2, linking to the new
+section. The card of 12 December gains a third item: the question, the answer
+given from REQUIREMENTS and the record with no call and nothing measured, the
+user's two answers and this entry's commit, linking to the new section. Among
+what the page does not check, the item written with version 36, which still
+said "what was added in this version" of what others report, now names what
+others report, and the item on fixed rules, which said "what was added on 12
+December", now names the fixed rules, since two entries of that day are on the
+page. A new item says where this version's additions come from, this entry, the
+entries its figures come from and distiller's `claims.jsonl`, counted that day
+up to its claim of 08:15:20 UTC, and that distiller's other figures of use were
+not counted again; another, what was not checked, as this entry does; and the
+item on how the page was seen now says that what changed with this version was
+drawn in local copies with headless Chromium, the header, the new section, the
+item that links to it from the section on what others report, the card of 12
+December, the end of that list and the footer, and that the rest is unchanged
+since version 37, whose changes were drawn the same way. The footer adds
+REQUIREMENTS § Purpose and § Scope, and names this entry, its commit and
+distiller's `claims.jsonl` as counted that day. Its search description, still
+true, is unchanged, and nothing else in this repository changed for it. It was
+built from the live version 37, found equal to the local copy, sha256
+`fb98cb628afc`, by ten replacements, each applying once. Every sentence of the
+new section, the card, the lede and the new items was drafted from this entry
+and set against it before it was published, and what they say of Claude's
+answer of 00:06 UTC was checked against the session's record; three sentences
+of the new section that said "the first" were reworded to say "changing the
+measure" or "cheating" before publication. Every figure in them was checked to
+be in this entry but for commits, dates and the time of the last claim counted,
+and the figures this entry takes from earlier ones, 81% to 90%, three in four,
+half or more, 282 and 62, were checked against the entries they come from. Its
+tags were checked to close, its 42 ids to be unique and its 79 in-page links to
+resolve; its script, unchanged, was checked to parse under node; every part it
+changed was drawn in a local copy and looked at, the new section in two slices
+and its top once more at a phone's width, where its tiles stack one to a row,
+and the list of what the page does not check in its last seven items, the two
+corrected among them; and the published file read back to equal the local copy,
+sha256 `2cabd8c34dcc`. It was not seen in claude.ai. The user said to record it
+here: "Sí, regístrala".
