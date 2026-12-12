@@ -11257,3 +11257,67 @@ is now sorted, its counts unchanged. Nothing in `src/`, `hooks/`, the prompt,
 the route, the schema, the corpus or the join changed, and v1 stays an observer
 with no date for phase 2. The user said to record it: "Sí, regístrala". The
 decision page does not carry this entry.
+
+Later that morning, at the user's word ("Sí, actualízala"), the private
+decision page was brought up to this entry as its version 37, published at
+08:21 UTC. Its eyebrow now says it was updated with fixed rules over the
+route's answer, and its lede tells of the question and of what was found: the
+pipeline already is such a combination; what had not been measured was rules
+fixed in code over the route's answer that read only the report's text; and,
+measured on 12 December over the stored passes with nothing called, they gain
+two hundredths of recall on the corpus they were written from, none on the sets
+they had not seen, and two of them lose recall there, so phase 1 comes no
+nearer. The list of what the page holds now names what fixed rules give, and
+the decisions it lists now run to 12 December. A new section follows the one on
+what others report, "Unas reglas fijas sobre la respuesta de la ruta ganan dos
+centésimas de recall en el corpus del que salieron, ninguna en los conjuntos
+que no habían visto, y dos de ellas pierden recall en estos". It opens with the
+user's two questions, the second quoted, Claude's answer and prediction, the
+user's answers, quoted, and the two commits, this entry's `3cfbf60` and the
+private repository's `c89c025`. Four tiles follow: S+ raising the corpus's
+recall from 0.775 to 0.794, the best of any design; N lowering the user's 17
+from 0.606 to 0.576, 38 of 66 claims against 40; D lowering the holdout's from
+0.835 to 0.818, having removed 36 matched claims and 137 spurious ones over its
+three passes; and the vote over ALL at 0.762 and 0.281 on the corpus, the
+lowest spurious share of any design. Then this entry's table, its fifteen rows
+to three decimals, each of its 75 cells set against the measurement's own
+output and found equal. The table first carried a column describing each rule;
+drawn at a desktop's width it needed 1,094 pixels where the page gives it
+1,000, hiding the user's 26, so the rules' definitions moved to an item below
+it and the table fits. Ten items follow this entry's paragraphs: the data and
+the method, what was looked at before the rules were written, the rules as
+declared, the reading, the corpus, the sets not seen, why, dropping every
+`intent`, what it means, and what was put right. A closing paragraph gives what
+was not checked, where the declaration and the scripts are, and what did not
+change. The item on patterns for plain claims, in the section on what others
+report, no longer says they would put two routes in one sample: it says, as
+this entry does, that such patterns applied to every turn would make one route
+with the model, to be measured whole like any other, and that what 1 December
+declined was a local extractor of patterns for when the endpoint goes; that the
+page said otherwise until 12 December; and that fixed rules over the route's
+answer were measured that day and none holds out of sample, linking to the new
+section. A card of 12 December holds two items: the rules, measured at the
+user's word, linking to the new section; and this entry, recorded and pushed at
+the user's word, with both commits. Among what the page does not check, a new
+item says where this version's additions come from, this entry and the
+measurement in the private repository; another, what was not checked, as this
+entry does, and that the rules' figures are not drawn in the charts; and the
+item on how the page was seen now says that what changed with this version was
+drawn in local copies with headless Chromium, the header, the new section, the
+corrected item, the card of 12 December, the end of that list and the footer,
+and that the rest is unchanged since version 36, whose changes were drawn the
+same way. The footer's entries now run to 12 December, and it names this entry,
+its commit, the private repository's two scripts and the three runs' files with
+their sha256. Its search description, still true, is unchanged, and nothing
+else in this repository changed for it. It was built from the live version 36,
+found equal to the local copy, sha256 `143e46787bc0`, by nine replacements,
+each applying once. Every sentence of the new section, the corrected item, the
+card and the lede was set against this entry before it was published, and every
+figure in them was checked to be in it but for commits, dates and phase 1's
+0.10. Its tags were checked to close, its 40 ids to be unique and its 72
+in-page links to resolve; its script, unchanged, was checked to parse under
+node; every part it changed was drawn in a local copy and looked at, the new
+section in six slices and its top and table once more at a phone's width, where
+the table scrolls sideways as the page's other tables do; and the published
+file read back to equal the local copy, sha256 `fb98cb628afc`. It was not seen
+in claude.ai. The user said to record it here: "Sí, regístrala".
