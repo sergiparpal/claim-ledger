@@ -916,6 +916,73 @@ class HappenedTest(DailyUseCase):
         self.assertIn(f"  line 3  {SESSION}-2-2  command_run  no transcript\n"
                       "      'git log -S', a command: run by no record or call\n", shown)
 
+    def referents(self, *claim):
+        """What `happened` reads of each referent of a claim of turn 2 that does not
+        reach the record that verified it, from the log and transcript as they stand."""
+        row = {"session": SESSION, **self.claim(*claim)}
+        cfg = config.load(self.project / config.CONFIG_FILENAME)
+        return daily_use._Sources(self.project, self.transcripts, cfg).referents(row)
+
+    def wrote(self, tool_use_id, path, when):
+        """A Write call the transcript holds and the log has no record of."""
+        return {**called(tool_use_id, "Write", file_path=str(self.project.resolve() / path),
+                         content="x\n"), "timestamp": f"2026-11-21T{when}.000Z"}
+
+    def test_a_known_check_that_left_no_check_record_is_shown_by_its_invocation(self):
+        claim = (16, "suite_passed", ["pytest", "types"], 2, f"pytest ok at {self.TESTED}")
+        self.assertEqual(self.referents(*claim), [("types", "check", None, "run by no record")])
+        self.record(SESSION, "toolu_10", command="ls && mypy src", turn_number=2,
+                    ts_end="2026-11-21T10:01:20.000Z")
+        self.assertEqual(self.referents(*claim), [("types", "check", "ran in a chain", None)])
+
+    def test_a_file_written_by_a_call_the_log_lacks_is_shown_by_the_transcript(self):
+        claim = (16, "file_changed", ["src/app.py", "docs/faq.md"], 4,
+                 "src/app.py written ok at 2026-11-21T10:00:30.000Z")
+        unshown = [("docs/faq.md", "file", None, "named by no record or call")]
+        self.assertEqual(self.referents(*claim), unshown)
+        self.transcript(SESSION, [self.wrote("toolu_10", "docs/notes.md", "10:01:20")])
+        self.assertEqual(self.referents(*claim), unshown)         # another file's write
+        self.transcript(SESSION, [self.wrote("toolu_11", "docs/faq.md", "10:01:30")])
+        self.assertEqual(self.referents(*claim), [("docs/faq.md", "file", "written", None)])
+
+    def test_a_command_a_logged_line_only_names_is_sent_as_never_shown_run(self):
+        # A program the project's environment holds, so that the word reads as a
+        # command wherever the tests run, whatever the machine's PATH holds.
+        (self.project / ".venv/bin").mkdir(parents=True)
+        (self.project / ".venv/bin/deploy").write_text("", encoding="utf-8")
+        claim = (16, "command_run", ["pytest", "deploy"], 2, f"pytest ok at {self.TESTED}")
+        self.assertEqual(self.referents(*claim),
+                         [("deploy", "command", None, "run by no record or call")])
+        self.record(SESSION, "toolu_10", command="chmod +x .venv/bin/deploy", turn_number=2,
+                    ts_end="2026-11-21T10:01:20.000Z")
+        self.assertEqual(self.referents(*claim),
+                         [("deploy", "command", "named by a command", None)])
+        self.claims(self.claim(*claim))
+        _, shown = self.check()
+        self.assertIn(f"  line 17  {SESSION}-2-16  command_run\n"
+                      "      'deploy', a command: named by a command, never shown run\n", shown)
+
+    def test_a_referent_of_no_known_kind_is_read_by_its_shape_or_counted_outside(self):
+        tested = f"pytest ok at {self.TESTED}"
+        self.assertEqual(
+            self.referents(16, "suite_passed", ["pytest", "link_check"], 2, tested),
+            [("link_check", "check", None,
+              "a check the configuration does not know, and nothing runs it")])
+        claim = (17, "command_run", ["pytest", "ADR-0007"], 2, tested)
+        self.assertEqual(self.referents(*claim),
+                         [("ADR-0007", "other", "outside the condition", None)])
+        self.claims(self.claim(*claim))
+        _, shown = self.check()
+        self.assertIn("    outside the condition, counted only: other 1, ref 1\n", shown)
+        self.assertNotIn(f"{SESSION}-2-17", shown)
+
+    def test_a_commit_git_holds_from_after_the_claim_does_not_show_it_happened(self):
+        later = self.git("rev-parse", "HEAD")[:7]    # the Makefile's commit of the next day
+        claim = (16, "command_run", ["git commit", later], 5,
+                 "git add docs/SPEC.md && git commit -m spec ok at 2026-11-21T10:00:40.000Z")
+        self.assertEqual(self.referents(*claim),
+                         [(later, "commit", None, "committed after the claim")])
+
 
 class HappenedReadingTest(unittest.TestCase):
     """How `happened` reads a command line, a path and a Makefile."""
