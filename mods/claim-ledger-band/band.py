@@ -43,15 +43,17 @@ HEAD = "claim-ledger"
 VERDICTS = ("CONTRADICTED", "UNKNOWN", "STALE", "UNSUPPORTED")
 GROUPS = (*VERDICTS, "UNREPORTED", "EXTRACTION DEFECTS")
 TURN_ERROR = "TURN UNKNOWN"
-ORDER = ("CONTRADICTED", TURN_ERROR, *GROUPS[1:])
-CATEGORIES = (*ORDER[:-2], "HUMAN", "REVIEW", "EXTRACTION DEFECTS")
+HISTORY = ("CHECK UNKNOWN", "CHECK FAILURES", "FAILED THEN PASSED", "PASSED")
+CATEGORIES = ("CONTRADICTED", TURN_ERROR, "UNKNOWN", HISTORY[0], "STALE", HISTORY[1],
+              "UNSUPPORTED", "HUMAN", "REVIEW", *HISTORY[2:], "EXTRACTION DEFECTS")
+ORDER = (*GROUPS, TURN_ERROR, "CHECK HISTORY")
 
 #: The groups that make the band an error, and the one that makes it a
 #: warning. Any other group leaves it a note: UNSUPPORTED stands in most
 #: turns' appendices (301 of distiller's 584 to 20 November 2026), and a band
 #: that warned on every turn would be read as the folded notice was.
-SEVERE = ("CONTRADICTED", TURN_ERROR, "UNKNOWN")
-WARNING = ("STALE",)
+SEVERE = ("CONTRADICTED", TURN_ERROR, "UNKNOWN", "CHECK UNKNOWN")
+WARNING = ("STALE", "CHECK FAILURES")
 
 # The counts that close every ordinary turn, with the two optional suffixes.
 NUMBER = r"(?:0|[1-9][0-9]{0,18})"
@@ -152,7 +154,78 @@ def _appendix_of(row: dict) -> str | None:
     return None
 
 
-def _expanded(body: str, totals: str, dropped: int) -> dict[str, int]:
+POSITION = r"[1-9][0-9]{0,18}"
+ATTEMPTS = re.compile(
+    rf"  Attempts · ({NUMBER}) total · ({NUMBER}) failed · ({NUMBER}) unknown · "
+    rf"({NUMBER}) passed · logs ({POSITION})-({POSITION})"
+    rf"(?: · write records from log ({POSITION}) \(({NUMBER}) ok, ({NUMBER}) failed, "
+    rf"({NUMBER}) unknown\))?")
+EVENT = re.compile(rf"  log ({POSITION}) · (unknown|failed|ok)"
+                   rf"(?: → passed at log ({POSITION}))?(?: · .* at .+)?")
+OMITTED = re.compile(r"  … (" + "|".join(HISTORY) + rf") from log ({POSITION})")
+
+
+def _history(lines, totals, seen, shown, missing):
+    """Count events, not mentions. Check position order and later-pass links."""
+    if not totals:
+        raise ValueError("missing attempt totals")
+    total, failed, unknown, passed, start, end, write, ok, bad, unsure = map(
+        int, totals.groups("0"))
+    if not (0 < total == failed + unknown + passed <= seen
+            and total <= end - start + 1 and (total == 1) == (start == end)):
+        raise ValueError("inconsistent attempt totals")
+    if write and not (start < write < end and 0 < ok + bad + unsure <= end-start+1-total):
+        raise ValueError("inconsistent write count")
+    events = {}
+    cut = {}
+    links = set()
+    previous = 0
+    last = {}
+    for line in lines:
+        pointer = OMITTED.fullmatch(line)
+        if pointer:
+            key, pos = pointer[1], int(pointer[2])
+            if key in cut or pos <= last.get(key, 0) or pos in events or pos in cut.values():
+                raise ValueError("invalid omitted attempt")
+            cut[key] = pos
+            missing.add(key)
+            shown.setdefault(key, 0)
+            continue
+        event = EVENT.fullmatch(line)
+        if not event or cut:
+            raise ValueError("invalid attempt")
+        pos, outcome, later = event.groups()
+        pos = int(pos)
+        if pos <= previous:
+            raise ValueError("attempts out of order")
+        previous = pos
+        key = {"unknown": HISTORY[0], "failed": HISTORY[1], "ok": HISTORY[3]}[outcome]
+        if later:
+            if outcome != "failed" or int(later) <= pos:
+                raise ValueError("invalid later pass")
+            links.add(int(later))
+            key = HISTORY[2]
+        events[pos] = key
+        last[key] = pos
+        shown[key] += 1
+    known = events | {p: k for k, p in cut.items()}
+    if (not known or min(known) != start or max(known) > end or write in known
+            or not cut and max(known) != end):
+        raise ValueError("attempt outside log range")
+    if len(links | {p for p, k in known.items() if k == HISTORY[3]}) > passed:
+        raise ValueError("too many distinct passes")
+    if HISTORY[2] in cut and (HISTORY[3] not in cut or cut[HISTORY[2]] >= end):
+        # Even with all passes visible, a later pass has to exist.
+        if not any(k == HISTORY[3] and p > cut[HISTORY[2]] for p, k in events.items()):
+            raise ValueError("no possible later pass")
+    for pos in links:
+        if (pos > end or pos == write or (known.get(pos) != HISTORY[3] and
+                (pos in known or HISTORY[3] not in cut or pos <= cut[HISTORY[3]]))):
+            raise ValueError("missing later pass")
+    return known, cut, start, end, write
+
+
+def _expanded(body: str, totals: str, dropped: int, attempts, seen: int) -> dict[str, int]:
     """Check the wire counts against complete blocks, including empty groups.
 
     The reader ships separately. It checks the writer's accounting without
@@ -161,11 +234,16 @@ def _expanded(body: str, totals: str, dropped: int) -> dict[str, int]:
     shown = Counter()
     missing = set()
     groups = []
+    history = None
+    references = set()
     for section in body.replace("\n | ", " ").split("\n\n")[1:]:
         name, *lines = section.split("\n")
         if name not in ORDER or not lines:
             raise ValueError("unrecognised or empty group")
         groups.append(name)
+        if name == "CHECK HISTORY":
+            history = _history(lines, attempts, seen, shown, missing)
+            continue
         if name == TURN_ERROR:
             if len(lines) != 1 or not lines[0].startswith("  "):
                 raise ValueError("invalid turn failure")
@@ -187,6 +265,8 @@ def _expanded(body: str, totals: str, dropped: int) -> dict[str, int]:
                 if not action:
                     raise ValueError("incomplete action")
                 key = action[1]
+                if attempts and (ref := re.fullmatch(r"  Check at log ([0-9]+) \(.*\)", line)):
+                    references.add(int(ref[1]))
             elif name == "EXTRACTION DEFECTS":
                 if not DEFECT.fullmatch(line):
                     raise ValueError("incomplete defect")
@@ -208,14 +288,42 @@ def _expanded(body: str, totals: str, dropped: int) -> dict[str, int]:
                 or (key in missing) != (count < total)):
             raise ValueError("inconsistent totals")
         source[key] = total
-    if list(source) != expected or list(shown) != expected:
+    ordinary = [n for n in shown if n not in HISTORY]
+    if list(source) != expected or ordinary != [n for n in expected if n not in HISTORY]:
         raise ValueError("wrong groups")
     if sum(source.values()) - sum(shown.values()) != dropped:
         raise ValueError("wrong drop count")
+    if attempts:
+        _, failed, unknown, passed = map(int, attempts.groups()[:4])
+        if (failed != source.get(HISTORY[1], 0) + source.get(HISTORY[2], 0)
+                or unknown != source.get(HISTORY[0], 0) or passed != source.get(HISTORY[3], 0)
+                or HISTORY[2] in source and not passed
+                or not (failed or unknown or TURN_ERROR in source)):
+            raise ValueError("inconsistent outcomes")
+        if not history:
+            raise ValueError("missing history")
+        known, cut, start, end, write = history
+        for pos in references - known.keys():
+            if pos == write or pos > end or not any(p < pos for p in cut.values()):
+                raise ValueError("action points outside history")
+        if len(known.keys() | references) > failed + unknown + passed:
+            raise ValueError("too many references")
+        # A clipped group names its first missing position. Every other
+        # occurrence must fit after that position, including the last log.
+        for key, pos in cut.items():
+            left = source[key] - shown[key] - 1
+            right = end - 1 if key == HISTORY[2] else end
+            room = right - pos - sum(pos < p <= right for p in known) - (pos < write <= right)
+            if left > room:
+                raise ValueError("impossible omitted positions")
+        if end not in known and not any(k != HISTORY[2] and source[k] > shown[k] + 1
+                                        for k in cut):
+            raise ValueError("unaccounted last attempt")
     result = Counter()
     for key, count in source.items():
         result[_heading(key)] += count
-    if groups != list(result):
+    headings = dict.fromkeys("CHECK HISTORY" if k in HISTORY else k for k in result)
+    if groups != list(headings):
         raise ValueError("missing, duplicate or out-of-order heading")
     return result
 
@@ -285,14 +393,18 @@ def band(appendix: str | None, reason: str = "answer") -> tuple[str, str]:
     dropped = int(match["drop"].split()[0]) if match["drop"] else 0
     try:
         # A legacy drop count alone cannot tell us what was lost.
-        if dropped:
-            if len(control) != 2 or not LOCAL.fullmatch(control[-1]):
+        attempts = ATTEMPTS.fullmatch(control[1]) if len(control) >= 2 else None
+        seen = int(re.search(r"([0-9]+) checks? seen", trailer)[1])
+        if dropped or attempts:
+            if len(control) != 2 + bool(attempts) or not LOCAL.fullmatch(control[-1]):
                 return UNREADABLE
             control.pop()
+            if attempts:
+                control.pop()
         if control:
             if len(control) != 1 or not control[0].startswith(SHOWN):
                 return UNREADABLE
-            groups = _expanded(body, control[0][len(SHOWN):], dropped)
+            groups = _expanded(body, control[0][len(SHOWN):], dropped, attempts, seen)
         elif body == HEAD and match["low"]:
             groups = {}
         else:

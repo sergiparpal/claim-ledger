@@ -37,6 +37,13 @@ This is phase 1: the ledger records, audits and reports. It never blocks.
   claim-ledger · 4 verified, 2 unchecked · 2 checks seen · nothing unreported
   ```
 
+  This line requires a completed audit, verified or unchecked claims,
+  no omissions or extraction defects and no failed or unknown checks on
+  this prompt. `checks seen` covers the session. A verified command can
+  still have failed. [Check history](docs/OPERATING.md#reading-check-history)
+  keeps that failure visible even after a later pass. A technical UNKNOWN
+  can appear alongside the results already known.
+
   On expanded turns, `Shown/total · CONTRADICTED 1/1 · REVIEW 100/102`
   means the contradiction and 100 of the 102 REVIEW actions are in view.
   The band still says `CONTRADICTED 1 · UNREPORTED 102` in red. At the
@@ -333,12 +340,12 @@ Tests above for the versions the suite is declared to pass on.
   unaffected, because it reads mtimes from disk.
 - **Subagent tool calls are recorded like the main thread's**, with no
   `agent_id` to tell them apart.
-- **The freshness scan walks the whole working tree, once a turn.** The first
-  claim that needs it pays for the walk, a second or more where a virtual
-  environment sits in the project, and every other claim of the turn is judged
-  against the same listing. It has never been run against a large repository.
-  It is bounded by the turn budget, so where it is slow the turn goes `UNKNOWN`
-  rather than over time — visible, but not fast.
+- **Freshness can require a walk of the working tree.** Judgments share
+  a listing. A failure followed by a pass without a matching suite judgment
+  may require a separate scan for check history. Both share the turn deadline.
+- **A blocked write can outlast the deadline.** Stop checks the clock before
+  writes and while preparing output. It keeps completed judgments and known
+  attempts if a later stage fails. It cannot cancel an ongoing system call.
 - **Windows paths have never been exercised.**
 - **The session must start at the project root.** `.claude/settings.json` and
   the deny rule are read from the directory Claude Code starts in.
