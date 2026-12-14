@@ -90,8 +90,9 @@ copy. The release copy is never edited, and
 claim-ledger · 4 verified, 2 unchecked · 2 checks seen · nothing unreported
 ```
 
-All clear. **verified** matched a record in the evidence log. **unchecked** are
-opinions and intentions — no evidence contract, never listed back at you.
+The observer raised no warning. **verified** matched a record in the
+evidence log. **unchecked** are opinions and intentions — no evidence
+contract, never listed back at you.
 **checks seen** is how many checks the session ran, printed even at zero, which
 is when it says most. If the log cannot be read, the error says
 `session check count unavailable` instead of suggesting a measured zero.
@@ -122,9 +123,14 @@ clear the warning. A write record can explain a change between runs.
 It does not prove that the change fixed anything. Read `Check at log 17`
 and a scope marked `log 17` as references to the same event. A report that
 accurately says a suite failed may still be typed as `suite_passed` and
-contradicted. Read the report alongside the recorded outcome.
+contradicted. The same words can get `VERIFIED` if the last run passed.
+Check the named operation, attempt and actual outcome before relying on
+either label. v1 tracks check history. Other failed commands and writes
+can lack a separate visible warning. The [R-17 target](SPEC.md#r-17-target-and-acceptance-cases)
+and [six related decisions](SPEC.md#six-decisions-for-the-observer)
+await implementation and independent validation.
 
-The expanded message uses the following groups.
+The expanded message in v1 uses the following groups.
 
 | Group | Means |
 | --- | --- |
@@ -132,10 +138,16 @@ The expanded message uses the following groups.
 | `UNKNOWN` | the verifier lacks a known result for a claim |
 | `TURN UNKNOWN` | the audit failed, possibly after computing some results |
 | `CHECK HISTORY` | check results in log order, including earlier failures |
-| `STALE` | it passed, then something it covers changed. Re-run, or reword |
-| `UNSUPPORTED` | nothing in the log matches, or only an earlier turn's record or a check the claim does not name does, which its line names |
+| `STALE` | a later write record or newer covered mtime prevents relying on the pass. Re-run, or reword |
+| `UNSUPPORTED` | no match, a failed or uncertain write, or support only from an earlier turn or an unnamed check |
 | `UNREPORTED` | no matching mention was established. Tier in brackets. `LOW` contributes only to the count |
 | `EXTRACTION DEFECTS` | the extractor named a sentence outside the report |
+
+In v1 even a failed write can make a check stale. That signal alone
+cannot establish that the file changed. An unknown write can leave
+`file_changed` unsupported while still counting as a possible omission.
+The [target abstention rules](SPEC.md#2-abstention) apply prospectively.
+Read historical verdicts under the rules that produced them.
 
 A search naming a file leaves its edit `UNREPORTED`. Naming the execution
 of a failed test can cover the run and earn `VERIFIED` while the failure
@@ -166,8 +178,8 @@ leaves recorded verdicts intact. `daily_use.py earlier` lists the claims
 actually recorded as `UNSUPPORTED` for relying on earlier evidence.
 
 An `UNSUPPORTED` whose line ends "the session's only check, not named by the
-claim, which counts against it, never for it" is a claim that a suite passed
-which names no check, in a session that ran one. Since 0.3.9 such a check can
+claim, which counts against it, never for it" is a result claim that names
+no check, in a session that ran one. Since 0.3.9 such a check can
 make the claim stale or contradicted, but it cannot verify it. Such a claim is
 usually the result of another program, a script, a CI run, a commit's hook, or
 one of the check's own steps written without its name. To get it verified,

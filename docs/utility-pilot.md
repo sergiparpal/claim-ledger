@@ -184,6 +184,30 @@ the reference impossible. A truthful statement about a failed run differs
 from a successful check. A true statement may still have been endorsed
 by the wrong record. Record these facts separately from label severity.
 
+**R-17 and the human reference, 14 December 2026.** Freeze the rubric
+before sampling. Use [the approved distinction](SPEC.md#r-17-target-and-acceptance-cases)
+for adjudication and keep the original v1 display in B. For each assertion
+lock the stated outcome, object and attempt separately from the observed
+facts. The report can truthfully state “X failed” and the correct action
+can still be to repeat X. An accurate warning about that failure and an
+unfounded `CONTRADICTED` on the same sentence can coexist. Conversely,
+“X failed” backed by X's success can be a false endorsement. A missing
+trace alone establishes neither error. Resolve mixed accounts per operation
+before deciding the single action for the turn. Audit visibility, backing
+and false alarms only after reference lock, using the existing turn counts.
+Never infer the human reference from a v1 verdict or replace it with F6
+scores. This clarification supplies no observations.
+
+For the [six related decisions](SPEC.md#six-decisions-for-the-observer),
+record which verdict rules the producer used wherever established.
+Keep unknown provenance explicit. During the display audit check whether
+the reader could actually reach the cited detail, including without a
+band if that was the observed setup. Include ordinary commands, failed
+writes and unknown outcomes in the visibility review. A stale warning
+does not establish that a failed write changed a file. Count repeated
+references to the same event once. Keep the existing arms, turn-level
+denominators and frozen observations. No gate is being tested.
+
 The coordinator marks every text or evidence dispute, disagreement between
 readers or disagreement with the initial known reference. A missing choice
 alone is a gap. Draw 20% of the remaining sorted codes uniformly without

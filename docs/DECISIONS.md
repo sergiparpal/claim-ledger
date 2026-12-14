@@ -11702,3 +11702,143 @@ in the denominator makes the other 80 visible. A recorded failure costs
 its on-time hits. A missing record also leaves the evidence incomplete.
 Keep the historical series and decisions intact. This is a measurement
 rule only. Phase 1 continues to observe.
+
+### R-17 report fidelity and operational outcome
+
+**14 December 2026. Approved by the user as a requirement only.**
+This closes the design question in “R-17 still differs from the verdict
+table” and supersedes its deferral of 3 December for this question alone.
+Implementation and independent validation are pending. The baseline is the
+local F6 commit `1b342215a9c04440616e96385e58d1e75495dcbc`. v1 remains in
+observation, F6 closed and isolated, F7 deferred.
+
+The previous R-17 read “Evidence whose outcome is `failed` yields
+`CONTRADICTED`, whatever the report says.” That rule would make a truthful
+failure report a reason to block. The v1 table already treats a failed run
+as evidence of execution and a failed write as insufficient evidence of
+change. For checks it can reject “X failed” when X failed and endorse it
+when X passed. A type shared by both statements of outcome cannot decide
+between them. An unconditional reading of R-16 would preserve the second
+error even after fixing the first.
+
+The [approved R-17](REQUIREMENTS.md#requirements--verdicts-and-coverage)
+makes incompatibility with the actual assertion the test for contradiction.
+It separates the operation's outcome from the accuracy of the account.
+The [acceptance matrix](SPEC.md#r-17-target-and-acceptance-cases) states
+what evidence each example needs. In F6, roles alone failed to distinguish
+“X passed and Y failed” from “both passed”. Adding results and attempts
+distinguished all 15 comparable mixed pairs locally. The interpreter also
+endorsed “three times” on one run. These constructed cases explain the
+distinction. They establish neither generalization nor human utility.
+
+**Dependencies for a separate implementation proposal**
+
+* Keep the five types, six verdicts and isolation boundary. The annotation
+  guide is input to A-12. Neither its labels nor extractor recall establish
+  polarity or attribution. Any change to frozen inputs or the table needs
+  explicit approval. Specify how a deterministic join could meet the
+  matrix and how it would abstain when an assertion cannot be represented.
+* Preserve I-4/I-5 and the operational inventory through clipping, recovery
+  and display. Recheck `turn._recoveries`, which uses suite verdicts as a
+  freshness signal for a final `ok` run. A truthful account of failure can
+  never supply that success. Keep coverage and tier matching independent
+  (R-22 to R-27). Individual scope versus counts, R-20/A-6, LOW omissions
+  and the presentation of failures outside check history remain open.
+* R-34 to R-37 require continuity. A v1 claim row has one verdict, scope
+  and position. Preserve original spans, indices, `claim_id`, defect ids,
+  route provenance and later annotation links. Keep v2 evidence and v1
+  calibration readable. Never relabel old verdicts, infer truth from a
+  tool outcome or pool different verdict meanings. Before implementation,
+  decide how to distinguish versions and trace multiple attempts or parts
+  without losing identity. Review downstream readers such as `daily_use.py`.
+  No new storage design or calibration sample size is approved.
+* I-6 to I-10, R-30 to R-33, R-41, A-12 and the rollout thresholds stand.
+  An operational warning alone supplies no contradiction or new blocking
+  condition. Preserve independent `HUMAN` acknowledgement, rewording and
+  escalation rules. Before any gate, review false blocks and false support
+  independently, resolve tier precedence (including LOW), fail-open versus
+  fail-closed and acknowledgement granularity. No phase advance follows.
+
+**Tests describing the old behaviour.** `AttemptTest.test_bilingual_matrix`
+in `tests/test_turn.py` expects both polarities to follow the last result.
+`SeveralReferentsTest` and `UnnamedCheckTest` in `tests/test_join.py`
+characterize support from one match and contradiction on a sole unnamed
+failure. `PairsTest` in `tests/test_contrast.py` pins the historical
+`first-or-last-attempt`, `last-attempt-failed` and `ran-but-failed` cases.
+`ActionComparisonTest` also checks the unchanged production table.
+Keep those baselines intact. Their passing cannot demonstrate the new
+contract. A-2 still applies when the report claims success and the
+corresponding check failed.
+
+This closes the R-17 decision in plan F0.2 and removes only that decision
+from F6.2's prerequisites. Keep [F5.2](utility-pilot.md) field adjudication
+and any [independent confirmation](action-experiment.md#independent-study-template)
+separate. Neither has taken place. Any implementation needs a new, scoped
+authorization with the open choices, affected frozen components, regression
+plan, independent validation protocol and rollback specified in advance.
+
+### Six decisions for the observer
+
+**14 December 2026. Approved by the user for the target contract.**
+This entry closes the six policy questions left after [R-17](#r-17-report-fidelity-and-operational-outcome).
+It supersedes the earlier deferrals about individual presentation and
+R-18/R-22. The [acceptance cases](SPEC.md#six-decisions-for-the-observer)
+still require implementation and independent validation. v1 at `1b34221`
+remains observation-only. F6 stays closed and isolated. F7 stays deferred.
+
+1. **Polarity and attribution (R-15 to R-17).** The unit of verification
+   is the individual assertion. One matching object cannot justify a
+   conjunction. A later pass cannot explain a claim about a first attempt.
+   Preserve supported parts and their parent. The F6 controls motivate
+   these distinctions without selecting an interpreter.
+2. **Abstention (R-11, R-19, R-20).** Separate unclear checkability,
+   insufficient support and an observed unknown outcome. A missing event
+   and a recorded attempt with no known result carry different information.
+   Keep technical failure at turn level and preserve other reliable facts.
+3. **Writes (R-18, R-22).** A failed write may have partial effects.
+   Protect freshness unless absence of effects is proven for the attempt.
+   Uncertainty about freshness cannot establish an unreported mutation.
+   A newer covered mtime remains independently decisive.
+4. **Detail (I-4, I-5, R-20, R-24, R-29, A-6).** The user accepts a
+   compact summary and directly accessible individual detail as one
+   presentation. A raw log alone leaves the reader to reconstruct the
+   judgment. Every claim and scope must actually be available with its
+   verdict, even without the band. The invariant texts stand unchanged.
+5. **Failure visibility (R-29, A-11).** The check inventory misses other
+   operations. A failed ordinary command or write can leave v1 looking
+   clean. Include all recorded failures and unknown outcomes attributable
+   to this turn, even when expected, reported, recovered or at LOW tier.
+   Keep event identity, severity and coverage separate.
+6. **Calibration (R-34 to R-37).** The same extractor can feed different
+   verdict rules. Preserve the contract behind each observation, the
+   original identity and annotation links. Separate replays and comparisons
+   by contract. Storage format, sample size and statistical methods remain
+   undecided.
+
+**Regression boundaries.** The current `FreshnessTest` matrix exercises
+the conservative case without proof of no effect. The failed-write case
+in `tests/test_coverage.py` checks omission handling only. Its name cannot
+prove that a failed write was harmless. The v1 count and clipping tests
+cannot establish access to individual detail. The documentary checks of
+R-29 and A-11 alone cannot establish visibility for every operation.
+Preserve these baselines and the earlier R-17 characterizations.
+
+### Principles for a future gate
+
+**14 December 2026. Principles approved, activation deferred.** The
+decision to block must be independent of display severity. Reporting a
+failure accurately must remain possible without a block for that fact.
+`VERIFIED`, `NOT_CHECKABLE` and `UNSUPPORTED` supply no claim-level
+trigger. Keep the existing phase 2 candidates (`CONTRADICTED`, `UNKNOWN`)
+and phase 3 candidates (`STALE`, unacknowledged `HUMAN` actions).
+Rewording resolves the claim under I-6. Retain the escalation bound in
+A-9. A distinct explicit acknowledgement per `HUMAN` action prevents one
+turn-wide acknowledgement from clearing unrelated actions. A delivery
+receipt for an appendix cannot serve as that acknowledgement.
+
+Before any activation, evaluate false blocks independently, including
+true failure reports, retries and audit errors. Tier conflicts, the
+response to an absent or broken gate and any additional quantitative
+criteria need separate decisions. The rollout thresholds, R-36 and the
+user's configuration stand. This entry authorizes no code, gate trial,
+field study, change of route or deployment.

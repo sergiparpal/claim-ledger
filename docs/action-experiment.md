@@ -23,10 +23,11 @@ The owner authorized engineering ahead of the field condition. F5 simulated
 60 turns and 120 readings, with zero human readings. All action labels are
 a **synthetic oracle** by the author. The reserve is a grouped regression
 set known to that author. Independent confirmation and human utility remain
-open. R-17 still requires contradiction on failure while SPEC verifies a
-failed execution and withholds support for a failed write. Both polarities
-of a check use `suite_passed`. Keep the original operation, attribution,
-severity and warnings separate from agreement with the words.
+open. At the F6 cutoff R-17 required contradiction on failure. The later
+[R-17 decision](DECISIONS.md#r-17-report-fidelity-and-operational-outcome)
+separates agreement with the words from the operation's outcome. Keep
+the original F5 verdicts, attribution, severity, warnings and scoring keys.
+The experimental labels have no standing as production verdicts.
 
 ## Frozen design and units
 
@@ -111,7 +112,8 @@ Compare operation severity using the historical ending precedence, including
   ties, ineligible pairs and signed count differences. Zero eligible pairs
   have a reason and no rate. The reserve screen compares counts of undue
   support, false refutation, correct support, hidden failures and lost identity.
-  Even a favorable screen requires independent evidence and an R-17 decision.
+  Even a favorable screen requires independent evidence and separate
+  authorization before any integration.
 
 ## Independent study template
 
@@ -131,6 +133,19 @@ Record initial files, hash and timestamp each lock before any crosswalk.
 Keep classifiers, trace and score away from text readers. Withhold text,
 labels and pair membership from evidence readers. Invalidate affected results
 on leakage, identity loss or drift. Only report authorized aggregates.
+
+If separately authorized, freeze unseen projects, sessions and families
+of examples before scoring. Keep related templates and translations together.
+Use the [R-17 cases](SPEC.md#r-17-target-and-acceptance-cases) to specify
+the comparison in advance. Independently lock the outcome asserted for
+each object and attempt, the observed outcome and the evidence available
+to v1. Check both polarities, mixed reports, retries and multiplicity.
+Distinguish a correct statement backed by the wrong event from a correctly
+supported one. Preserve indeterminate cases and score abstentions separately.
+Require fewer unwarranted endorsements than the frozen baseline without
+more false contradictions, loss of correct support, hidden failures or
+lost claim identities. Report paired differences by project and session.
+Keep the known reserve and “three times” for regression only.
 
 ## Automatic comparison
 
@@ -162,7 +177,9 @@ paired total improves. Do not tune against the reserve.
 The owner accepted the recommendation to keep F6 isolated. Claim Ledger
 v1 remains observation-only. The interpreter, fixtures and scores are frozen.
 Further tuning on the same synthetic examples would add little evidence.
-Independent field evidence and a decision on R-17 remain outstanding.
+The subsequent approval of R-17 settles the requirement only. Independent
+field evidence, implementation and validation remain outstanding. F7 is
+deferred.
 
 With one recorded run of `demo`, the interpreter recognizes “twice” and
 “dos veces” and the linker reports insufficient evidence. For “three times”

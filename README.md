@@ -44,8 +44,11 @@ This is phase 1: the ledger records, audits and reports. It never blocks.
   no omissions or extraction defects and no failed or unknown checks on
   this prompt. `checks seen` covers the session. A verified command can
   still have failed. [Check history](docs/OPERATING.md#reading-check-history)
-  keeps that failure visible even after a later pass. A technical UNKNOWN
-  can appear alongside the results already known.
+  keeps failed checks visible even after a later pass. Other failed commands
+  and writes can lack a warning. v1 can also contradict an accurate failure
+  report or verify an inaccurate one. The [R-17 target](docs/SPEC.md#r-17-target-and-acceptance-cases)
+  awaits implementation and independent validation. A technical UNKNOWN can
+  appear alongside the results already known.
 
   On expanded turns, `Shown/total · CONTRADICTED 1/1 · REVIEW 100/102`
   means the contradiction and 100 of the 102 REVIEW actions are in view.
@@ -240,11 +243,14 @@ This is phase 1: the ledger records, audits and reports. It never blocks.
 - Nothing blocks a turn, and in v1 nothing ever will. Blocking is phases 2 and
   3, and each is gated on evidence from the phase before it. Since 3 December
   2026 phase 2 has no date: no route or design measured nears phase 1's
-  threshold, so v1 stays the observer it is, and the decisions only blocking
-  needs wait on a plan for phase 2 ([docs/DECISIONS.md](docs/DECISIONS.md)).
+  threshold. The [future gate principles](docs/DECISIONS.md#principles-for-a-future-gate)
+  leave activation, tier conflicts and failure policy pending.
 - Nothing aggregates several claims in one sentence into one verdict. Each
   claim carries its own. The appendix counts verified and unchecked claims
-  and lists the others by severity within its size limit.
+  and lists the others by severity within its size limit. The
+  [six approved decisions](docs/SPEC.md#six-decisions-for-the-observer)
+  include access to individual detail and visibility of all recorded
+  failures. Implementation and independent validation are pending.
 
 ## Tests
 

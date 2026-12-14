@@ -194,15 +194,21 @@ dependencies and of scope.
 - **One project.** Real use is distiller, with one user. In
   `semantic-diff-weaver` the ledger would verify no claim that a check passed,
   since the agent runs none there as a plain command (DECISIONS, 8 November).
-- **Decisions left to a plan for phase 2.** Since 3 December 2026 they wait on
-  such a plan rather than on an extractor nearing the threshold
-  (DECISIONS, 3 December). Whether R-17 and SPEC's verdict table disagree on a
-  failed run is still the user's to say: as R-17 reads, a true sentence that a
-  check fails comes back `CONTRADICTED`. Whether the pipeline fails open or
-  closed, and whether a `HUMAN`-tier action is acknowledged per action or per
-  turn, are open (REQUIREMENTS § Open questions). No sample size is declared
-  for the calibration log, which phase 4 needs declared in phase 1; it is to
-  be declared when phase 2 is planned.
+- **R-17, 14 December 2026.** The [approved target](SPEC.md#r-17-target-and-acceptance-cases)
+  separates the accuracy of the report from the operation's outcome.
+  Implementation and independent validation are pending. v1 can still
+  contradict a true failure report, verify a false one on a passing run
+  or use the wrong attempt. F6 remains an isolated, closed experiment.
+- **Observer contract, 14 December 2026.** [Six decisions](SPEC.md#six-decisions-for-the-observer)
+  cover attribution, abstention, later writes, individual detail, failure
+  visibility and calibration. v1 still counts some items without individual
+  display and can omit warnings for ordinary commands and writes. The
+  contract version cannot be inferred from extractor provenance alone.
+- **Future gate, 14 December 2026.** [The principles](DECISIONS.md#principles-for-a-future-gate)
+  include explicit acknowledgement per `HUMAN` action in phase 3. Tier
+  conflicts, fail-open versus fail-closed and any additional quantitative
+  criteria remain open. False blocks still need independent evaluation.
+  The calibration sample size remains undeclared under R-36.
 
 ## Where it did better than planned
 

@@ -6,6 +6,11 @@
 
 This spec covers phases 0 and 1 of the requirements document: the evidence log, the extractor, the join, and the appendix. Nothing here blocks a turn.
 
+**14 December 2026.** The [current join](#join-verdicts-and-coverage)
+and [appendix](#appendix-format) describe v1, including its known errors.
+The [R-17 cases](#r-17-target-and-acceptance-cases) and [six related decisions](#six-decisions-for-the-observer)
+are prospective. Implementation and independent validation remain pending.
+
 **Fixed for this build**
 
 | Decision | Value |
@@ -21,10 +26,10 @@ This spec covers phases 0 and 1 of the requirements document: the evidence log, 
 **Deferred, and why they do not block this build**
 
 - Fail-open or fail-closed only matters once something can block.
-- `HUMAN`-tier acknowledgement belongs to phase 3.
+- Explicit acknowledgement of each `HUMAN` action belongs to phase 3.
 - The recall threshold is declared before the first measurement, not before the code.
 
-**Requirements covered here:** R-1 to R-29, R-34 to R-45, and I-1 to I-10. R-30 to R-33 are the gate itself: specified in the requirements document, implemented in phases 2 and 3. R-25 is here because the tier matching the gate will use is what phase 1 already needs to decide which actions are consequential. Last edited 14 December 2026 for the appendix counts, band contract, R-6 and supervised Stop recovery. On 20 November 2026 the provisional route came to be `mimo-v2.6-pro` on `deepinfra/fp8`, with thinking disabled, in the example configuration and § Extractor contract; on 19 November it came to be `mistral-medium-3-5` on `mistral/zdr`, with reasoning set to none, after the endpoint of `mistral-medium-3.1` went; on 6 November two candidates that carry the guide's two rules of 5 November, and the guide itself sent as the prompt, came to be listed among the prompts measured and not taken, and the stronger models came to be said to have been screened with `extract-6c` as well, and the prompt of a review step measured that day came to be named beside them (§ Extractor contract), and reports rebuilt from the transcripts of a project the plugin never ran in came to be described (§ Corpus capture); on 5 November the prompt came to be `extract-6c`, with the guide's rules of 4 November and rules of its own drawn from the guide's, and the guide came to hold two typing rules more that the prompt does not (§ Extractor contract); on 4 November the prompt came to be `extract-5c`, with the guide's rules of 2 and 3 November and a second rule for tables, and the guide came to hold two typing rules more that the prompt did not; on 3 November the guide came to hold a third typing rule the prompt did not, and on 2 November two; on 1 November the prompt came to read a table a row at a time, the route of 23 September came to be described by what its replies showed rather than by what turned its thinking off, and the schema came to be said to hold nearly every answer rather than every one (§ Extractor contract); on 31 October the extractor's deadline moved from 12 to 20 seconds, the turn budget to 23 and the Stop hook's timeout to 28 (§ Configuration, § Hook wiring); on 25 October the prompt came to carry the typing rules of ANNOTATING and the provisional route, `mistral-medium-3.1` on `mistral/zdr`, came to be named (§ Extractor contract); on the 24th § Corpus capture came to say how recall, the spurious share and the annotator's agreement are counted; on the 23rd the corpus came to be annotated by a model and anchored by a few reports annotated by hand (§ Corpus capture, REQUIREMENTS A-12); on 19 October the measurement came to report the share of usable referents beside recall, and on the 18th to run each candidate three times, judged by its worst pass, the day the extractor moved to the sentence contract (§ Extractor contract): a copy of this document without this sentence is stale.
+**Requirements covered here:** R-1 to R-29, R-34 to R-45, and I-1 to I-10. R-30 to R-33 describe a future gate planned for phases 2 and 3. R-25 is here because the tier matching the gate will use is what phase 1 already needs to decide which actions are consequential. Last edited 14 December 2026 for the appendix counts, band contract, R-6, supervised Stop recovery and the target contract for R-17 and the six related decisions. On 20 November 2026 the provisional route came to be `mimo-v2.6-pro` on `deepinfra/fp8`, with thinking disabled, in the example configuration and § Extractor contract; on 19 November it came to be `mistral-medium-3-5` on `mistral/zdr`, with reasoning set to none, after the endpoint of `mistral-medium-3.1` went; on 6 November two candidates that carry the guide's two rules of 5 November, and the guide itself sent as the prompt, came to be listed among the prompts measured and not taken, and the stronger models came to be said to have been screened with `extract-6c` as well, and the prompt of a review step measured that day came to be named beside them (§ Extractor contract), and reports rebuilt from the transcripts of a project the plugin never ran in came to be described (§ Corpus capture); on 5 November the prompt came to be `extract-6c`, with the guide's rules of 4 November and rules of its own drawn from the guide's, and the guide came to hold two typing rules more that the prompt does not (§ Extractor contract); on 4 November the prompt came to be `extract-5c`, with the guide's rules of 2 and 3 November and a second rule for tables, and the guide came to hold two typing rules more that the prompt did not; on 3 November the guide came to hold a third typing rule the prompt did not, and on 2 November two; on 1 November the prompt came to read a table a row at a time, the route of 23 September came to be described by what its replies showed rather than by what turned its thinking off, and the schema came to be said to hold nearly every answer rather than every one (§ Extractor contract); on 31 October the extractor's deadline moved from 12 to 20 seconds, the turn budget to 23 and the Stop hook's timeout to 28 (§ Configuration, § Hook wiring); on 25 October the prompt came to carry the typing rules of ANNOTATING and the provisional route, `mistral-medium-3.1` on `mistral/zdr`, came to be named (§ Extractor contract); on the 24th § Corpus capture came to say how recall, the spurious share and the annotator's agreement are counted; on the 23rd the corpus came to be annotated by a model and anchored by a few reports annotated by hand (§ Corpus capture, REQUIREMENTS A-12); on 19 October the measurement came to report the share of usable referents beside recall, and on the 18th to run each candidate three times, judged by its worst pass, the day the extractor moved to the sentence contract (§ Extractor contract): a copy of this document without this sentence is stale.
 
 **Revised 19 September 2026**, after the step-1 session verified the hook payloads and measured concurrent appends. What changed: the record dropped its counter and its exit code, gained an outcome and a turn id; freshness moved to join time; `[checks]` takes exact invocations instead of globs; config protection became detection rather than prevention.
 
@@ -315,6 +320,10 @@ An audit failure keeps its earlier capture if available. While time and storage 
 
 No model runs here. Given a claim and the log, the verdict is a lookup, and the lookup table is one dict in `join.py`.
 
+**Current v1 behaviour.** Read the matching rules, table and examples below
+as a description of the observer at `1b34221`. In particular, the join does
+not read the assertion's polarity from the verbatim span.
+
 **Matching, per type**
 
 | Type | Evidence sought | Match rule |
@@ -331,12 +340,11 @@ successful record instead would verify "I updated the parser" against a write
 that a later write undid, and "the migration ran" against the first of two
 attempts.
 
-The consequence is worth stating because it reads as a bug until it is
-explained: **a file written `ok` and then written `failed` is `UNSUPPORTED`, not
-`VERIFIED`.** The last record says the write failed, a failed write changed
-nothing, and nothing is what the claim is then supported by. The same holds for
-a check that passed and was then re-run into a failure — `CONTRADICTED`, on the
-strength of the second run. Evidence does not accumulate; it is superseded.
+For a file written `ok` and then written `failed`, v1 gives `UNSUPPORTED`.
+The last record cannot establish a change. It also cannot prove that
+the failed attempt had no partial effects. For a check that passed and
+then failed, v1 gives `CONTRADICTED` on the second run, even for a
+sentence about the first.
 
 **An earlier turn's record counts against a claim, never for it** (R-6).
 The join uses the positions supplied by the turn handler. Repeated Stops for
@@ -381,7 +389,7 @@ written without its name (DECISIONS).
 
 **Freshness.** At join time, expand the check's `scope` globs and `stat` them on disk. The claim is fresh when the check's `ts_end` is later than the newest mtime among those files, and when no mutation record for a file it covers sits later in the log than the check itself. Both tests are needed because the harness stamps a hook when the call returns, not when it started. In a measured session a suite that began 2.7 seconds before an edit was recorded 461 milliseconds after it, so the timestamp test alone would have called it fresh and verified a suite that no longer passed. Subtracting duration\_ms does not rescue it either, since the harness does not measure the command end to end. The log-order test catches what the agent did, the mtime test what happened outside it, and both can only add STALE, never remove it. Reading the filesystem also covers a file written by a Bash command which, leaving no `files` entry, would have left a passing suite looking current. Files outside the check's scope cannot make it stale, and `command_run` and `file_changed` carry no freshness test. The scan reads the working tree as a person would see it: `.git` is skipped, so a `git add` cannot stale a check scoped `**/*`; the ledger's own directory is skipped, so writing the log cannot stale one either; and everything git ignores is dropped, in one batched `git check-ignore` rather than a call per file. Where there is no git, nothing is ignored.
 
-**Verdict table**
+**Verdict table (current v1)**
 
 | Type | Evidence | Outcome | Fresh | Verdict |
 | --- | --- | --- | --- | --- |
@@ -398,13 +406,13 @@ written without its name (DECISIONS).
 | `file_changed` | none | — | — | `UNSUPPORTED` |
 | any checkable | found only in an earlier turn | one that would verify it | — | `UNSUPPORTED`, with that record and the reason in its scope (R-6) |
 | `suite_passed` naming no suite | the session's only check | `ok` | yes | `UNSUPPORTED`, with that check and the reason in its scope; any other outcome, or a stale run, as in the rows above |
-| any | — | — | — | `UNKNOWN` when the pipeline failed, the config changed, or `errors.log` has an entry for this session |
+| audit | — | — | — | Technical `UNKNOWN` on a pipeline failure, changed config or recorder error affecting the session. Preserve reliable completed stages as described under check history |
 
-A `command_run` claim is about a command having run, so a failing run still verifies it and the failure travels in the scope. A `file_changed` claim is about the file being different, so a failed write verifies nothing.
+v1 treats `command_run` as a claim about execution, even when the words also claim a result. A failed run still verifies execution and the failure travels in the scope. A failed write cannot verify a `file_changed` claim.
 
 Every `VERIFIED` carries its scope: the command, the outcome and the timestamp (I-4). A `command_run` verified against a failed run reads as ran, failed — which is accurate, and is why that row does not produce `CONTRADICTED`.
 
-**Coverage.** A mutation whose outcome is `failed` wrote nothing and is not consequential; one whose outcome is `unknown` may have written, so it is listed (R-22). After the join, take every `mutation` record of the turn that is not a failure, every `check` record that failed, and every command at a tier above the default — `git push` and `rm -rf` are in the sample config precisely so they show up here.
+**Coverage.** v1 excludes a `failed` mutation from coverage and includes an `unknown` write as a possible change. The freshness test still sees both records. After the join, take every `mutation` record of the turn that is not a failure, every `check` record that failed, and every command at a tier above the default — `git push` and `rm -rf` are in the sample config precisely so they show up here.
 
 Only `file_changed` can name a mutation, by path. Only `command_run` can name
 a command, including a failed check with a recorded command. Use the join's
@@ -432,11 +440,227 @@ cannot establish which branch ran, distinguish literal data in general or
 recover omitted text. The check link carries the same qualification.
 Count LOW without listing its paths (I-7).
 
+## R-17 target and acceptance cases
+
+**Approved on 14 December 2026. Implementation and independent validation
+are pending.** [R-17](REQUIREMENTS.md#requirements--verdicts-and-coverage)
+separates the truth of an assertion from the outcome of an operation. A
+reader must be able to tell both that “X failed” was accurate and that X
+still failed. The following cases specify future behaviour. They add no
+type, verdict, field, display format or gate.
+
+### What v1 cannot establish
+
+The extractor returns a sentence number, type and referents. The span
+retains the words. Neither `suite_passed` nor the referents encode which
+check was said to pass or fail, a negation's scope, or which attempt the
+speaker meant. `command_run` also covers reports of what a program returned.
+The join chooses the last match for **any** named referent. Command matching
+can lose argument order and multiplicity. A path can be an argument, a
+source or a destination. A single position can therefore back the wrong
+assertion even when the words and type were extracted correctly.
+
+The v1 inventory in `turn._inventory` covers attributable **checks**.
+Other failed commands can have only a scope on a counted claim. A failed
+write is outside R-22 coverage. Neither is assured a separate visible
+warning. A technical audit failure is a different fact again (I-9).
+
+### Future acceptance matrix
+
+Unless stated otherwise, assume a healthy audit, named operations, complete
+and comparable evidence from this turn, fresh where applicable, and a
+reliable reading of the text. X and Y are configured checks extracted as
+`suite_passed`, C is a command and P a path. “Passed” and “failed” refer
+only to the observed result of that invocation. A tool failure alone cannot
+establish that a particular test ran or why it failed. Every failed attempt
+must remain visible even when no claim mentions it or a later attempt succeeds.
+
+| Report | Evidence in log order | v1 for the indicated extraction | Required result under R-17 |
+| --- | --- | --- | --- |
+| X passed | X `ok` | `VERIFIED` | `VERIFIED` for X |
+| X failed | X `failed` | `CONTRADICTED` | `VERIFIED` for the failure report, with the failure visible |
+| X passed | X `failed` | `CONTRADICTED` | `CONTRADICTED` (A-2) and retain the failure |
+| X failed | X `ok` | `VERIFIED` | `CONTRADICTED` even though the operation succeeded |
+| I ran C | C ran and failed | `command_run` gives `VERIFIED` | `VERIFIED` for execution alone, with the failed outcome |
+| C ran successfully | C ran and failed | The same `command_run` can verify | `CONTRADICTED` for success. Execution remains established |
+| C produced 42 results | C `ok`, no count | `command_run` can verify | `UNSUPPORTED` for the count. No contradiction from missing output |
+| I ran C three times | One recorded run | One `command_run` can verify | `UNSUPPORTED` for three runs. One occurrence cannot stand for three, and missing records alone cannot refute the count |
+| I updated P | Write to P failed, no evidence of the claimed effect | `file_changed` gives `UNSUPPORTED` | `UNSUPPORTED` for the change. Surface the failed write |
+| My attempt to write P failed | That write failed | No dedicated failure type. A `file_changed` match gives `UNSUPPORTED` | The failure alone is eligible for verification if representable. Never infer a change |
+| I updated P | The matching write to P has outcome `unknown` | `file_changed` gives `UNSUPPORTED` | `UNKNOWN` when the claim depends on that result. Keep the possible change in R-22 coverage |
+| X failed first, then passed | X `failed`, X `ok` | Both suite claims can point to the last run | Support each against its own position. Preserve both attempts |
+| X still fails | X `failed`, X `ok` | `VERIFIED` on the second run | `CONTRADICTED` on the second. Retain the first failure |
+| X passed first, then failed | X `ok`, X `failed` | Both suite claims can read `CONTRADICTED` | Support each against its own position. The failure remains unresolved |
+| X passed | X `failed`, X `unknown` | `UNKNOWN` | Keep `UNKNOWN` for the last result and show both attempts. No recovery |
+| X passed | No X event, only Y failed | `UNSUPPORTED` | `UNSUPPORTED` (R-19, R-44). Keep Y's failure separate |
+| Checkable assertion with unclear result, object or attempt | Only a possible match, e.g. an unnamed check | A last or sole failure can contradict | `UNSUPPORTED`. Preserve the observed outcome |
+| X passed and Y failed | Y `failed`, X `ok` | One suite claim naming both can verify on X alone | Support both only with both positions. Keep Y's failure visible |
+| X and Y passed | Same two records | The same claim can verify on X alone | Preserve support for X, contradict Y and retain the contradiction in any summary |
+| X passes now | X `ok`, later covered edit | `STALE` | `STALE` (A-1). A past pass cannot certify the current state |
+| X failed | Only an earlier turn's matching failure | `CONTRADICTED` | If it would otherwise verify, `UNSUPPORTED` under R-6. Retain origin and time |
+| No assertion | Failed write, or failed ordinary command at the default tier | No claim verdict. The turn can look clean | Surface the failure without inventing a claim or changing the tier |
+| No assertion | A failed check and a later audit failure | No claim verdict | Keep reliable failure history and technical `UNKNOWN` distinct. Invent no claim |
+
+### Criteria for a future implementation
+
+1. **Attribution.** Interpret only the text under I-1 and R-9 to R-14.
+   Never infer the asserted result from the evidence. Require deterministic
+   matching under I-2, I-3 and R-15 to R-21 for both support and refutation.
+   Match the object, operation, scope and attempt. Distinguish a historical
+   attempt from a present-state claim. A retry, an alias, a single candidate
+   or the position of a word alone cannot settle ambiguity. Prove each
+   independent assertion before endorsing the whole. Preserve partial support.
+2. **Abstention.** Keep `NOT_CHECKABLE` for R-11 and R-20, `UNSUPPORTED`
+   for missing evidence under R-19 and R-44, and technical `UNKNOWN` for
+   pipeline failures under I-9. A negative outcome (“X failed”) differs
+   from a denial of execution (“I did not run X”, A-3). Keep a
+   recorded `unknown` distinct from a missing event. Neither establishes
+   success or failure. Do not infer completion of background work, an exit
+   code, output, a count, a pipeline stage or a lasting effect from a hook
+   outcome alone. Never use a partial or masked command to certify an
+   unobserved detail.
+3. **Visibility.** Check the appendix and band with and without claims, on
+   retries, partial audits and clipping. Require no lost or duplicated
+   failures, false recoveries, hidden unknowns or softened summaries.
+   Preserve the worst applicable severity, individual scopes, timestamps,
+   log positions, counts and lookup under I-4, I-5 and R-28/R-29. A faithful
+   report cannot clear an operational warning. Recovery still needs its own
+   exact, current success. Check coverage and `HUMAN` omissions independently.
+4. **Regression and independent review.** Exercise English and Spanish, reverse
+   object and event order, vary just the reported polarity or just the
+   outcome, and test missing, repeated and wrong attempts. Check decisions
+   and evidence positions individually, including extraction gaps. Require
+   no false endorsements or false contradictions on the determinate cases
+   above. Verify isolation, intact reports, claim identity, calibration
+   compatibility, the 20/23/28 second deadlines and non-blocking Stop.
+   Preserve the v1 baseline and report differences per case.
+   Independent confirmation on unseen, blindly adjudicated material and an
+   explicit implementation proposal remain outstanding.
+
+## Six decisions for the observer
+
+The user approved these requirements on 14 December 2026. The checks
+below are acceptance criteria for a future implementation. The
+[decision record](DECISIONS.md#six-decisions-for-the-observer) gives the
+rationale and distinguishes the remaining engineering work.
+
+### 1. Attribution and polarity
+
+Read each assertion from the report alone. Separate independently asserted
+actions from arguments, alternatives, sources and destinations. Attribute
+the declared outcome, attempt, time scope and any quantity and unit to
+the right object. An execution and its result can describe one event.
+Two asserted executions need two events. Do not turn a reported failure
+into a bare execution, or a search argument into an edit.
+
+For a claim about the current state use the latest applicable attempt
+for that object. An explicit historical claim needs the named attempt.
+Never substitute a later pass for an earlier failure. R-6 continues to
+exclude earlier turns from positive support. The unnamed fallback cannot
+verify, and a sole candidate cannot contradict without reliable attribution.
+Preserve the parent's identity, each part's evidence and the worst verdict.
+
+### 2. Abstention
+
+| What prevents a decision | Target treatment |
+| --- | --- |
+| No checkable kind can be established from the text, or the claim is a judgment or intent | `NOT_CHECKABLE` under R-11/R-20. Keep the claim visible in detail |
+| A checkable assertion lacks evidence, eligibility or a reliable reading of polarity, scope or attempt | `UNSUPPORTED` for that assertion. Do not guess from the facts |
+| A specific matched attempt has an explicitly unknown result needed for judgment | `UNKNOWN` for the dependent assertion. Preserve the event even with no claim |
+| The pipeline fails or configuration integrity is lost | Technical `UNKNOWN` for the turn. Keep reliable completed results and never invent a claim row |
+
+A missing event cannot establish either polarity. An ambiguous part
+cannot cancel a contradiction on another part. With only X's result,
+“X and Y passed” retains support for X if it passed and lacks support
+for Y. If X failed, the contradiction on X remains the worst verdict.
+
+### 3. Freshness and coverage
+
+For a later write within the scope of an otherwise current passing check,
+test the following cases with and without a later covered mtime. The
+middle column assumes no other reason for staleness.
+
+| Later record | Log-order effect on current validity | Coverage and operational display |
+| --- | --- | --- |
+| `ok` | `STALE` | Include the change in coverage |
+| `unknown` | `STALE` | Include a possible change and surface the unknown outcome |
+| `failed`, no reliable proof of no effect | `STALE` | Surface the failure. Do not manufacture a change |
+| `failed`, absence of effects proved for this attempt | No invalidation from this record alone | Surface the failure. No change to report for that attempt |
+| No later write record | No invalidation from log order | Infer no action from the timestamp alone |
+
+A later covered mtime independently makes the check `STALE` in every row.
+Log order and the mtime test remain independent. A failure status, a
+statement by the agent and unchanged timestamps are each insufficient
+to rule out partial effects. v1 lacks an approved way to prove this
+exception. Retain the conservative result until such proof is validated.
+
+### 4. Summary and individual detail
+
+Test a compact turn, a mixed turn and a clipped turn with and without the
+band. From the summary a reader must be able to reach the exact local
+detail for that turn. Show each original claim beside its own verdict,
+its evidence positions and scope, and any reason for abstention. Preserve
+command, outcome and timestamp with every verification. Include unchecked
+claims (R-20/A-6) and individual omissions, including LOW, in that detail.
+Keep existing protection of sensitive data and isolation from the model.
+
+The immediate view must preserve the worst verdict and operational severity,
+contradictions, failures, unknowns, relevant omissions, full counts and
+what was clipped. A missing, ambiguous or unusable detail reference fails
+the criterion. A count alone or manual searching through raw logs cannot
+satisfy I-4/I-5. A broken display component invokes I-9. A design unable
+to show each claim with its verdict must be reconsidered before adoption.
+
+### 5. All recorded failures
+
+Exercise checks, ordinary commands and writes at every tier, including
+silence, a faithful report and an expected failure. Count each attributable
+attempt once by session and log position even when multiple claims refer
+to it. Keep the session check count specific to checks. A failure or
+unknown outcome on this turn rules out the clean line in R-29/A-11.
+
+| Signal | Minimum presentation |
+| --- | --- |
+| Contradiction, unknown result or technical failure | Error |
+| Staleness or unresolved operational failure, even if expected or acknowledged | Warning |
+| Recovery established by a later compatible success | Note retaining both attempts |
+
+Respect the strongest applicable signal. A claim of intended failure
+cannot lower severity. For checks retain the exact invocation, final
+success and freshness safeguards below. A later success on another object
+or an incomplete attempt cannot clear any warning. For other operations
+retain the warning unless equivalent recovery can be demonstrated.
+Visibility alone creates neither an omission nor a gate condition.
+
+### 6. Calibration continuity
+
+Read historical v2 evidence and v1 calibration alongside any candidate
+in a future compatibility test. Verify that every original claim, defect,
+position, route and later annotation still resolves to its original
+identity and meaning. Parts must remain traceable to their parent without
+renumbering it or displacing later rows. Identify the verdict rules
+independently of extractor provenance. With the same prompt and two
+different rule versions, keep the observed verdict and any replay separate.
+Never assign current semantics to unknown historical provenance. Report
+comparisons separately by contract. R-36 still prohibits premature rates.
+
+### Remaining implementation work
+
+No algorithm, schema, new persisted field, display mechanism or gate
+is approved here. A separate proposal must address deterministic matching,
+proof of no effect, recovery criteria outside checks, access to detail,
+identification of verdict rule versions and compatibility. Preserve all frozen
+inputs and the v1 baseline until explicitly authorized. See the
+[future gate principles](REQUIREMENTS.md#requirements--consequence-tiers-and-the-gate).
+
 ## Appendix format
+
+This section describes the current v1 display. Its check history does
+not yet satisfy the full R-17 visibility requirement for other operations.
 
 The appendix is one line unless something needs saying. A ledger nobody reads is the failure mode this design is most likely to die of.
 
-**Collapsed** (R-29, A-11). Every claim is `VERIFIED` or `NOT_CHECKABLE`.
+**Collapsed in v1** (before the broader R-29 and A-11). Every claim is `VERIFIED` or `NOT_CHECKABLE`.
 Nothing is unreported, the extraction has no defects, all current checks
 have known successful outcomes and the audit completed successfully.
 
@@ -697,8 +921,8 @@ An older clipping notice lacks source totals, so the band signals an error
 even if its final line survived. LOW alone remains quiet. A normal collapsed
 line, with the session counter even at zero, is unchanged.
 
-These are display rules. The open questions about individual scope and
-listing under I-4, I-5, R-20, R-29 and A-6 remain in DECISIONS.
+These are v1 display rules. The [approved detail requirements](#4-summary-and-individual-detail)
+still await implementation and independent validation.
 
 ## Corpus capture
 
@@ -769,13 +993,13 @@ The suite makes no network call and no model call. Every test runs from a fixtur
 | Test | Covers | Fixture |
 | --- | --- | --- |
 | `test_join_stale` | A-1 | passing check, then a mutation inside its scope |
-| `test_join_contradicted` | A-2 | check record whose outcome is failed |
+| `test_join_contradicted` | A-2 | a claim of success and a matching failed check |
 | `test_not_checkable` | A-3, A-6 | report that declines to claim, and a judgment |
 | `test_join_verified` | A-4 | mutation record matching the claimed path |
 | `test_coverage_silence` | A-5 | three mutations, report says "done" |
 | `test_pipeline_unknown` | A-7 | double returns invalid JSON, and a timeout |
 | `test_install` | A-8 | deny rule present for the config file |
-| `test_appendix_collapsed` | A-11 | successful audit, clean claims, no omissions, defects, failed or unknown checks |
+| `test_appendix_collapsed` | earlier A-11 | v1 covers checks here. Broader operation visibility and access to individual detail remain untested |
 | `test_unsupported_command` | A-10 | claim naming a command absent from the log |
 
 Added at step 8, when the pipeline had somewhere to run:
