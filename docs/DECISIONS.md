@@ -11556,3 +11556,27 @@ A proposed additional minimum of 90% recall within the deadline over
 all requested references per pass would change the acceptance contract.
 It is pending user approval. The historical scoring, threshold and
 decision of 3 December to keep v1 observing all stand.
+
+### Keep operational outcomes separate from verdicts — 14 December 2026
+
+The user approved the narrower clean line in R-29 and A-11. Before this
+change a failed run followed by a pass could look identical to two passes.
+Keep the original protected checks before extraction and show their log
+positions once per prompt closure. Count events by session and position.
+Share scope details across judgments and omissions, retaining their labels.
+A chronological history with explicit links avoids inferring intent from
+repetition. Require an exact configured invocation, the final result and
+the existing freshness test to soften a warning. A later unknown never
+earns that reduction. The worst signal sets the band level.
+
+The cap reserves totals and first omitted references. If the audit fails,
+keep reliable results with a technical UNKNOWN and say whether calibration
+was confirmed. Refuse to reuse a saved turn number after a failed advance.
+Writes stay synchronous because a timed-out background writer could
+commit after the caller returned. Deadlines prevent starting more work,
+but a blocked system call still puts R-43 at risk.
+
+Only R-29 and A-11 changed. R-17, freshness versus coverage, individual
+listing under I-4, I-5, R-20 and A-6, LOW, the commit exception and the
+evaluation thresholds retain the decisions above. The observer never
+blocks. No extractor, verdict or persistence format changed.

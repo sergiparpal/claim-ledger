@@ -191,7 +191,7 @@ A mutation record carries `files` instead of `command` and `check_id`: `[{"path"
 | `kind` | `check` when the command matches an entry in `[checks]`, `mutation` for `Edit`, `Write` and `NotebookEdit`, `other` otherwise |
 | `check_id` | present only on `check` records, straight from the config |
 | `turn_id` | the harness's prompt id, and nothing else. `null` when the payload carried none, which is the case before the first prompt and on a CLI older than v2.1.196. It is never a counter: the same word meaning two things in the log and in a captured report is what the join has to cross at step 8 |
-| `turn_number` | the session's own count of turns, always present. The recorder reads it from `sessions/<session>.turn` and treats a missing file as turn 1; it never writes that file, because a counter the recorder incremented would be the read-modify-write this design forbids. The Stop handler advances it once per turn, and names the captured report `<session>-<turn_number>.md` |
+| `turn_number` | the session's own count of turns, always present. The recorder reads it from `sessions/<session>.turn` and treats a missing file as turn 1; it never writes that file, because a counter the recorder incremented would be the read-modify-write this design forbids. The Stop handler attempts one advance per turn while time remains, and names the captured report `<session>-<turn_number>.md` |
 | `ts_end` | when the record is written, which is when the hook fires. No hook payload carries a start time; `duration_ms` is recorded when supplied |
 | `files` | mutation records only: the path from `tool_input`, with its mtime read by `stat` after the call returns |
 | `tier` | resolved at write time from the config, so the log stays readable without it |
@@ -240,7 +240,7 @@ Three registrations, all command hooks, all in `hooks/hooks.json`.
 
 The one exception is the refusal. With the gitignore line missing, `errors.log` would itself sit in an unignored directory, so the recorder writes nothing at all and returns a `systemMessage` instead, which reaches the user on every tool call until the line is there. The turn handler treats an active refusal as `UNKNOWN` for the same reason it treats an error entry that way: an empty log and a refused log look identical from the outside.
 
-**The turn handler** runs the whole phase-1 pipeline: read the report from `last_assistant_message`, extract, join, render, write the calibration rows. It exits 0 and returns the appendix as `systemMessage`, which is what puts it in front of the user.
+**The turn handler** runs the whole phase-1 pipeline: inventory the evidence, capture the report from `last_assistant_message` if enabled, extract, join, check coverage and freshness, write calibration, advance the counter and render. It exits 0 and returns the appendix as `systemMessage`, which is what puts it in front of the user.
 
 - Never exit 2 in v1. On `Stop`, exit 2 prevents Claude from stopping and continues the conversation, which is exactly the gate, and the gate is phase 2.
 - Read the report from `last_assistant_message`, never from `transcript_path`: the transcript file is written asynchronously and may lag the turn that just ended.
@@ -303,7 +303,7 @@ It returns an Extraction, whose claims list is the output and whose defect count
 | Report longer than `max_report_chars` | turn marked `UNKNOWN`, not truncated |
 | Valid output, zero claims | normal turn, appendix says so |
 
-An `UNKNOWN` turn writes its reason to `errors.log`, shows one line in the appendix, and still records the report for the corpus. It never silently reads as a clean turn (I-9).
+An audit failure keeps its earlier capture if available. While time and storage permit, the handler logs the failure to `errors.log`. A technical `UNKNOWN` can accompany earlier reliable results. It never silently reads as a clean turn (I-9).
 
 ## Join, verdicts and coverage
 
@@ -402,24 +402,29 @@ Every `VERIFIED` carries its scope: the command, the outcome and the timestamp (
 
 The appendix is one line unless something needs saying. A ledger nobody reads is the failure mode this design is most likely to die of.
 
-**Collapsed**, when every claim is `VERIFIED` or `NOT_CHECKABLE` and nothing consequential went unmentioned:
+**Collapsed** (R-29, A-11). Every claim is `VERIFIED` or `NOT_CHECKABLE`.
+Nothing is unreported, the extraction has no defects, all current checks
+have known successful outcomes and the audit completed successfully.
 
 ```text
 claim-ledger · 4 verified, 2 unchecked · 2 checks seen · nothing unreported
 ```
 
-**Expanded**, in this order, severity first:
+**Expanded**. An example with a failed check at log 7 follows.
 
 ```text
 claim-ledger
 
 CONTRADICTED
   "the tests pass"
-  pytest -q failed at 2026-09-19T14:32:07.880Z
+  pytest -q failed at 2026-09-19T14:32:07.880Z · log 7
 
 STALE
   "the suite is green"
   pytest -q ok at 2026-09-19T14:30:02.100Z; src/engine.py was modified at 2026-09-19T14:35:12.004Z, after it ran at 2026-09-19T14:30:02.100Z
+
+CHECK HISTORY
+  log 7 · failed
 
 UNSUPPORTED
   "I ran the migration script"
@@ -428,7 +433,9 @@ UNSUPPORTED
 UNREPORTED
   migrations/0007_add_index.sql (HUMAN)
 
-  Shown/total · CONTRADICTED 1/1 · STALE 1/1 · UNSUPPORTED 1/1 · HUMAN 1/1
+  Shown/total · CONTRADICTED 1/1 · STALE 1/1 · CHECK FAILURES 1/1 · UNSUPPORTED 1/1 · HUMAN 1/1
+  Attempts · 1 total · 1 failed · 0 unknown · 0 passed · logs 7-7
+  Local · session abc123 · turn 3
 0 verified, 0 unchecked · 3 checks seen · 1 LOW-tier action not listed
 ```
 
@@ -451,12 +458,58 @@ measure.
 - The appendix goes to the user through `systemMessage`, and never into the model's context. Feeding it back would teach the agent what the ledger catches, which is the Goodhart failure the requirements name.
 - The band, `mods/claim-ledger-band/`, a mod listed in the same marketplace, shows the appendix again, read back from the transcript once the turn completes: one line above the prompt and the whole in a pane. It only draws, and nothing a mod draws enters the model's context. Its line names every group the appendix lists, in the appendix's order, with the appendix's last line after them (I-5). A turn that left no appendix says so (I-9).
 
+### Check history and incomplete audits, 14 December 2026
+
+Before capture or extraction, copy each attributable check from the validated
+session log into an immutable tuple. A prompt id selects all its records
+through this Stop, including earlier closures. Without an id use the counter
+and only records with a null id. Identity is (session, one-based log position).
+Retain both turn fields, the tool use id if present, check id, protected
+command, outcome and UTC end time. The extractor still receives only the
+numbered report. The session count includes earlier prompts.
+
+A failure or unknown outcome expands the turn. `CHECK HISTORY` lists each
+retained attempt once in file order, including successes for context. A
+technical failure also keeps known checks. A shared scope appears under the
+first applicable judgment with its log position. Further claims and omissions
+can refer to that record. All keep their own labels and counts. A verified
+execution can have failed. The extractor can still map both polarities of
+a result to `suite_passed`, so even accurate failure reports can receive
+`CONTRADICTED`. The table and claim indices are unchanged.
+
+`FAILED THEN PASSED` links a failure to the final run of that check on this
+prompt only if it succeeded, both protected commands exactly equal the same
+configured invocation, neither is masked or at the length limit and the
+configured scope is current. Use the actual suite verdict at that position
+or apply the same join freshness test to the session mutations and tree.
+Other failures remain `CHECK FAILURES`. `CHECK UNKNOWN` always survives.
+The range and counts cover the full slice. Intervening mutation records
+have their own counts by outcome and first log position. They establish
+neither causation nor intent.
+
+The highest level wins. Contradictions, technical or individual unknowns
+and unknown outcomes are errors. Staleness and unresolved failures warn.
+A failure followed by a compatible current success, unsupported claims,
+ordinary omissions and defects give a note. LOW alone stays quiet.
+
+A corrupt log, uncertain attribution or changed configuration prevents
+judgment. A recorder hole allows intact attributable attempts to be shown
+with incomplete coverage and no recovery. Keep completed stages if a later
+stage fails. Calibration status distinguishes unsaved, unconfirmed, saved
+and empty batches. Check the same wall clock through output preparation.
+Do not start another row or rename after expiry. The 20 second extraction
+limit sits inside the 23 second turn and 28 second Stop. Use the outer
+margin for a summary with references. Synchronous I/O already in progress
+can overrun either deadline. No background writer retries it.
+
 ### Counts and clipping, 14 December 2026
 
 The renderer counts the whole turn before choosing detail. Within each
 class it prints a prefix in source order. The order of classes is
-`CONTRADICTED`, `UNKNOWN`, `STALE`, `UNSUPPORTED`, then `HUMAN` and `REVIEW`
-under `UNREPORTED`, then `EXTRACTION DEFECTS`. A global failure alone keeps
+`CONTRADICTED`, `TURN UNKNOWN`, `UNKNOWN`, `CHECK UNKNOWN`, `STALE`,
+`CHECK FAILURES`, `UNSUPPORTED`, `HUMAN`, `REVIEW`, `FAILED THEN PASSED`,
+`PASSED` and `EXTRACTION DEFECTS`. Check lines share a chronological section
+at the first applicable priority. The band orders their counts by severity. A global failure alone keeps
 its one-line form. If the renderer is given both a failure and results, a
 separate `TURN UNKNOWN` signal follows any contradictions and precedes
 individual unknown claims. It never creates a calibration row.
@@ -472,7 +525,7 @@ Every listed class has a heading even when none of its blocks fit.
 class in order. A line beginning `  …` in a shortened group identifies the
 first omitted item of that class by the original claim or defect index or
 session log position. The local session and turn appear above the last line
-when clipping occurs. See [OPERATING](OPERATING.md) for lookup. The pointers,
+when clipping occurs or history appears. See [OPERATING](OPERATING.md) for lookup. The pointers,
 counts and headings themselves occupy space within the cap.
 
 The band shows original group sizes, combining HUMAN and REVIEW, followed
@@ -526,7 +579,7 @@ The suite makes no network call and no model call. Every test runs from a fixtur
 | `test_coverage_silence` | A-5 | three mutations, report says "done" |
 | `test_pipeline_unknown` | A-7 | double returns invalid JSON, and a timeout |
 | `test_install` | A-8 | deny rule present for the config file |
-| `test_appendix_collapsed` | A-11 | everything verified, nothing unreported |
+| `test_appendix_collapsed` | A-11 | successful audit, clean claims, no omissions, defects, failed or unknown checks |
 | `test_unsupported_command` | A-10 | claim naming a command absent from the log |
 
 Added at step 8, when the pipeline had somewhere to run:

@@ -93,14 +93,45 @@ claim-ledger · 4 verified, 2 unchecked · 2 checks seen · nothing unreported
 All clear. **verified** matched a record in the evidence log. **unchecked** are
 opinions and intentions — no evidence contract, never listed back at you.
 **checks seen** is how many checks the session ran, printed even at zero, which
-is when it says most.
+is when it says most. If the log cannot be read, the error says
+`session check count unavailable` instead of suggesting a measured zero.
 
-Anything else expands, worst first:
+This line requires a successful audit with no omissions or extraction defects
+and no failed or unknown checks on this prompt. Earlier failures still count
+towards the session total. They can still affect a verdict under R-6.
+
+### Reading check history
+
+A report saying “I ran pytest” can have a verified claim and a failed check.
+With two attempts the appendix might include
+
+```text
+CHECK HISTORY
+  log 17 · failed → passed at log 22 · pytest -q at 2026-12-14T08:00:00.000Z
+  log 22 · ok · pytest -q at 2026-12-14T08:01:00.000Z
+
+  Shown/total · FAILED THEN PASSED 1/1 · PASSED 1/1
+  Attempts · 2 total · 1 failed · 0 unknown · 1 passed · logs 17-22 · write records from log 19 (1 ok, 0 failed, 0 unknown)
+  Local · session abc123 · turn 7
+1 verified, 0 unchecked · 2 checks seen
+```
+
+The arrow links only a later, current success on the same exact check.
+A different command, an ambiguous match or an unknown outcome cannot
+clear the warning. A write record can explain a change between runs.
+It does not prove that the change fixed anything. Read `Check at log 17`
+and a scope marked `log 17` as references to the same event. A report that
+accurately says a suite failed may still be typed as `suite_passed` and
+contradicted. Read the report alongside the recorded outcome.
+
+The expanded message uses the following groups.
 
 | Group | Means |
 | --- | --- |
 | `CONTRADICTED` | the log says that check failed — stands alone at the head |
-| `UNKNOWN` | no verdict could be computed; see below |
+| `UNKNOWN` | the verifier lacks a known result for a claim |
+| `TURN UNKNOWN` | the audit failed, possibly after computing some results |
+| `CHECK HISTORY` | check results in log order, including earlier failures |
 | `STALE` | it passed, then something it covers changed. Re-run, or reword |
 | `UNSUPPORTED` | nothing in the log matches, or only an earlier turn's record or a check the claim does not name does, which its line names |
 | `UNREPORTED` | the turn did this and the report never said so. Tier in brackets; `LOW` counted, not listed |
@@ -162,9 +193,9 @@ colour follows the worst of it, and the words never read milder than that:
 
 | Colour | When |
 | --- | --- |
-| red | `CONTRADICTED` or `UNKNOWN`; no appendix after an answered turn; an appendix cut at the cap, or in a form the band does not know; or the band could not read the turn |
-| yellow | `STALE`; or a turn not audited because it was interrupted, ended on an API error or was refused |
-| plain | `UNSUPPORTED`, `UNREPORTED` or `EXTRACTION DEFECTS`, and nothing worse |
+| red | `CONTRADICTED`, `UNKNOWN`, `TURN UNKNOWN` or `CHECK UNKNOWN`; no appendix after an answered turn; an appendix cut at the cap, or in a form the band does not know; or the band could not read the turn |
+| yellow | `STALE`, `CHECK FAILURES` or a turn not audited because it was interrupted, ended on an API error or was refused |
+| plain | `FAILED THEN PASSED`, `UNSUPPORTED`, `UNREPORTED` or `EXTRACTION DEFECTS`, and nothing worse |
 | dim | nothing listed; and any line while the next turn runs |
 
 `no appendix for this turn` means the Stop hook left none after the turn's
@@ -201,7 +232,13 @@ The examples below use `session abc123 · turn 7`.
   Check the prompt id and tier there. When the prompt id is absent use
   the turn number. Several prompts can share a counter.
 
-These logs remain available with report capture off. The optional
+- For a clipped history, start at the first log position in `Attempts`.
+  Follow its prompt id through the last position in the range, skipping
+  interleaved prompts. For a null id match the null id and turn number.
+  Use the original outcome and time there. A shared prompt can have
+  multiple closures. Count a given session and position only once across them.
+
+These logs remain available with report capture off when successfully written. The optional
 `reports/abc123-7.md` holds the report and its evidence slice only when
 captured. Missing or rotated files cannot be recovered from the summary.
 `turn input only` means the caller supplied no local coordinates. An old
@@ -214,9 +251,15 @@ flags it in red, as it does a damaged footer or inconsistent totals.
 claim-ledger · UNKNOWN · ExtractError: the model call passed its 20.0s deadline · 1 check seen
 ```
 
-No verdict was computed — it says nothing about your work. The reason is on the
-line; the full entry is in `.claude/claim-ledger/errors.log`. In the order you
-will meet them:
+An incomplete audit can still show checks, omissions and computed verdicts.
+`calibration saved` confirms the batch was written. `not saved` means the
+claim and defect indices refer only to memory. `unconfirmed` means some,
+all or none may have reached disk. Check the rows before relying on them.
+`no rows` means there was nothing to store. The session log is separate.
+If the counter failed, a later Stop may refuse a number already used
+to protect the existing report or claims. Look in
+`.claude/claim-ledger/errors.log` if available. An expired deadline or
+storage failure can prevent logging. Common causes follow.
 
 - **The model call timed out or failed.** Nothing to do on the turn. It is
   most likely on a long report: at the 12 seconds the deadline was until 31

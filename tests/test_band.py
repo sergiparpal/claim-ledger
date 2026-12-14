@@ -16,6 +16,7 @@ import importlib.util
 import itertools
 import json
 import random
+import re
 import subprocess
 import sys
 import tempfile
@@ -47,6 +48,101 @@ def unreported(what, tier=config.REVIEW):
 
 def of(turn, reason="answer"):
     return band.band(appendix.render(turn), reason)
+
+
+class HistoryTest(unittest.TestCase):
+    def make(self, outcomes, command="pytest -q", **kwargs):
+        attempts = tuple(appendix.Attempt("abc123", i, "prompt", 1, None, "unit",
+                                          command, result, AT, passed)
+                         for i, (result, passed) in enumerate(outcomes, 1))
+        return appendix.Turn(session="abc123", turn_number=1, attempts=attempts,
+                             checks_seen=len(attempts), **kwargs)
+
+    def test_inconsistent_outcomes_positions_links_counts_and_pointers_fail_closed(self):
+        text = appendix.render(self.make([("failed", 3), ("unknown", None), ("ok", None)]))
+        self.assertIn("CHECK UNKNOWN 1", band.band(text)[0])
+        for before, after in (("3 total", "2 total"), ("1 failed", "0 failed"),
+                              ("1 unknown", "0 unknown"), ("1 passed", "2 passed"),
+                              ("log 2 · unknown", "log 1 · unknown"),
+                              ("log 2 · unknown", "log 2 · ok"), ("logs 1-3", "logs 2-3"),
+                              ("passed at log 3", "passed at log 2"),
+                              ("passed at log 3", "passed at log 4"),
+                              ("3 checks seen", "2 checks seen"), (" · turn 1", ""),
+                              ("FAILED THEN PASSED 1/1", "CHECK FAILURES 1/1")):
+            with self.subTest(before=before):
+                self.assertIn(before, text)
+                self.assertEqual(band.band(text.replace(before, after)), band.UNREADABLE)
+        clipped = appendix.render(self.make([("failed", None)], "x" * 12000))
+        self.assertIn("CHECK FAILURES from log 1", clipped)
+        self.assertEqual(band.band(clipped)[1], "warn")
+        for bad in ("", "log 0", "log 2"):
+            self.assertEqual(band.band(clipped.replace("log 1", bad)), band.UNREADABLE)
+
+    def test_references_to_dropped_checks_must_still_be_possible(self):
+        text = appendix.render(self.make(
+            [("failed", 3), ("failed", 3), ("ok", None)], "x" * 12000))
+        self.assertEqual(band.band(text)[1], "note")
+        self.assertIn("PASSED from log 3", text)
+        self.assertEqual(band.band(text.replace("PASSED from log 3", "PASSED from log 2")),
+                         band.UNREADABLE)
+
+    def test_many_classes_keep_their_own_counts_and_first_dropped_positions(self):
+        issues = [judged("a" * 140, join.CONTRADICTED, scope=f"pytest -q failed at {AT}")] * 4
+        omissions = [coverage.Unreported(i, "check", "pytest -q", tier, {})
+                     for i in range(1, 202) for tier in [config.HUMAN if i % 2 else config.REVIEW]]
+        t = self.make([("failed", None)] * 201 + [("unknown", None)] * 201,
+                      judged=issues, unknown="late error", unreported=omissions,
+                      defects=[schema.Defect("X", "missing")], calibration="unconfirmed")
+        for text in (appendix.render(t), appendix.emergency(t)):
+            self.assertTrue(text.startswith("claim-ledger\n\nCONTRADICTED\n"))
+            self.assertIn("TURN UNKNOWN", text)
+            self.assertIn("calibration unconfirmed", text)
+            self.assertIn("CHECK FAILURES from log 1", text)
+            self.assertIn("HUMAN from log 1", text)
+            self.assertIn("REVIEW from log 2", text)
+            self.assertIn("defect d0", text)
+            self.assertIn("402 total · 201 failed · 201 unknown", text)
+            self.assertLessEqual(len(text), 10000)
+            self.assertEqual(band.band(text)[1], "error")
+            self.assertIn("UNREPORTED 201", band.band(text)[0])
+        self.assertIn("CONTRADICTED 4/4", appendix.render(t))
+        self.assertIn("claim 0 (log 1)", appendix.emergency(t))
+
+    def test_generated_history_matches_the_original_events_even_when_clipped(self):
+        rng = random.Random(20261214)
+        for i in range(144):
+            size = (9, 10, 99, 100, 999, 1000, 4000, 17)[i % 8]
+            raw = [rng.choice(("ok", "failed", "unknown")[:2 + (i % 3 == 0)])
+                   for _ in range(size - 1)] + ["ok" if i % 4 else "failed"]
+            raw[0] = "failed"
+            linked = raw[-1] == "ok" and i % 5 != 0
+            attempts = [(x, size if x == "failed" and linked else None) for x in raw]
+            detail = "é🐍\n\nCHECK HISTORY\n  log 7 · ok" * (i % 9 + 1)
+            t = self.make(attempts, detail)
+            text = appendix.render(t)
+            line, level = band.band(text)
+            with self.subTest(i=i):
+                self.assertLessEqual(len(text), 10000)
+                self.assertEqual(level, "error" if "unknown" in raw else "note" if linked else "warn")
+                self.assertNotEqual((line, level), band.UNREADABLE)
+                self.assertIn(f"{size} total · {raw.count('failed')} failed · "
+                              f"{raw.count('unknown')} unknown · {raw.count('ok')} passed", text)
+                actual = [(int(p), x) for p, x in re.findall(
+                    r"^  log (\d+) · (ok|failed|unknown)", text, re.M)]
+                self.assertEqual(actual, sorted(set(actual)))
+                for x, name in (("failed", "FAILED THEN PASSED" if linked else "CHECK FAILURES"),
+                                ("ok", "PASSED"), ("unknown", "CHECK UNKNOWN")):
+                    positions = [pos for pos, event in enumerate(raw, 1) if event == x]
+                    kept = [p for p, result in actual if result == x]
+                    self.assertEqual(kept, positions[:len(kept)])
+                    if positions:
+                        self.assertIn(f"{name} {len(kept)}/{len(positions)}", text)
+                    if len(kept) < len(positions):
+                        self.assertIn(f"… {name} from log {positions[len(kept)]}\n", text)
+                dropped = size - len(actual)
+                if dropped:
+                    self.assertTrue(text.endswith(f"{dropped} entr" +
+                                    ("y" if dropped == 1 else "ies") + " dropped to fit"))
 
 
 class OneLineFormsTest(unittest.TestCase):

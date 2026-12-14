@@ -251,7 +251,9 @@ class FailureTest(TurnTest):
     def test_an_unreadable_log_still_captures_the_report(self):
         self.log.parent.mkdir(parents=True, exist_ok=True)
         self.log.write_bytes(b'{"v": %d}\nnot json\n' % evidence.RECORD_VERSION)
-        self.run_handler()
+        message = self.said(self.run_handler())
+        self.assertIn("session check count unavailable", message)
+        self.assertNotIn("0 checks seen", message)
         text = self.report_file()
         self.assertEqual(self.header(text)["records"], "unreadable")
         self.assertIn("could not be read", self.header(text)["note"])
@@ -301,12 +303,12 @@ class PipelineTest(TurnTest):
         "should I proceed with the git add, commit, and push operations? This will push the "
         "new code to the remote repository.")
 
-    def audit(self, *answers, report=None, payload=None, transport=None):
+    def audit(self, *answers, report=None, payload=None, transport=None, number=1):
         """One turn through turn.audit, with the model call replaced."""
         data = payload or self.payload(last_assistant_message=report or self.CAPTURED)
         double = transport or doubles.Transport(*answers)
         with unittest.mock.patch.object(extract, "https_transport", double):
-            return turn.audit(self.root, data, SESSION, 1,
+            return turn.audit(self.root, data, SESSION, number,
                               json.dumps(data).encode(), NOW, time.monotonic()), double
 
     def answer(self, *items):
@@ -339,6 +341,260 @@ class PipelineTest(TurnTest):
             "turn_number": turn_number, "tool": "Bash", "kind": "other",
             "command": command, "outcome": outcome,
             "ts_end": "2026-09-20T11:30:00.000Z", "tier": tier})
+
+
+class AttemptTest(PipelineTest):
+    def test_inventory_is_by_session_and_position_even_at_identical_times(self):
+        self.capture_off()
+        self.check(outcome="failed")
+        self.check(turn_id="other", outcome="failed")
+        self.check(turn_id=None, outcome="unknown")
+        self.check(command="mypy src", check_id="types", outcome="unknown")
+        first, _ = self.audit(payload=self.payload(last_assistant_message=""))
+        self.assertEqual([x.position for x in first.attempts], [1, 4])
+        self.assertEqual(first.checks_seen, 4)
+        self.assertEqual(calibration.read(self.root), [])
+        with self.assertRaises(AttributeError):
+            first.attempts[0].position = 2
+        self.check(turn_number=2)
+        raw = self.payload(last_assistant_message="")
+        second = turn.audit(self.root, raw, SESSION, 2, json.dumps(raw).encode(),
+                            NOW, time.monotonic())
+        self.assertEqual([(x.session, x.position, x.turn_number, x.turn_id, x.check_id,
+                           x.command, x.outcome, x.ts_end, x.tool_use_id) for x in second.attempts],
+                         [(SESSION, i, n, PROMPT, k, cmd, result, "2026-09-20T10:00:00.000Z", None)
+                          for i, n, k, cmd, result in [(1, 1, "python-suite", "pytest -q", "failed"),
+                                                       (4, 1, "types", "mypy src", "unknown"),
+                                                       (5, 2, "python-suite", "pytest -q", "ok")]])
+        self.assertEqual(len({(x.session, x.position) for x in first.attempts + second.attempts}), 3)
+        self.assertFalse(self.reports.exists())
+        fallback, _ = self.audit(payload=self.payload(prompt_id=None, last_assistant_message=""))
+        self.assertEqual([x.position for x in fallback.attempts], [3])
+        self.check(turn_number=2, turn_id=None)
+        again, _ = self.audit(payload=self.payload(prompt_id=None, last_assistant_message=""))
+        self.assertEqual([x.position for x in again.attempts], [3])
+
+    def test_a_past_failure_alone_does_not_expand_a_clean_turn(self):
+        for i in range(1000):
+            self.check(turn_id=str(i), outcome="failed")
+        self.check()
+        t, _ = self.audit(self.route_answer())
+        self.assertEqual([x.position for x in t.attempts], [1001])
+        self.assertEqual(appendix.render(t),
+                         "claim-ledger · 1 verified, 2 unchecked · 1001 checks seen · nothing unreported")
+
+    def test_two_sessions_keep_separate_log_positions_and_no_evidence_reaches_extraction(self):
+        attempts = []
+        requests = []
+        for s in ("first", "second"):
+            event = dict(tool_name="Bash", tool_input={"command": "mypy src"},
+                         session_id=s, prompt_id=PROMPT, tool_use_id="opaque-token",
+                         hook_event_name="PostToolUseFailure" if s == "first" else "PostToolUse",
+                         tool_response={})
+            record.record_event(json.dumps(event).encode(), str(self.root), NOW)
+            raw = self.payload(session_id=s, last_assistant_message="Done.")
+            double = doubles.Transport(self.answer())
+            with unittest.mock.patch.object(extract, "https_transport", double):
+                result = turn.audit(self.root, raw, s, 1, json.dumps(raw).encode(), NOW, time.monotonic())
+            requests.append(double.requests[0].body)
+            attempts.extend(result.attempts)
+        self.assertEqual(requests[0], requests[1])
+        self.assertEqual(requests[0]["messages"], [{"role": "user", "content": "[1] Done."}])
+        self.assertNotIn("opaque-token", json.dumps(requests))
+        self.assertEqual([(x.session, x.position, x.outcome, x.tool_use_id) for x in attempts],
+                         [("first", 1, "failed", "opaque-token"), ("second", 1, "ok", "opaque-token")])
+
+    def test_bilingual_matrix(self):
+        from tests.test_band import band
+        words = [(None, "Listo.", "Done."), ("command_run", "Ejecuté pytest -q.", "I ran pytest -q."),
+                 ("suite_passed", "pytest -q pasó.", "pytest -q passed."),
+                 ("suite_passed", "pytest -q falló.", "pytest -q failed.")]
+        for history in ("ok", "failed", "unknown", "failed ok", "ok failed", "failed unknown"):
+            seq = history.split()
+            for kind, es, en in words:
+                for text in (es, en):
+                    with self.subTest(history=history, text=text):
+                        case = PipelineTest()
+                        case.setUp()
+                        self.addCleanup(case.doCleanups)
+                        for state in seq:
+                            case.check(outcome=state)
+                        reply = self.answer((1, kind, ["pytest -q"])) if kind else self.answer()
+                        t, _ = case.audit(reply, report=text)
+                        expected = ("UNKNOWN" if seq[-1] == "unknown" else
+                                    "CONTRADICTED" if kind == "suite_passed" and seq[-1] == "failed"
+                                    else "VERIFIED")
+                        self.assertEqual([j.verdict for j in t.judged], [expected] if kind else [])
+                        display = appendix.render(t)
+                        line, level = band.band(display)
+                        self.assertEqual(level, "error" if "unknown" in seq or expected == "CONTRADICTED"
+                                         else "warn" if seq[-1] == "failed"
+                                         else "note" if "failed" in seq else "quiet", line)
+                        if seq == ["ok"]:
+                            self.assertIn("nothing unreported", display)
+                        else:
+                            self.assertIn(f"{seq.count('failed')} failed", display)
+                            self.assertIn(f"{seq.count('unknown')} unknown", display)
+                            self.assertEqual([x.position for x in t.attempts], list(range(1, len(seq)+1)))
+                            self.assertNotIn("nothing unreported", display)
+                        self.assertEqual(len(calibration.read(case.root)), int(bool(kind)))
+
+    def test_shared_scope_is_shown_once_with_no_loss_of_labels_or_indices(self):
+        from tests.test_band import band
+        self.check(outcome="failed")
+        claim = (1, "suite_passed", ["the tests"])
+        t, _ = self.audit(self.answer(claim, (1, "intent", []), claim, (9, "judgment", [])),
+                          report="Everything passed.")
+        text = appendix.render(t)
+        self.assertEqual(text.count("pytest -q failed at"), 1)
+        self.assertIn("Check at log 1 (REVIEW)", text)
+        self.assertIn("CONTRADICTED 2", band.band(text)[0])
+        self.assertIn("1 failed", text)
+        self.assertIn("UNREPORTED 1", band.band(text)[0])
+        rows = calibration.read(self.root)
+        self.assertEqual([r["claim_id"] for r in rows], ["abc123-1-"+i for i in ("0","1","2","d0")])
+        self.assertEqual(rows[0]["scope"], rows[2]["scope"])
+        self.assertIn(rows[2]["scope"], text)
+
+    def test_different_commands_even_with_one_check_id_are_not_recoveries(self):
+        from tests.test_band import band
+        self.check(outcome="failed")
+        self.check(command="mypy src", check_id="types")
+        self.check(command="pytest")
+        self.command("pytest -q | head")
+        self.command("pytest -q && true")
+        t, _ = self.audit(self.answer((1, "suite_passed", ["the tests", "types"])))
+        self.assertEqual([a.position for a in t.attempts], [1, 2, 3])
+        self.assertEqual(band.band(appendix.render(t))[1], "warn")
+        self.assertEqual(t.judged[0].position, 3)
+
+    def test_intermediate_write_and_both_freshness_tests(self):
+        from tests.test_band import band
+        self.check(outcome="failed")
+        self.mutation("src/changed.py")
+        self.check()
+        t, _ = self.audit(self.answer())
+        text = appendix.render(t)
+        self.assertIn("write", text)
+        self.assertIn("log 2", text)
+        self.assertIn("passed at log 3", text)
+        self.assertEqual(band.band(text)[1], "note")
+        (self.root / "src").mkdir()
+        path = self.root / "src" / "changed.py"
+        path.write_text("")
+        os.utime(path, (1800000000, 1800000000))
+        t, _ = self.audit(self.answer(), number=2)
+        self.assertEqual(band.band(appendix.render(t))[1], "warn")
+        self.mutation("src/changed.py", outcome="failed")
+        os.utime(path, (1, 1))
+        t, _ = self.audit(self.answer(), number=3)
+        self.assertEqual(band.band(appendix.render(t))[1], "warn")
+
+    def test_bad_session_or_missing_fields_cannot_make_a_clean_turn(self):
+        self.capture_off()
+        for change in ({"session": "other"}, {"turn_number": None}, {"outcome": None},
+                       {"turn_id": []}, {"ts_end": ""}, {"check_id": None},
+                       {"ts_end": "bad"}, {"tool_use_id": []}):
+            with self.subTest(change=change):
+                self.check(outcome="failed")
+                row = json.loads(self.log.read_text().splitlines()[-1])
+                evidence.append(self.log, {**row, **change})
+                t, _ = self.audit(self.answer())
+                self.assertIn("incomplete", appendix.render(t))
+                self.assertIsNotNone(t.unknown)
+                self.assertEqual(t.attempts, ())
+                self.log.write_bytes(b"")
+
+
+    def test_independent_sequences_and_foreign_later_pass(self):
+        from tests.test_band import band
+        for seq, links, level in (
+                ("failed failed ok", [3, 3, None], "note"),
+                ("failed ok failed", [None] * 3, "warn"),
+                ("unknown ok", [None] * 2, "error"),
+                ("ok unknown", [None] * 2, "error"),
+                ("failed unknown ok", [3, None, None], "error"),
+                ("unknown failed", [None] * 2, "error"),
+                ("failed failed failed", [None] * 3, "warn")):
+            with self.subTest(seq=seq):
+                case = PipelineTest()
+                case.setUp()
+                self.addCleanup(case.doCleanups)
+                for x in seq.split():
+                    case.check(outcome=x)
+                case.check(turn_id="not-ours")
+                t, _ = case.audit(self.answer())
+                self.assertEqual([x.later_pass for x in t.attempts], links)
+                self.assertEqual([x.outcome for x in t.attempts], seq.split())
+                self.assertEqual(band.band(appendix.render(t))[1], level)
+
+    def test_interleaving_and_compounds_from_the_real_recorder(self):
+        from tests.test_band import band
+        for cmd, success in (("pytest -q", False), ("mypy src", False),
+                             ("pytest -q | head", True), ("pytest -q\ntrue", True),
+                             ("pytest -q --lf", True), ("pytest -q", True)):
+            event = dict(tool_name="Bash", tool_input={"command": cmd}, session_id=SESSION,
+                         prompt_id=PROMPT, tool_use_id="opaque",
+                         hook_event_name="PostToolUse" if success else "PostToolUseFailure",
+                         tool_response={})
+            record.record_event(json.dumps(event).encode(), str(self.root), NOW)
+        t, _ = self.audit(self.answer())
+        self.assertEqual([(x.position, x.later_pass) for x in t.attempts],
+                         [(1, 6), (2, None), (6, None)])
+        self.assertEqual(band.band(appendix.render(t))[1], "warn")
+
+    def test_a_recorder_hole_preserves_known_facts_but_cannot_resolve_a_failure(self):
+        self.check(outcome="failed")
+        self.check()
+        record.report_failure(self.root, "record", json.dumps(self.payload()).encode(),
+                              ValueError("lost"), NOW)
+        t, double = self.audit(self.answer())
+        self.assertEqual(double.requests, [])
+        self.assertIn("hole", t.unknown)
+        self.assertIn("CHECK FAILURES 1/1", appendix.render(t))
+        self.assertEqual(calibration.read(self.root), [])
+
+    def test_bad_prompt_or_damaged_baseline_refuses_attribution(self):
+        self.check(outcome="failed", turn_id=None)
+        t, _ = self.audit(self.answer(), payload=self.payload(prompt_id=[]))
+        self.assertIn("invalid prompt", t.unknown)
+        self.assertFalse(t.attempts)
+        record.config_baseline(self.root, SESSION).write_text("")
+        t, _ = self.audit(self.answer(), number=2)
+        self.assertIn("I-8", t.unknown)
+        self.assertFalse(t.attempts)
+
+    def test_an_unrelated_final_success_does_not_change_an_earlier_recovery(self):
+        self.check(outcome="failed")
+        self.check()
+        self.check(command="mypy src", check_id="types")
+        t, _ = self.audit(self.answer())
+        self.assertEqual([x.later_pass for x in t.attempts], [2, None, None])
+
+    def test_two_checks_two_contradictions_and_a_claim_with_no_unique_check(self):
+        from tests.test_band import band
+        self.check(outcome="failed")
+        self.check(command="mypy src", check_id="types", outcome="failed")
+        t, _ = self.audit(self.answer((1, "suite_passed", ["pytest"]),
+                                      (2, "suite_passed", ["types"]),
+                                      (3, "suite_passed", [])))
+        self.assertEqual([(j.verdict, j.position) for j in t.judged],
+                         [("CONTRADICTED", 1), ("CONTRADICTED", 2), ("UNSUPPORTED", None)])
+        text = appendix.render(t)
+        self.assertEqual(text.count(" failed at "), 2)
+        self.assertIn("CONTRADICTED 2 · CHECK FAILURES 2 · UNSUPPORTED 1", band.band(text)[0])
+        self.assertEqual(band.band(text)[1], "error")
+
+    def test_configuration_change_during_extraction_keeps_the_initial_inventory(self):
+        self.check(outcome="failed")
+        def changed(request, timeout):
+            p = self.root / config.CONFIG_FILENAME
+            p.write_text(p.read_text() + "\n")
+            return self.answer((1, "suite_passed", ["pytest"]))
+        t, _ = self.audit(transport=changed)
+        self.assertIn("I-8", t.unknown)
+        self.assertIn("1 failed", appendix.render(t))
+        self.assertEqual(calibration.read(self.root), [])
 
 
 class RouteAnswerTest(PipelineTest):
@@ -514,7 +770,7 @@ class CappedStopTest(PipelineTest):
         self.assertEqual(read, text)
         line, level = band.band(read)
         self.assertEqual(level, "error")
-        self.assertIn("CONTRADICTED 1 · UNREPORTED 103 · EXTRACTION DEFECTS 1", line)
+        self.assertIn("CONTRADICTED 1 · CHECK FAILURES 1 · UNREPORTED 103 · EXTRACTION DEFECTS 1", line)
 
     def test_stop_with_capture(self):
         self.exercise(True)
@@ -627,6 +883,221 @@ class UnknownTurnTest(PipelineTest):
         self.audit(doubles.reply("not json at all"))
         self.assertTrue(self.errors_entries())
         self.assertEqual(self.errors_entries()[-1]["component"], "turn")
+
+
+class LateFailureTest(PipelineTest):
+    """No sleeps. Advance the monotonic clock at the actual stage boundary."""
+
+    def stop(self, reply=None):
+        from tests.test_band import band
+        raw = json.dumps(self.payload(last_assistant_message="The tests pass.")).encode()
+        double = doubles.Transport(reply or self.answer((1, "suite_passed", ["pytest"])))
+        with (unittest.mock.patch.dict(os.environ, CLAUDE_PROJECT_DIR=str(self.root)),
+              unittest.mock.patch.object(extract, "https_transport", double),
+              unittest.mock.patch.object(sys, "stdin", io.TextIOWrapper(io.BytesIO(raw))),
+              unittest.mock.patch.object(sys, "stdout", io.StringIO()) as out):
+            self.assertEqual(turn.main(), 0)
+        self.assertEqual(len(out.getvalue().splitlines()), 1)
+        data = json.loads(out.getvalue())
+        self.assertEqual(list(data), ["systemMessage"])
+        text = data["systemMessage"]
+        self.assertLessEqual(len(text), 10000)
+        self.assertNotEqual(band.band(text), band.UNREADABLE, text)
+        return text, double
+
+    def assertIncomplete(self, text, *, judged=True):
+        from tests.test_band import band
+        self.assertIn("TURN UNKNOWN", text)
+        self.assertIn("1 failed", text)
+        self.assertIn("log 1", text)
+        self.assertEqual(text.startswith("claim-ledger\n\nCONTRADICTED\n"), judged)
+        self.assertEqual(band.band(text)[1], "error")
+
+    def test_injected_errors_preserve_each_completed_stage(self):
+        for module, name, judged, rows in (
+                (turn, "capture", False, 0), (join, "judge", False, 0),
+                (turn.coverage, "unreported", True, 0), (calibration, "rows", True, 0),
+                (calibration, "append", True, 0), (turn, "advance", True, 1),
+                (appendix, "render", True, 1), (turn, "_encode", True, 1)):
+            with self.subTest(stage=name):
+                case = LateFailureTest()
+                case.setUp()
+                self.addCleanup(case.doCleanups)
+                case.check(outcome="failed")
+                with unittest.mock.patch.object(module, name, side_effect=OSError(name)) as fail:
+                    text, _ = case.stop()
+                fail.assert_called_once()
+                self.assertIncomplete(text, judged=judged)
+                self.assertEqual(len(calibration.read(case.root)), rows)
+                self.assertEqual(record.read_turn_counter(case.counter), 1 if name == "advance" else 2)
+                if name == "append":
+                    self.assertIn("calibration unconfirmed", text)
+                elif rows:
+                    self.assertIn("calibration saved", text)
+                else:
+                    self.assertIn("calibration not saved", text)
+
+    def test_schema_failure_preserves_facts_without_guessing_omissions(self):
+        self.check(outcome="failed")
+        text, _ = self.stop(doubles.reply("oops"))
+        self.assertIncomplete(text, judged=False)
+        self.assertNotIn("UNREPORTED", text)
+        self.assertIn("SchemaError", text)
+        self.assertEqual(calibration.read(self.root), [])
+
+    def test_budget_at_each_boundary_skips_all_later_writes(self):
+        for module, name, judged, saved, advanced in (
+                (turn, "capture", False, 0, False),
+                (turn, "_extract", False, 0, False),
+                (join, "judge", True, 0, False),
+                (turn, "_join", True, 0, False),
+                (turn.coverage, "unreported", True, 0, False),
+                (calibration, "rows", True, 0, False),
+                (calibration, "append", True, 1, False),
+                (turn, "advance", True, 1, True),
+                (appendix, "render", True, 1, True),
+                (turn, "_encode", True, 1, True)):
+            for elapsed in (22.999, 23, 23.001):
+                with self.subTest(stage=name, elapsed=elapsed):
+                    case = LateFailureTest()
+                    case.setUp()
+                    self.addCleanup(case.doCleanups)
+                    case.check(outcome="failed")
+                    original = getattr(module, name)
+                    clock = [0]
+
+                    def delayed(*args, **kwargs):
+                        result = original(*args, **kwargs)
+                        clock[0] = elapsed
+                        return result
+
+                    with (unittest.mock.patch.object(module, name, delayed),
+                          unittest.mock.patch.object(time, "monotonic", lambda: clock[0])):
+                        text, double = case.stop()
+                    expired = elapsed >= 23
+                    if expired:
+                        self.assertIncomplete(text, judged=judged)
+                        self.assertIn("budget", text)
+                        if name == "capture":
+                            self.assertEqual(double.requests, [])
+                    else:
+                        self.assertNotIn("TURN UNKNOWN", text)
+                    self.assertEqual(len(calibration.read(case.root)), saved if expired else 1)
+                    self.assertEqual(record.read_turn_counter(case.counter), 1 + (advanced or not expired))
+                    self.assertFalse(case.errors.exists())
+
+    def test_during_persistence_never_starts_another_row_after_expiry(self):
+        self.check(outcome="failed")
+        original = evidence.append
+        clock = [0]
+        def slow(*args):
+            original(*args)
+            clock[0] = 23.5
+
+        with (unittest.mock.patch.object(time, "monotonic", lambda: clock[0]),
+              unittest.mock.patch.object(evidence, "append", slow)):
+            text, _ = self.stop(self.answer((1, "suite_passed", ["pytest"]), (1, "intent", [])))
+        self.assertIncomplete(text)
+        self.assertIn("calibration unconfirmed", text)
+        self.assertEqual([x["claim_id"] for x in calibration.read(self.root)], ["abc123-1-0"])
+        self.assertFalse(self.counter.exists())
+
+    def test_failed_counter_cannot_reuse_ids_or_replace_a_saved_report(self):
+        for capture in (True, False):
+            with self.subTest(capture=capture):
+                case = LateFailureTest()
+                case.setUp()
+                self.addCleanup(case.doCleanups)
+                if not capture:
+                    case.capture_off()
+                case.check(outcome="failed")
+                with unittest.mock.patch.object(turn, "advance", side_effect=OSError) as move:
+                    first, _ = case.stop()
+                move.assert_called_once()
+                self.assertIncomplete(first)
+                saved = case.report_file() if capture else None
+                second, _ = case.stop()
+                self.assertIn("UNKNOWN", second)
+                self.assertEqual(len(calibration.read(case.root)), 1)
+                if capture:
+                    self.assertEqual(case.report_file(), saved)
+                self.assertEqual(record.read_turn_counter(case.counter), 2)
+
+    def test_simultaneous_detail_and_calibration_errors_keep_a_safe_summary(self):
+        self.check(outcome="failed")
+        with (unittest.mock.patch.object(appendix, "_blocks", side_effect=ValueError("detail")),
+              unittest.mock.patch.object(calibration, "append", side_effect=OSError("save"))):
+            text, _ = self.stop()
+        self.assertIncomplete(text)
+        self.assertIn("calibration unconfirmed", text)
+        self.assertIn("dropped to fit", text)
+
+    def test_extraction_timeout_with_simulated_transport(self):
+        self.check(outcome="failed")
+        for number, elapsed in enumerate((19.999, 20, 20.001, 23), 1):
+            with self.subTest(elapsed=elapsed):
+                clock = [0]
+                def transport(request, timeout):
+                    self.assertEqual(timeout, 20)
+                    clock[0] = elapsed
+                    return self.answer()
+                with unittest.mock.patch.object(time, "monotonic", lambda: clock[0]):
+                    t, _ = self.audit(transport=transport, number=number)
+                self.assertEqual(bool(t.unknown), elapsed > 20)
+                self.assertEqual(t.attempts[0].outcome, "failed")
+
+    def test_complete_formatter_failure_still_returns_one_error(self):
+        self.check(outcome="failed")
+        with unittest.mock.patch.object(appendix, "_footer", side_effect=ValueError("broken")):
+            text, _ = self.stop()
+        self.assertIncomplete(text)
+        self.assertIn("CONTRADICTED 0/1", text)
+        self.assertIn("claim 0 (log 1)", text)
+        self.assertIn("calibration saved", text)
+        self.assertIn("session abc123 · turn 1", text)
+        self.assertIn("3 entries dropped to fit", text)
+        self.assertEqual(len(calibration.read(self.root)), 1)
+
+    def test_no_late_rename_and_no_late_error_logging(self):
+        self.check(outcome="failed")
+        original = Path.write_text
+        clock = [0]
+
+        def delayed(*args, **kwargs):
+            result = original(*args, **kwargs)
+            clock[0] = 23
+            return result
+
+        with (unittest.mock.patch.object(Path, "write_text", delayed),
+              unittest.mock.patch.object(time, "monotonic", lambda: clock[0]),
+              unittest.mock.patch.object(os, "replace") as rename):
+            text, _ = self.stop()
+        rename.assert_not_called()
+        self.assertIncomplete(text, judged=False)
+        self.assertFalse(self.errors.exists())
+        self.assertFalse(self.counter.exists())
+        self.assertFalse(list(self.reports.glob("*.md")))
+
+    def test_repeated_fallback_number_after_a_failed_advance_is_ambiguous(self):
+        self.check(outcome="failed", turn_id=None)
+        with unittest.mock.patch.object(turn, "advance", side_effect=OSError):
+            self.stop()
+        t, _ = self.audit(self.answer(), payload=self.payload(prompt_id=None))
+        self.assertIn("already used", t.unknown)
+        self.assertFalse(t.attempts)
+
+    def test_counter_collision_check_handles_chunk_boundaries_and_session_prefixes(self):
+        self.capture_off()
+        self.check(outcome="failed")
+        log = calibration.claims_log(self.root)
+        log.write_bytes(b'{"note":"' + b'x' * (256 * 1024 - 20) + b'"}\n')
+        evidence.append(log, dict(row="claim", session=SESSION + "-1-a", turn_number=1,
+                                  claim_id=SESSION + "-1-a-1-0"))
+        t, _ = self.audit(self.answer((1, "intent", [])))
+        self.assertIsNone(t.unknown)
+        t, _ = self.audit(self.answer())
+        self.assertIn("already used", t.unknown)
+        self.assertEqual(len(calibration.read(self.root)), 3)
 
 
 class BudgetTest(PipelineTest):
