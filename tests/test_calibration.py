@@ -127,5 +127,31 @@ class AnnotationTest(CalibrationTest):
         self.assertEqual(json.dumps(calibration.read(self.root)[0], sort_keys=True), before)
 
 
+class ActionIdentityTest(CalibrationTest):
+    def test_part_indices_leave_v1_claims_defects_and_both_annotations_untouched(self):
+        from tools import compare_actions as exp
+
+        group = [judged("Updated x and y", "file_changed", join.UNSUPPORTED, referents=("x", "y")),
+                 judged("Ran list", "command_run", join.VERIFIED, "list ok at 12:00", 1, ("list",))]
+        rows = self.rows(group, [schema.Defect("sentence 99", "missing")])
+        self.write(*rows)
+        following = rows[1]["claim_id"]
+        calibration.annotate(self.root, following, outcome="false", by="one", now=NOW)
+        before = calibration.read(self.root)
+        parents = [row["claim_id"] for row in rows if row["row"] == "claim"]
+        parts, missing = exp.attach(group[0].claim.span, [group[0].claim], parents[:1],
+                                    [exp.Reading(exp.Role("edit", name)) for name in ("x", "y")])
+        self.assertEqual([(p.claim_id, p.original_index, p.part_index) for p in parts],
+                         [(parents[0], 0, 0), (parents[0], 0, 1)])
+        self.assertFalse(missing)
+        calibration.annotate(self.root, following, outcome="true", by="two", now=NOW)
+        after = calibration.read(self.root)
+        self.assertTrue(all(row["v"] == 1 for row in after))
+        self.assertEqual(after[:-1], before)
+        self.assertEqual(after[2]["claim_id"], "abc123-3-d0")
+        self.assertEqual([row["annotates"] for row in after[-2:]], [following, following])
+        self.assertEqual(following, "abc123-3-1")
+
+
 if __name__ == "__main__":
     unittest.main()

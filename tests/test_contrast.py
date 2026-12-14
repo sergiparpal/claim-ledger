@@ -403,5 +403,33 @@ class RouteRunTest(unittest.TestCase):
         self.assertEqual(contrast._carriers(self.rows), [])
 
 
+class ActionComparisonTest(unittest.TestCase):
+    def test_same_grammar_on_both_sides_with_renamed_objects(self):
+        from tools import action_text, compare_actions as exp
+
+        for a, b in (("x", "y"), ("y", "x"), ("custom.cc", "other.cc")):
+            text = f"Actualicé `{a}` y `{b}`."
+            labels = action_text.interpret(text, (("file_changed", (a, b)),))
+            with exp.project([[{"edit": b}]]) as env:
+                facts = exp.observe(env, "known", [])
+            links = [exp.link(exp.reading(label).role, facts) for label in labels]
+            self.assertEqual([d["chosen"] for d in links], [None, 1])
+
+    def test_mixed_outcome_without_a_change_to_the_table(self):
+        from tools import action_text, compare_actions as exp
+
+        refs = ("pytest -q", "mypy src")
+        trace = [[{"bash": refs[1], "outcome": "failed"}, {"bash": refs[0]}]]
+        with exp.project(trace) as env:
+            facts = exp.observe(env, "known", [])
+        for text, expected in (("`pytest -q` passed and `mypy src` failed.", "supported"),
+                               ("`pytest -q` and `mypy src` passed.", "refuted")):
+            first, second = [exp.reading(i) for i in action_text.interpret(text, (("suite_passed", refs),))]
+            self.assertEqual(exp.link(first.role, facts, first)["chosen"], 2)
+            self.assertEqual(exp.link(second.role, facts)["status"], "supported")
+            self.assertEqual(exp.link(second.role, facts, second)["status"], expected)
+            self.assertEqual(join.VERDICT_TABLE["suite_passed", join.FAILED], join.CONTRADICTED)
+
+
 if __name__ == "__main__":
     unittest.main()

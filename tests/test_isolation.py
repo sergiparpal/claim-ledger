@@ -154,5 +154,45 @@ class IsolationTest(unittest.TestCase):
                                       "transport"})
 
 
+class ActionIsolationTest(unittest.TestCase):
+    def test_interpreter_has_only_text_and_extraction(self):
+        import ast
+        from tools import action_text, compare_actions as exp
+
+        self.assertEqual(list(inspect.signature(action_text.interpret).parameters), ["text", "extracted"])
+        tree = ast.parse(inspect.getsource(action_text))
+        self.assertEqual([n.name for node in ast.walk(tree) if isinstance(node, ast.Import)
+                          for n in node.names], ["re"])
+        self.assertFalse(any(isinstance(node, ast.ImportFrom) for node in ast.walk(tree)))
+        spy = unittest.mock.Mock(return_value=[])
+        text = "I ran `demo`."
+        claim = schema.Claim(text, "command_run", ("demo",), schema.Provenance("private", "m", "u", "p"))
+        exp.annotate(text, [claim], spy)
+        spy.assert_called_once_with(text, (("command_run", ("demo",)),))
+
+    def test_same_text_survives_metadata_swaps_and_only_the_link_changes(self):
+        from tools import action_text, compare_actions as exp
+
+        fixture = exp.freeze()
+        oracle, texts, labels = exp.sheets(fixture, exp.ct.load())
+        example = next(exp.examples([], fixture, texts, labels))
+        meta, trace, state, observations, gold, sides = example
+        seen = []
+        def reader(text, typed):
+            output = action_text.interpret(text, typed)
+            seen.append((text, typed, output))
+            return output
+        a = exp.evaluate(example, oracle, reader)
+        changed = (dict(meta, project="other", session="other", family="other", number=30),
+                   [[{"edit": "src/b.py"}]], state, observations, ["?01", "?0"], sides[::-1])
+        b = exp.evaluate(changed, oracle, reader)
+        self.assertEqual(seen[:2], seen[2:][::-1])
+        self.assertEqual(a["sides"][0]["models"]["auto_full"]["status"], "supported")
+        self.assertEqual(b["sides"][1]["models"]["auto_full"]["status"], "insufficient")
+        self.assertEqual(exp.evaluate(example, oracle, reader), a)
+        changed_text = exp.evaluate((*example[:-1], sides[::-1]), oracle, reader)
+        self.assertEqual(changed_text["facts"], a["facts"])
+
+
 if __name__ == "__main__":
     unittest.main()
