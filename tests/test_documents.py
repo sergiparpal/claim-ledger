@@ -75,6 +75,33 @@ class LabelTest(unittest.TestCase):
                 self.assertIn(cited, declared)
 
 
+class CleanTurnTest(unittest.TestCase):
+    def test_r29_and_a11_agree_on_checks_defects_and_a_successful_audit(self):
+        r29, = re.findall(r"^- \*\*R-29\*\* .*", REQUIREMENTS, re.M)
+        a11, = re.findall(r"^\| A-11 \| .*", REQUIREMENTS, re.M)
+        for text in (r29, a11):
+            for phrase in ("`VERIFIED` or `NOT_CHECKABLE`", "nothing is unreported",
+                           "no extraction defect", "attributable to the current turn",
+                           "failed", "unknown outcome", "audit", "session"):
+                self.assertIn(phrase, text)
+        self.assertIn("without a technical failure", r29)
+        self.assertIn("does not suppress an earlier failed check", r29)
+        self.assertIn("Previous turns' failures do not", r29)
+        self.assertIn("including zero", r29)
+        self.assertIn("audit completed successfully", a11)
+        self.assertIn("one clean line and retains the session check count", a11)
+
+    def test_history_is_documented_with_the_wire_labels_and_priority(self):
+        operating = (REPO / "docs" / "OPERATING.md").read_text(encoding="utf-8")
+        for label in ("CHECK HISTORY", "CHECK UNKNOWN", "CHECK FAILURES",
+                      "FAILED THEN PASSED", "TURN UNKNOWN"):
+            self.assertIn(label, SPEC)
+            self.assertIn(label, operating)
+        self.assertEqual(appendix.ORDER, ("CONTRADICTED", "TURN UNKNOWN", "UNKNOWN",
+                         "CHECK UNKNOWN", "STALE", "CHECK FAILURES", "UNSUPPORTED",
+                         "HUMAN", "REVIEW", "FAILED THEN PASSED", "PASSED", "EXTRACTION DEFECTS"))
+
+
 class BudgetTest(unittest.TestCase):
     def test_the_three_timeouts_are_strictly_ordered(self):
         """R-43, as the shipped configuration and hooks actually set it."""
@@ -84,6 +111,7 @@ class BudgetTest(unittest.TestCase):
         kill = hooks["hooks"]["Stop"][0]["hooks"][0]["timeout"]
         self.assertLess(cfg.extractor.timeout_s, cfg.budget.turn_timeout_s)
         self.assertLess(cfg.budget.turn_timeout_s, kill)
+        self.assertEqual((cfg.extractor.timeout_s, cfg.budget.turn_timeout_s, kill), (20, 23, 28))
 
     def test_the_appendix_cap_is_the_one_the_documents_state(self):
         self.assertIn("10,000 character", SPEC)

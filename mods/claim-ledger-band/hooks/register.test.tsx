@@ -281,3 +281,47 @@ test('a capped contradiction stays red through Open on both surfaces', async ($,
   }
   expect(opened).toEqual(['claim-ledger', 'claim-ledger'])
 })
+
+test('failed, recovered and unknown checks keep their tones and detail through Open', async ($, on) => {
+  const history = [
+    { level: 'warn', color: 'warning', title: 'CHECK FAILURES', result: 'failed' },
+    { level: 'note', color: undefined, title: 'FAILED THEN PASSED', result: 'failed → passed at log 2' },
+    { level: 'error', color: 'error', title: 'CHECK UNKNOWN', result: 'unknown' },
+  ].map(({ level, color, title, result }) => {
+    const recovered = level === 'note'
+    const trailer = '1 verified, 0 unchecked · ' + (recovered ? '2 checks seen' : '1 check seen')
+    const events = [`  log 1 · ${result} · pytest -q at 2026-11-21T10:00:00.000Z`]
+    if (recovered) events.push('  log 2 · ok · pytest -q at 2026-11-21T10:00:01.000Z')
+    const appendix = [
+      'claim-ledger', '', 'CHECK HISTORY', ...events, '',
+      `  Shown/total · ${title} 1/1` + (recovered ? ' · PASSED 1/1' : ''),
+      `  Attempts · ${events.length} total · ${level === 'error' ? '0 failed · 1 unknown' : '1 failed · 0 unknown'} · ${events.length - 1} passed · logs 1-${events.length}`,
+      '  Local · session abc123 · turn 1', trailer,
+    ].join('\n')
+    const band = `claim-ledger · ${title} 1 · ${recovered ? 'PASSED 1 · ' : ''}${trailer}`
+    return { wire: { band, appendix, level }, color }
+  })
+  engine(on, ...history.map(h => h.wire))
+  const opened: string[] = []
+  on('ui.open', (_, e) => {
+    opened.push(e.id)
+    return { value: { isPlaced: true } }
+  })
+  for (const { wire, color } of history) {
+    expect((await $.turn.complete(TURN)).text).toBe(TURN.answer)
+    for (const surface of SURFACES) {
+      const ui = await $.ui.mount({ ...BAND, surface })
+      const line = await ui.find({ type: 'Text', text: /claim-ledger/ })
+      expect(line?.text).toBe(`${wire.band} `)
+      expect(line?.props.color).toBe(color)
+      await ui.press({ key: 'open' })
+      await ui.unmount()
+      const pane = await $.ui.mount({ ...PANE, surface })
+      const texts = await pane.findAll({ type: 'Text' })
+      expect(texts[0]?.props.color).toBe(color)
+      expect(texts.map(t => t.text)).toEqual([wire.band, ' ', ...wire.appendix.split('\n').map(l => l || ' ')])
+      await pane.unmount()
+    }
+  }
+  expect(opened.length).toBe(history.length * SURFACES.length)
+})
