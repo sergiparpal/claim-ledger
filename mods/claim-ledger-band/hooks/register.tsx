@@ -93,6 +93,9 @@ async function readTurn($: EngineInterface, reason: string): Promise<Shown> {
     if (ran.exitCode !== 0) {
       return failed(`band.py exited with ${ran.exitCode}: ${ran.stderr}`)
     }
+    if (ran.isStdoutTruncated) {
+      return failed('band.py output was truncated')
+    }
     return parse(ran.stdout)
   } catch (error) {
     return failed(error instanceof Error ? error.message : String(error))

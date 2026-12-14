@@ -133,7 +133,7 @@ def audit(root: Path, payload: dict, session: str, number: int, raw: bytes,
         return appendix.Turn(checks_seen=checks_seen, unknown=_one_line(error))
 
     return appendix.Turn(judged=judged, unreported=unreported, checks_seen=checks_seen,
-                         defects=extraction.defects)
+                         defects=extraction.defects, session=session, turn_number=number)
 
 
 def _extract(cfg: config.Config, clock: budget.Deadline, report: str) -> schema.Extraction:

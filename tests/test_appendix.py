@@ -158,5 +158,98 @@ class LimitTest(unittest.TestCase):
         self.assertIn("CONTRADICTED", text)
 
 
+def loaded(paths, width, defects, *, seen=0):
+    """The audit's short contradiction, with each source of overflow."""
+    return appendix.Turn(
+        judged=[judged("Check" if paths == 102 else "check", "suite_passed",
+                       join.CONTRADICTED, "pytest -q failed at 10:00")],
+        unreported=[unreported("src/" + "a" * width + str(i) + ".py", position=i+2)
+                    for i in range(paths)],
+        defects=[schema.Defect(f"sentence {i+2}", "the report has 1 sentence")
+                 for i in range(defects)], checks_seen=seen)
+
+
+def boundary(size):
+    def make(n):
+        return appendix.Turn([judged("Check", "suite_passed", join.CONTRADICTED,
+                                     "é" * n)], checks_seen=1)
+    return make(size - len(appendix.render(make(1))) + 1)
+
+
+class RetentionTest(unittest.TestCase):
+    def test_exact_limit_in_characters_and_one_oversize_block(self):
+        for size in (9999, 10000, 10001):
+            with self.subTest(size=size):
+                turn = boundary(size)
+                text = appendix.render(turn)
+                self.assertLessEqual(len(text), 10000)
+                self.assertTrue(text.startswith("claim-ledger\n\nCONTRADICTED\n"))
+                self.assertIn("1 check seen", text)
+                if size <= 10000:
+                    self.assertEqual(len(text), size)
+                    self.assertIn(turn.judged[0].scope, text)
+                    self.assertNotIn("dropped", text)
+                else:
+                    self.assertNotIn("é", text)
+                    self.assertNotIn('"Check"', text)
+                    self.assertIn("CONTRADICTED 0/1", text)
+                    self.assertIn("claim 0 (log 1)", text)
+                    self.assertTrue(text.endswith("1 entry dropped to fit"))
+
+    def test_contradiction_survives_actions_defects_and_both(self):
+        for args in ((100, 90, 0), (0, 0, 300), (56, 90, 120), (102, 76, 0)):
+            with self.subTest(load=args):
+                paths, _, defects = args
+                text = appendix.render(loaded(*args, seen=int(paths == 102)))
+                self.assertLessEqual(len(text), 10000)
+                self.assertTrue(text.startswith("claim-ledger\n\nCONTRADICTED\n"))
+                self.assertIn("  pytest -q failed at 10:00\n", text)
+                shown = text.count(" (REVIEW)\n")
+                issues = text.count(" — the report has 1 sentence\n")
+                if paths:
+                    self.assertIn(f"REVIEW {shown}/{paths}", text)
+                if defects:
+                    self.assertIn(f"EXTRACTION DEFECTS {issues}/{defects}", text)
+                lost = paths + defects - shown - issues
+                self.assertGreater(lost, 1)
+                self.assertTrue(text.endswith(f"{lost} entries dropped to fit"))
+
+    def test_repeated_objects_are_counted_by_occurrence_across_digit_boundaries(self):
+        repeated = judged("repeated", "suite_passed", join.CONTRADICTED, "ñ" * 5500)
+        for lost in (9, 10, 99, 100):
+            with self.subTest(lost=lost):
+                turn = appendix.Turn([repeated] * (lost + 1))
+                text = appendix.render(turn)
+                self.assertEqual(text.count('"repeated"'), 1)
+                self.assertIn("ñ" * 5500, text)
+                self.assertIn(f"CONTRADICTED 1/{lost+1}", text)
+                self.assertTrue(text.endswith(f"{lost} entries dropped to fit"))
+
+    def test_high_tier_precedes_review_and_low_never_counts_as_dropped(self):
+        actions = [unreported("late" * 3000), unreported("private", "LOW"),
+                   unreported("first", "HUMAN"), unreported("second", "HUMAN")]
+        text = appendix.render(appendix.Turn(unreported=actions))
+        self.assertIn("  first (HUMAN)\n  second (HUMAN)", text)
+        self.assertIn("HUMAN 2/2 · REVIEW 0/1", text)
+        self.assertNotIn("late", text)
+        self.assertNotIn("private", text)
+        self.assertTrue(text.endswith("1 LOW-tier action not listed · 1 entry dropped to fit"))
+
+    def test_unknown_does_not_hide_an_already_judged_contradiction(self):
+        item = judged("test", "suite_passed", join.CONTRADICTED, "failed")
+        text = appendix.render(appendix.Turn([item], unknown="advance failed"))
+        self.assertIn("CONTRADICTED", text)
+        self.assertIn("UNKNOWN", text)
+        self.assertIn("advance failed", text)
+        self.assertIn("0 checks seen", text)
+
+    def test_overlong_unknown_keeps_its_counter_and_one_line(self):
+        text = appendix.render(appendix.Turn(unknown="timeout\n" * 3000, checks_seen=22))
+        self.assertLessEqual(len(text), 10000)
+        self.assertIn("UNKNOWN", text)
+        self.assertEqual(len(text.splitlines()), 1)
+        self.assertTrue(text.endswith("22 checks seen"))
+
+
 if __name__ == "__main__":
     unittest.main()

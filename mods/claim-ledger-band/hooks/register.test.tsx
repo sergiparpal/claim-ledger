@@ -62,14 +62,15 @@ const STALE = {
 
 const MISSING = { band: 'claim-ledger · no appendix for this turn', level: 'error', appendix: null }
 
-type Ran = { exitCode: number; stdout: string; stderr: string }
+type Ran = { exitCode: number; stdout: string; stderr: string; isStdoutTruncated?: boolean }
+type Reply = Ran | { band: string; level: string; appendix: string | null }
 
 // Stands for the engine: the session's transcript, band.py answering with
 // `answers` in turn (the last one again once they run out), and the turn's own
 // result. Its hooks go in before the test's first call on `$`, as the kit
 // asks; `answer` changes what band.py prints after that. `runs` holds every
 // argv band.py was run with.
-function engine(on: Parameters<Parameters<typeof test>[1]>[1], ...first: (object | Ran)[]) {
+function engine(on: Parameters<typeof mock.clock>[0], ...first: Reply[]) {
   const runs: (readonly string[])[] = []
   let answers = first
   let since = 0
@@ -77,16 +78,16 @@ function engine(on: Parameters<Parameters<typeof test>[1]>[1], ...first: (object
   on('process.run', (_, e) => {
     runs.push(e.argv)
     since += 1
-    const answer = answers[Math.min(since, answers.length) - 1] ?? {}
-    const ran = 'exitCode' in answer
+    const answer = answers[Math.min(since, answers.length) - 1]
+    const ran = answer && 'exitCode' in answer
       ? answer
-      : { exitCode: 0, stdout: JSON.stringify(answer), stderr: '' }
-    return { value: { ...ran, isStdoutTruncated: false, isStderrTruncated: false } }
+      : { exitCode: 0, stdout: JSON.stringify(answer ?? {}), stderr: '' }
+    return { value: { isStdoutTruncated: false, isStderrTruncated: false, ...ran } }
   })
   on('turn.complete', (_, e) => ({ text: e.answer }))
   return {
     runs,
-    answer: (...next: (object | Ran)[]) => {
+    answer: (...next: Reply[]) => {
       answers = next
       since = 0
     },
@@ -167,6 +168,8 @@ test('an appendix found on the second look is the one shown', async ($, on) => {
 test('a band.py that fails, or prints what it never prints, is said as an error', async ($, on) => {
   const clock = mock.clock(on)
   const failures: [Ran, RegExp][] = [
+    [{ exitCode: 0, stdout: JSON.stringify(STALE), stderr: '', isStdoutTruncated: true },
+      /could not read this turn: .*truncated/],
     [{ exitCode: 1, stdout: '', stderr: 'Traceback (most recent call last):\nPermissionError: [Errno 13] no' },
       /could not read this turn: PermissionError: \[Errno 13\] no $/],
     [{ exitCode: 0, stdout: 'not json', stderr: '' }, /could not read this turn: /],
@@ -236,4 +239,45 @@ test('a one-line appendix is shown once in the pane, and before any turn it says
   const pane = await $.ui.mount({ ...PANE, surface: 'desktop' })
   expect((await pane.findAll({ type: 'Text' })).map(t => t.text)).toEqual([line])
   await pane.unmount()
+})
+
+test('a capped contradiction stays red through Open on both surfaces', async ($, on) => {
+  // The reader's output for one failed check and one oversized HUMAN action.
+  const trailer = '0 verified, 0 unchecked · 1 check seen · 1 entry dropped to fit'
+  const appendix = [
+    'claim-ledger',
+    '',
+    'CONTRADICTED',
+    '  "the tests pass"',
+    '  pytest -q failed at 2026-11-21T10:00:00.000Z',
+    '',
+    'UNREPORTED',
+    '  … HUMAN from log 2',
+    '',
+    '  Shown/total · CONTRADICTED 1/1 · HUMAN 0/1',
+    '  Local · session abc123 · turn 1',
+    trailer,
+  ].join('\n')
+  const band = `claim-ledger · CONTRADICTED 1 · UNREPORTED 1 · ${trailer}`
+  engine(on, { band, level: 'error', appendix })
+  const opened: string[] = []
+  on('ui.open', (_, e) => {
+    opened.push(e.id)
+    return { value: { isPlaced: true } }
+  })
+  expect((await $.turn.complete(TURN)).text).toBe(TURN.answer)
+  for (const surface of SURFACES) {
+    const ui = await $.ui.mount({ ...BAND, surface })
+    const line = await ui.find({ type: 'Text', text: /CONTRADICTED/ })
+    expect(line?.text).toBe(`${band} `)
+    expect(line?.props.color).toBe('error')
+    await ui.press({ key: 'open' })
+    await ui.unmount()
+    const pane = await $.ui.mount({ ...PANE, surface })
+    const texts = await pane.findAll({ type: 'Text' })
+    expect(texts[0]?.props.color).toBe('error')
+    expect(texts.map(t => t.text)).toEqual([band, ' ', ...appendix.split('\n').map(l => l || ' ')])
+    await pane.unmount()
+  }
+  expect(opened).toEqual(['claim-ledger', 'claim-ledger'])
 })

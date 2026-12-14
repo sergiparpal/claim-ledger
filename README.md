@@ -37,6 +37,13 @@ This is phase 1: the ledger records, audits and reports. It never blocks.
   claim-ledger · 4 verified, 2 unchecked · 2 checks seen · nothing unreported
   ```
 
+  On expanded turns, `Shown/total · CONTRADICTED 1/1 · REVIEW 100/102`
+  means the contradiction and 100 of the 102 REVIEW actions are in view.
+  The band still says `CONTRADICTED 1 · UNREPORTED 102` in red. At the
+  10,000 character limit the appendix drops whole blocks and points to
+  [the first omitted records](docs/OPERATING.md#reading-a-shortened-appendix).
+  This works without the band as well.
+
   It reaches you and never the model: teaching the agent which claims get
   caught is the one change that would make the whole thing useless.
 - Every claim, with its verdict, scope and the extractor route that typed it,
@@ -215,7 +222,8 @@ This is phase 1: the ledger records, audits and reports. It never blocks.
   threshold, so v1 stays the observer it is, and the decisions only blocking
   needs wait on a plan for phase 2 ([docs/DECISIONS.md](docs/DECISIONS.md)).
 - Nothing aggregates several claims in one sentence into one verdict. Each
-  claim carries its own, and the appendix lists them separately.
+  claim carries its own. The appendix counts verified and unchecked claims
+  and lists the others by severity within its size limit.
 
 ## Tests
 

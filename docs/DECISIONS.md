@@ -11502,6 +11502,23 @@ corrected among them; and the published file read back to equal the local copy,
 sha256 `2cabd8c34dcc`. It was not seen in claude.ai. The user said to record it
 here: "Sí, regístrala".
 
+### The band needs source counts even when the last line fits — 14 December 2026
+
+One contradiction and 102 REVIEW paths could leave 9,975 characters,
+an intact footer saying one entry was dropped, and a plain band. Only
+the judgment had been removed. Looking for a cut footer could never
+detect that loss. A single oversized judgment could even collapse to
+“nothing unreported”.
+
+The writer now counts before clipping and gives every listed class
+its own budgeted heading, shown and original sizes and, when needed,
+a pointer to its first omitted entry. Keeping a prefix per class makes
+that one pointer useful even when there are thousands of entries.
+The reader checks the accounting independently. The older writer gave
+no indication of which classes were cut, so its clipping notice must
+remain visible as an error. The two components belong together.
+SPEC § Counts and clipping records the format.
+
 ### Individual details and the collapsed line remain open — 14 December 2026
 
 R-29 and A-11 call for one line on clean turns. I-4 and I-5 require
