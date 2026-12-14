@@ -276,6 +276,20 @@ class FreshnessTest(JoinTest):
         self.addCleanup(other.cleanup)
         return Path(other.name).resolve()
 
+    def test_later_mutation_and_mtime_matrix_as_recorded_today(self):
+        """Characterisation only. Whether failed alone should stale a check
+        remains open under R-18 and R-22. A newer mtime suffices on its own."""
+        claim = self.claim("the tests pass", "suite_passed", "pytest")
+        for changed in (False, True):
+            for outcome in (None, "ok", "failed", "unknown"):
+                with self.subTest(changed=changed, outcome=outcome):
+                    self.check()
+                    self.write("src/a.py", mtime="new" if changed else "old")
+                    if outcome:
+                        self.mutation("src/a.py", outcome=outcome)
+                    expected = join.STALE if changed or outcome else join.VERIFIED
+                    self.assertEqual(self.judge_one(claim).verdict, expected)
+
     def test_log_order_alone_makes_it_stale(self):
         self.check()
         self.mutation("src/engine.py")     # nothing of this exists on disk

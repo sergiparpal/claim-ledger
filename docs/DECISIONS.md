@@ -11501,3 +11501,41 @@ and the list of what the page does not check in its last seven items, the two
 corrected among them; and the published file read back to equal the local copy,
 sha256 `2cabd8c34dcc`. It was not seen in claude.ai. The user said to record it
 here: "Sí, regístrala".
+
+### Individual details and the collapsed line remain open — 14 December 2026
+
+R-29 and A-11 call for one line on clean turns. I-4 and I-5 require
+scope and individual judgments. R-20 and A-6 ask for a listing where
+SPEC counts unchecked claims. R-22 and R-24 similarly need a reading
+alongside the LOW count. The current counts and calibration rows stay.
+Whether local lookup satisfies the individual display requirements,
+and any extension to the clean line for operational failures, need
+the user's decision. Clipping grants no exception to those obligations.
+
+### R-17 still differs from the verdict table — 14 December 2026
+
+A failed command can verify execution and a failed write is unsupported
+under SPEC. R-17 calls for contradiction. The same suite type can report
+success or failure. As on 3 December, a change to the table or to the
+meaning of a result waits for the user.
+
+### R-18 and R-22 use different evidence of a write — 14 December 2026
+
+The freshness test sees even a failed mutation record. Coverage excludes
+it. The matrix in FreshnessTest records this behaviour. Whether failure
+alone should stale a check remains open. A later covered mtime suffices
+by itself, and an unknown write retains its current treatment.
+
+### The premise of the R-6 exception remains open — 14 December 2026
+
+The command match in SPEC does not establish that the earlier write
+entered the commit. The user must decide what evidence to require or
+whether to withdraw the exception. Neither the exception nor the rule
+for earlier adverse evidence changes here.
+
+### The historical threshold stays in force — 14 December 2026
+
+A proposed additional minimum of 90% recall within the deadline over
+all requested references per pass would change the acceptance contract.
+It is pending user approval. The historical scoring, threshold and
+decision of 3 December to keep v1 observing all stand.
