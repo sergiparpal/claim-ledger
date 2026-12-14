@@ -114,6 +114,10 @@ This is phase 1: the ledger records, audits and reports. It never blocks.
   For future phase 1 evaluations, each of the three predeclared passes must also achieve at least 90% effective recall
   (Ht/G, timely hits over all checkable references). See
   [offline scoring](docs/OPERATING.md#offline-scoring).
+- [Utility pilot](docs/utility-pilot.md) gives the preregistration and
+  adjudication sheets for comparing decisions with and without the
+  appendix. `python3 -B tools/utility_pilot.py` rehearses the study with
+  fictional readings only. Human utility remains unmeasured.
 - `python3 tools/measure_review.py run|score` measures a review step on the
   answers a corpus run kept: `run` sends each answer of one pass to the route,
   with the report and the answer's claims, and keeps which claims the reply
