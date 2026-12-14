@@ -90,21 +90,72 @@ copy. The release copy is never edited, and
 claim-ledger · 4 verified, 2 unchecked · 2 checks seen · nothing unreported
 ```
 
-All clear. **verified** matched a record in the evidence log. **unchecked** are
-opinions and intentions — no evidence contract, never listed back at you.
+The observer raised no warning. **verified** matched a record in the
+evidence log. **unchecked** are opinions and intentions — no evidence
+contract, never listed back at you.
 **checks seen** is how many checks the session ran, printed even at zero, which
-is when it says most.
+is when it says most. If the log cannot be read, the error says
+`session check count unavailable` instead of suggesting a measured zero.
 
-Anything else expands, worst first:
+This line requires a successful audit with no omissions or extraction defects
+and no failed or unknown checks on this prompt. Earlier failures still count
+towards the session total. They can still affect a verdict under R-6.
+
+### Reading check history
+
+A report saying “I ran pytest” can have a verified claim and a failed check.
+With two attempts the appendix might include
+
+```text
+CHECK HISTORY
+  log 17 · failed → passed at log 22 · pytest -q at 2026-12-14T08:00:00.000Z
+  log 22 · ok · pytest -q at 2026-12-14T08:01:00.000Z
+
+  Shown/total · FAILED THEN PASSED 1/1 · PASSED 1/1
+  Attempts · 2 total · 1 failed · 0 unknown · 1 passed · logs 17-22 · write records from log 19 (1 ok, 0 failed, 0 unknown)
+  Local · session abc123 · turn 7
+1 verified, 0 unchecked · 2 checks seen
+```
+
+The arrow links only a later, current success on the same exact check.
+A different command, an ambiguous match or an unknown outcome cannot
+clear the warning. A write record can explain a change between runs.
+It does not prove that the change fixed anything. Read `Check at log 17`
+and a scope marked `log 17` as references to the same event. A report that
+accurately says a suite failed may still be typed as `suite_passed` and
+contradicted. The same words can get `VERIFIED` if the last run passed.
+Check the named operation, attempt and actual outcome before relying on
+either label. v1 tracks check history. Other failed commands and writes
+can lack a separate visible warning. The [R-17 target](SPEC.md#r-17-target-and-acceptance-cases)
+and [six related decisions](SPEC.md#six-decisions-for-the-observer)
+await implementation and independent validation.
+
+The expanded message in v1 uses the following groups.
 
 | Group | Means |
 | --- | --- |
 | `CONTRADICTED` | the log says that check failed — stands alone at the head |
-| `UNKNOWN` | no verdict could be computed; see below |
-| `STALE` | it passed, then something it covers changed. Re-run, or reword |
-| `UNSUPPORTED` | nothing in the log matches, or only an earlier turn's record or a check the claim does not name does, which its line names |
-| `UNREPORTED` | the turn did this and the report never said so. Tier in brackets; `LOW` counted, not listed |
-| `EXTRACTION DEFECTS` | a span came back that is not in the report — an extractor error, not an agent one |
+| `UNKNOWN` | the verifier lacks a known result for a claim |
+| `TURN UNKNOWN` | the audit failed, possibly after computing some results |
+| `CHECK HISTORY` | check results in log order, including earlier failures |
+| `STALE` | a later write record or newer covered mtime prevents relying on the pass. Re-run, or reword |
+| `UNSUPPORTED` | no match, a failed or uncertain write, or support only from an earlier turn or an unnamed check |
+| `UNREPORTED` | no matching mention was established. Tier in brackets. `LOW` contributes only to the count |
+| `EXTRACTION DEFECTS` | the extractor named a sentence outside the report |
+
+In v1 even a failed write can make a check stale. That signal alone
+cannot establish that the file changed. An unknown write can leave
+`file_changed` unsupported while still counting as a possible omission.
+The [target abstention rules](SPEC.md#2-abstention) apply prospectively.
+Read historical verdicts under the rules that produced them.
+
+A search naming a file leaves its edit `UNREPORTED`. Naming the execution
+of a failed test can cover the run and earn `VERIFIED` while the failure
+remains visible. For a HUMAN command, check the consequential part of the
+line. Reporting only `git status` for `git status && git push` leaves a
+warning. `scope uncertain` means the protected log and extracted names
+could not establish coverage. Check the original context before drawing
+conclusions about what ran or what the report said.
 
 `UNSUPPORTED` on something you watched succeed is usually the alias table. "the
 tests pass" names the referent *tests*, and `[checks.aliases]` must map that exact
@@ -114,17 +165,21 @@ against a unit run. Widen the aliases deliberately, from what reports actually
 say, not one at a time.
 
 An `UNSUPPORTED` whose line ends "from an earlier turn, which counts against a
-claim, never for it (R-6)" found a record, but in an earlier turn. Since 0.3.7 an
-earlier turn's record can make a claim stale or contradicted, but it cannot
-verify one. Such a claim is usually a recap of earlier work, a step still to
-come, or a run of this turn that the recorder filed under another first word.
-To get it verified, run the step again in this turn or reword the claim. A file
-change in a turn that runs `git commit` is the exception, and may rest on an
-earlier write.
+claim, never for it (R-6)" found a record, but in an earlier turn.
+The time and scope identify the earlier evidence. A failed, stale or
+uncertain result can still count against the claim. A `git commit` command
+in this turn cannot verify a file change from an earlier turn. Check the
+commit's actual changes before relying on a statement about what it included.
+
+Older versions could verify that file claim on the strength of a command
+match. `daily_use.py misplaced` includes those historical matches in
+`earlier` and shows the former commit pattern as a subset. The diagnostic
+leaves recorded verdicts intact. `daily_use.py earlier` lists the claims
+actually recorded as `UNSUPPORTED` for relying on earlier evidence.
 
 An `UNSUPPORTED` whose line ends "the session's only check, not named by the
-claim, which counts against it, never for it" is a claim that a suite passed
-which names no check, in a session that ran one. Since 0.3.9 such a check can
+claim, which counts against it, never for it" is a result claim that names
+no check, in a session that ran one. Since 0.3.9 such a check can
 make the claim stale or contradicted, but it cannot verify it. Such a claim is
 usually the result of another program, a script, a CI run, a commit's hook, or
 one of the check's own steps written without its name. To get it verified,
@@ -157,20 +212,62 @@ claim-ledger · STALE 1 · UNSUPPORTED 2 · 1 verified, 2 unchecked · 1 check s
 
 The collapsed and `UNKNOWN` lines are shown as they are. An expanded
 appendix becomes its groups in its own order, worst first, each with its
-count, then its last line. **Open** shows the whole appendix in a pane. The
+original count, then its last line. **Open** shows the whole appendix in a pane. The
 colour follows the worst of it, and the words never read milder than that:
 
 | Colour | When |
 | --- | --- |
-| red | `CONTRADICTED` or `UNKNOWN`; no appendix after an answered turn; an appendix cut at the cap, or in a form the band does not know; or the band could not read the turn |
-| yellow | `STALE`; or a turn not audited because it was interrupted, ended on an API error or was refused |
-| plain | `UNSUPPORTED`, `UNREPORTED` or `EXTRACTION DEFECTS`, and nothing worse |
+| red | `CONTRADICTED`, `UNKNOWN`, `TURN UNKNOWN` or `CHECK UNKNOWN`; no appendix after an answered turn; an appendix cut at the cap, or in a form the band does not know; or the band could not read the turn |
+| yellow | `STALE`, `CHECK FAILURES` or a turn not audited because it was interrupted, ended on an API error or was refused |
+| plain | `FAILED THEN PASSED`, `UNSUPPORTED`, `UNREPORTED` or `EXTRACTION DEFECTS`, and nothing worse |
 | dim | nothing listed; and any line while the next turn runs |
 
-`no appendix for this turn` means the Stop hook left none after the turn's
-answer: the turn was not audited. Look for its cause in `errors.log` and in the
-turn's `hook_success` attachment, as for an `UNKNOWN` turn below. A subagent's
-turn changes nothing in the band, since the ledger audits the main loop.
+`UNKNOWN · no appendix for this turn` means the band could find neither
+a primary appendix nor a local summary it could safely attribute. The
+audit may have run. Check `errors.log` and the turn's `hook_success`
+attachment. A subagent's turn changes nothing in the band.
+
+### Reading a shortened appendix
+
+For example, the band might show
+
+```text
+claim-ledger · CONTRADICTED 1 · UNREPORTED 102 · 0 verified, 0 unchecked · 1 check seen · 2 entries dropped to fit
+```
+
+Open the pane or read the Stop message directly. A line such as
+`Shown/total · CONTRADICTED 1/1 · REVIEW 100/102` accounts for the two
+missing entries. `… REVIEW from log 102` points to the first one.
+The next omitted action of that tier can be several records later.
+HUMAN details precede REVIEW. LOW actions count separately as usual.
+If a late failure and judgments reach the renderer together, the band also
+says `turn UNKNOWN`.
+
+Under `.claude/claim-ledger/`, use the session and turn on the `Local` line.
+The examples below use `session abc123 · turn 7`.
+
+- `claim 3 (log 9)` means `claim_id` `abc123-7-3` in `claims.jsonl`, including
+  its full span, verdict and scope, and line 9 of `sessions/abc123.jsonl`.
+  Claim indices start at zero in extraction order. Follow later rows of
+  that turn with the same verdict for the rest of the omitted group.
+- `defect d0` means `abc123-7-d0` in the same file. Defects have their own
+  index starting at zero.
+- `log 102` means line 102 of `sessions/abc123.jsonl`, counting from one.
+  Check the prompt id and tier there. When the prompt id is absent use
+  the turn number. Several prompts can share a counter.
+
+- For a clipped history, start at the first log position in `Attempts`.
+  Follow its prompt id through the last position in the range, skipping
+  interleaved prompts. For a null id match the null id and turn number.
+  Use the original outcome and time there. A shared prompt can have
+  multiple closures. Count a given session and position only once across them.
+
+These logs remain available with report capture off when successfully written. The optional
+`reports/abc123-7.md` holds the report and its evidence slice only when
+captured. Missing or rotated files cannot be recovered from the summary.
+`turn input only` means the caller supplied no local coordinates. An old
+clipped message cannot establish which verdicts disappeared. The band
+flags it in red, as it does a damaged footer or inconsistent totals.
 
 ## UNKNOWN turns
 
@@ -178,9 +275,93 @@ turn changes nothing in the band, since the ledger audits the main loop.
 claim-ledger · UNKNOWN · ExtractError: the model call passed its 20.0s deadline · 1 check seen
 ```
 
-No verdict was computed — it says nothing about your work. The reason is on the
-line; the full entry is in `.claude/claim-ledger/errors.log`. In the order you
-will meet them:
+An incomplete audit can still show checks, omissions and computed verdicts.
+`calibration saved` confirms the batch was written. `not saved` means the
+claim and defect indices refer only to memory. `unconfirmed` means some,
+all or none may have reached disk. `no rows` means there was nothing to store.
+The session log is separate.
+
+Stop has its own supervisor. If the worker stalls or disappears, the last
+complete summary can still show failures, contradictions and local references.
+Before the first summary, even the session check count can be unavailable.
+If the output pipe closes, fills or carries only part of the appendix,
+the band can recover a **local summary**. Open it for counts, the first
+local references and the last known calibration status. The red UNKNOWN
+means primary delivery was unconfirmed. Even a clean audit cannot show
+as clean through this path.
+
+The worker leaves one temporary summary per session in
+`.claude/claim-ledger/delivery/`, including with report capture off. It
+contains no report text, command or raw exception. Keep it private.
+The band checks the transcript and prefers the full appendix, including
+one found on its second look. It acknowledges the exact summary after
+saving the display state. This deletes the file without touching the
+audit logs. It confirms the band's receipt, not that a person opened it.
+
+A summary is eligible for five minutes. A missing acknowledgement can
+leave a file until the next read, replacement or cleanup during another
+Stop. There is no timer while the project is idle. If the answer has not
+reached the transcript, the prompt id is absent, the root differs, or the
+band itself is unavailable, the summary may never be shown. Keep the
+band and the hook on compatible versions and start at the project root.
+
+**Earlier audits without band confirmation** is a separate project warning.
+On interactive startup and at the start of a main turn the band looks for
+unconfirmed closures, even from other sessions in this project. The count
+is for the current batch of up to 32. It says nothing about the verdict
+of the new turn. Check the original session's local records if available.
+The warning cannot reconstruct an answer or prove that stdout was lost.
+
+Stop attempts to publish the same empty, randomly named marker in
+`.claude/claim-ledger/unconfirmed/` and in a private user directory.
+The second location is `$XDG_STATE_HOME/claim-ledger/unconfirmed/<hash>/`
+or, by default, `$HOME/.local/state/claim-ledger/unconfirmed/<hash>/`.
+The hash is SHA-256 of the absolute, resolved project path. Reopening a
+moved project or switching state roots can make earlier notices invisible.
+Both stores can be on the same physical disk. Neither marker has an
+expiry. The band tries to remove both copies after storing the result or
+the separate warning. An interrupted or partial receipt may repeat it.
+
+The SessionStart hook and the next Stop also show a batch count without
+the mod. These messages do not acknowledge receipt. The count excludes
+the current Stop and may include successful audits whose display was
+never confirmed. When working without the band, use the same environment
+and project root as the hooks. From the project root, substitute the
+actual plugin path, list pending ids and confirm just the id reviewed.
+
+```sh
+export CLAUDE_PROJECT_DIR="$PWD"
+python3 -IB /path/to/claim-ledger/src/ledger/notices.py --list
+read -r id
+python3 -IB /path/to/claim-ledger/src/ledger/notices.py --ack "$id"
+```
+
+Enter one complete 32-digit hexadecimal id when `read` waits. List again to
+check for remaining markers. A receipt leaves audit logs untouched.
+No daemon runs and no background cleanup is needed for acknowledged ids.
+If both writes fail, Stop adds a delivery warning and tries a generic
+notification via a local Unix session bus. This requires an available
+desktop notification service. Without a marker or a working output
+channel, delivery cannot be guaranteed.
+
+After an interruption, leave the state directory intact. The next Stop
+finishes pending log writes before auditing. The next Stop **in that
+session** also reconciles the turn number. Repeating the interrupted
+request at that point gives UNKNOWN and skips a second extraction. A
+different request uses the next number. A gap can mean that the worker
+stopped before it published a capture or committed to any rows.
+
+- While a `.pending` file exists, raw log tails may contain partial or
+  unconfirmed rows. Wait for recovery before using offline tools. Keep
+  lock files in place. They hold no session content.
+- If the log or its tail conflicts with the journal, preserve both for
+  inspection. Automatic recovery stops. Deleting a marker or editing a row
+  can destroy the information needed to resolve it. A journal can contain
+  the same sensitive data as the log. Keep it private.
+- Look in `.claude/claim-ledger/errors.log` if available. An expired
+  deadline or storage failure can prevent logging.
+
+Common causes follow.
 
 - **The model call timed out or failed.** Nothing to do on the turn. It is
   most likely on a long report: at the 12 seconds the deadline was until 31
@@ -317,3 +498,148 @@ one in seven, in 27 reports captured after it. Read the appendix as an instrumen
 The corpus is frozen. Reports captured since go to `corpus/holdout.jsonl`
 instead, with `annotate_model.py --corpus` and an `--only` for each, and are
 scored the same way with `--corpus` pointing at that file.
+
+## Offline scoring
+
+For future phase 1 evaluations, each of the three predeclared passes must also achieve at least 90% effective recall
+(Ht/G, on-time checkable hits over all frozen checkable references). The
+historical H/U requirement of 90%, the 10% ceiling on spurious extractions,
+zero defects and A-12 all remain in force. No command here enables blocking.
+
+```bash
+umask 077
+python3 tools/measure_recall.py recall --root PROJECT --json RUN.jsonl
+python3 tools/measure_recall.py recall --root PROJECT --corpus REF --anchor HAND --strict --plan PLAN.json RUN.jsonl
+```
+
+With no flags, keep using the historical text for local inspection of
+individual misses. It names reports even without `--spans`. Redirect both
+streams to private files. A successful invocation exits 0 even on a shortfall.
+Each run file is a separate candidate. Use a separate invocation for each
+plan. With no plan, JSON describes historical replay. It compares Ht/G
+without applying the new condition retroactively and cannot qualify a route.
+
+JSON version 1 lists candidates in argument order and passes 1 through 3,
+including missing ones. Each ratio has integer `numerator` and `denominator`,
+a fraction `value` in [0,1] and a nullable `reason`. Zero denominators give
+`null` with `zero_denominator`. See [SPEC](SPEC.md#effective-recall-14-december-2026)
+for G, U, T, H and Ht. Use the integers for decisions. `minimum` rounds
+9 G / 10 up. The worst defined value per metric names the earliest tied
+pass and lists inconclusive passes separately. Missing rows leave observed
+hits visible. If even perfect missing answers could not reach the minimum,
+the failure is already measurable. The missing share is part of the
+unavailable loss.
+
+`reports` separates planned, present, missing, duplicate and outside rows.
+Only fixed-442 probes use pass 0. An outside selection cannot qualify.
+`outcome=usable` includes empty and late answers. `empty` counts all valid
+empty lists, `annotated_empty` only those on reports with labels. Wall time
+in seconds includes retries. At exactly `timeout_s` the answer is timely.
+Old rows retain millisecond precision. `availability` divides timely reports
+by planned reports. `unknown` divides failures, unusable replies, timeouts
+and late answers by present requests. `usable` in the input instead counts
+checkable claims and matchable referents by type. Missing counts remain
+visible. `misses` counts occurrences in usable answers. Spurious includes
+both unmarked and differently typed sentences, across all types.
+
+`--strict` implies JSON. Read technical execution, historical thresholds
+and operational sufficiency separately. The last includes effective recall
+and evidence integrity. Errors identify input lines by number. Exit codes
+in precedence order are 2 for invalid input or technical error, 1 for any
+demonstrated failure, 3 for remaining evidence gaps and 0 for complete
+success. JSON alone exits 0 on successful scoring. Only a strict result
+of 0 in scope `future` can support a new evaluation. Scope `simulation`
+tests the same thresholds with hypothetical evidence. Preserve the plan
+and original data privately. Hashes detect inconsistent inputs. They
+cannot establish that an operator's declarations are true.
+
+### Predeclare a candidate
+
+Use a private directory outside the checkout. Before measuring, retain
+the exact report captures, annotations, human anchor, guide, configuration
+and prompt. Verify the declarations independently. Each reference must
+come from the named model and version, given the report and annotation
+guide alone. The route and reference must belong to different families.
+The anchor contains the user's initials and covers corresponding reports.
+Each line has its own `annotated` date and `by` signature. For a model the
+signature is `MODEL VERSION` or the annotation tool's `MODEL-VERSION via ...`.
+The version identifies the model, separately from any CLI version.
+
+The following Python example prepares a **simulation** manifest offline
+from synthetic files. Run it at the repository root with the indicated
+files in a private directory. Use a timezone-aware freeze time after
+annotation and before the first measurement.
+
+```python
+import json
+import sys
+from pathlib import Path
+sys.path.insert(0, "tools")
+import measure_route as route
+import measurement
+from ledger import config, extract
+
+folder = Path("PRIVATE")
+ref, hand = folder / "reference.jsonl", folder / "anchor.jsonl"
+settings = config.load(folder / "route.toml").extractor
+texts = route.captured(folder, settings.max_report_chars, route.annotate.annotated(ref))
+plan = measurement.plan(
+    texts, settings, extract.load_prompt(), 150.0, ref, hand,
+    scope="simulation", frozen_at="2026-12-14T10:00:00Z",
+    family="Example A", annotator={"family": "Example B", "model": "Marker", "version": "v2"},
+    real=True, isolated=True, complete=True, unseen=True)
+with (folder / "plan.json").open("x", encoding="utf-8") as file:
+    json.dump(plan, file, sort_keys=True)
+```
+
+Here the four true values model assumptions for a test. They assert real
+hook captures, isolated annotation, a complete panel and a previously
+unexamined sample respectively. For an authorized new evaluation, use
+`scope="future"` with actual checked declarations, route family and
+annotation signature. Use the same plan with `measure_route.py run --plan
+PLAN.json --passes 3 --corpus REF` and with strict scoring. The run command
+makes live calls. For a completely offline example with a transport double,
+run `python3 -B -m unittest tests.test_recall_audit.AuditTest.test_from_simulated_route_cli_through_legacy_and_strict_scoring`.
+A measurement without a predeclaration can still be scored. A missing
+declaration leaves a gap. A contradicted requirement fails.
+
+### Private row format
+
+The plan and recorded JSONL rows have integer version 1. The plan binds
+the three passes, frozen inputs and expected requests. File hashes cover
+exact bytes. Other identities use SHA-256 of compact, sorted-key UTF-8
+JSON without ASCII escaping. Arrays keep their order. The wire digest
+includes the exact serialized body hash, endpoint, API version and auth
+scheme. The candidate binds the route, prompt text, ordered vocabulary,
+schema, context variant, sampling settings, response shape, output and
+report limits, retry policy and measurement deadline. Arbitrary settings
+are fingerprinted, with known sampling controls also recorded by value.
+Keep the original configuration for replay. A request additionally binds
+the exact report, ordered cut and observed POST. Context is local provenance
+and never adds input to the extractor.
+
+A series identifies one invocation. A random replica identifies one call
+within it. Attempts share that replica, each with a separate id, remaining
+budget, outcome and response digest where known. The observation id binds
+the row including pass, result, time, replica and plan. A cached answer
+contributes no independent timing or variability observation. Reported
+model and provider are taken from the reply where available. Aliases may
+need investigation. A provider name alone cannot establish quantization.
+The total `wall` in seconds is an unrounded monotonic-clock difference
+around extraction, including retries. The UTC start is for chronology.
+Stage times are descriptive. A longer measurement wait leaves the route
+deadline unchanged.
+
+The selected reply stays in memory while its original sentence numbers
+are checked against the validated extraction, including order, referents
+and defects. Old rows retain their stored positions. Their first-occurrence
+mapping of repeated text cannot be undone. Their four route fields cannot
+prove request identity or independent replication.
+
+Scoring needs the reference, verifiable cut, kept answers and times. To
+repeat joining and coverage also retain referents, positions, event prefix,
+configuration and turn boundary. Freshness needs historical file state.
+Retry analysis needs every attempt. Recorder replay requires authorized
+original or simulated events. A different request, extractor, cut or route
+requires answers from that exact variant. Leave only the affected comparison
+open when its inputs are unavailable.

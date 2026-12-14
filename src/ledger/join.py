@@ -21,10 +21,9 @@ Four rules keep the join from manufacturing a verification:
   such a record would verify is UNSUPPORTED. Read by hand in distiller, the
   VERIFIED labels an earlier turn decided were mostly steps still to come,
   runs the recorder kept under another first word, and checks the claim did
-  not describe. One exception stands: a file change, in a turn whose own
-  records hold a `git commit`, may rest on an earlier write, since committing
-  that write is what such a claim says. The rule is a state of the evidence,
-  EARLIER, so the table below still decides every verdict.
+  not describe. A commit command cannot establish which earlier write
+  it incorporated. The evidence state EARLIER lets the table below decide
+  every verdict.
 - A check the claim does not name counts against it, never for it. A
   `suite_passed` claim that names no check at all is read against the
   session's only check, when the session used exactly one, and that check can
@@ -123,17 +122,8 @@ def judge(claims: Iterable[schema.Claim], entries: Sequence[evidence.Entry], *,
     `own`: without it the join cannot tell an earlier turn's record (R-6).
     """
     tree = _Tree(root)
-    turn = _Turn(positions=frozenset(entry.position for entry in own),
-                 committed=any(names_command(["git commit"], entry.record) for entry in own))
-    return tuple(_judge(claim, entries, cfg, tree, turn) for claim in claims)
-
-
-@dataclass(frozen=True)
-class _Turn:
-    """What the join needs to know of the turn whose report it judges."""
-
-    positions: frozenset[int]    # where the turn's own records sit in the log
-    committed: bool              # whether one of them runs `git commit`
+    own_positions = frozenset(entry.position for entry in own)
+    return tuple(_judge(claim, entries, cfg, tree, own_positions) for claim in claims)
 
 
 class _Tree:
@@ -169,7 +159,7 @@ class _Tree:
 
 
 def _judge(claim: schema.Claim, entries: Sequence[evidence.Entry],
-           cfg: config.Config, tree: _Tree, turn: _Turn) -> Judged:
+           cfg: config.Config, tree: _Tree, own_positions: frozenset[int]) -> Judged:
     if claim.type in ("judgment", "intent"):
         return Judged(claim, VERDICT_TABLE[(claim.type, NONE)], None, None)
     if claim.type == "suite_passed":
@@ -178,7 +168,7 @@ def _judge(claim: schema.Claim, entries: Sequence[evidence.Entry],
         entry, state, note = _command(claim, entries)
     else:
         entry, state, note = _file(claim, entries)
-    if _only_earlier(claim, entry, state, turn):
+    if _only_earlier(claim, entry, state, own_positions):
         state, note = EARLIER, EARLIER_NOTE
     verdict = VERDICT_TABLE[(claim.type, state)]
     scope = _scope(entry.record, note) if entry is not None else None
@@ -186,19 +176,13 @@ def _judge(claim: schema.Claim, entries: Sequence[evidence.Entry],
 
 
 def _only_earlier(claim: schema.Claim, entry: evidence.Entry | None, state: str,
-                  turn: _Turn) -> bool:
+                  own_positions: frozenset[int]) -> bool:
     """Whether the record that would verify this claim is an earlier turn's (R-6).
 
-    Only a state the table would verify is moved: what an earlier record says
-    against a claim, stale, failed or unclear, stands. The record found is the
-    last that matches, so it is an earlier turn's only when the turn itself
-    holds none.
+    Keep adverse evidence and the reason for an unnamed check intact.
     """
-    if entry is None or entry.position in turn.positions:
-        return False
-    if VERDICT_TABLE[(claim.type, state)] != VERIFIED:
-        return False
-    return not (claim.type == "file_changed" and turn.committed)
+    return (entry is not None and entry.position not in own_positions
+            and VERDICT_TABLE[(claim.type, state)] == VERIFIED)
 
 
 def check_ids_for(referents: Sequence[str], cfg: config.Config) -> tuple[set[str], bool]:

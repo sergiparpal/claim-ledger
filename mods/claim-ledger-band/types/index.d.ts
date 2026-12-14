@@ -8,12 +8,12 @@ export type Shown = {
   /** The band's one line, as band.py made it. */
   band: string
   level: BandLevel
-  /** The appendix as the Stop hook wrote it; null when the turn left none. */
+  /** The primary appendix or matched local summary. Null if neither is available. */
   appendix: string | null
 }
 
 declare module 'claude-code' {
   interface PluginState {
-    'claim-ledger-band': { shown: Shaped<Shown | null> }
+    'claim-ledger-band': { shown: Shaped<Shown | null>; previous: Shaped<number> }
   }
 }

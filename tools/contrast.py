@@ -274,7 +274,7 @@ def _written(side: dict) -> list[schema.Claim]:
 def _side(sentence: str, claims: Sequence[schema.Claim], entries: list[evidence.Entry],
           own: list[evidence.Entry], cfg: config.Config, root: Path) -> Side:
     judged = join.judge(claims, entries, cfg=cfg, root=root, own=own)
-    unreported = coverage.unreported(own, claims, default_tier=cfg.default_tier)
+    unreported = coverage.unreported(own, claims, default_tier=cfg.default_tier, cfg=cfg)
     return Side(sentence, judged, unreported)
 
 

@@ -110,5 +110,14 @@ class NumberedTest(unittest.TestCase):
         self.assertNotIn('"span"', text)
 
 
+class PlacementTest(unittest.TestCase):
+    def test_whole_repeated_and_crossing_annotations_keep_all_positions(self):
+        text = "Ran it. It passed. Ran it."
+        cut = sentences.split(text)
+        self.assertEqual(sentences.holding("Ran it.", text, cut), {1, 3})
+        self.assertEqual(sentences.holding("passed. Ran", text, cut), {2, 3})
+        self.assertEqual(sentences.holding("missing", text, cut), set())
+
+
 if __name__ == "__main__":
     unittest.main()

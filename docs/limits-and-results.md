@@ -43,6 +43,18 @@ The route is `mimo-v2.6-pro` on `deepinfra/fp8` with `extract-6c`, since 20
 November. The corpus reference is `claude-fable-5-1`'s annotation, anchored by
 reports annotated by hand (A-12).
 
+### Effective recall from 14 December 2026
+
+For future phase 1 evaluations, each of the three predeclared passes must also achieve at least 90% effective recall
+(Ht/G). This adds a condition to those above. On the stored November
+passes, counting only usable answers received within 20 seconds gives
+790, 851 and 714 hits out of 1,019. The third pass found 109 more after
+the deadline. The single December control has 818 historical hits and
+818 references in timely answers, with 665 hits in time. Keep that pass
+separate from the three context passes (778, 766 and 694 in time).
+These are comparisons on previously examined data. They change no past
+decision and give no estimate of verdict accuracy.
+
 ## Limits that remain
 
 The extractor weighs most; the rest are limits of the join, of outside
@@ -182,15 +194,21 @@ dependencies and of scope.
 - **One project.** Real use is distiller, with one user. In
   `semantic-diff-weaver` the ledger would verify no claim that a check passed,
   since the agent runs none there as a plain command (DECISIONS, 8 November).
-- **Decisions left to a plan for phase 2.** Since 3 December 2026 they wait on
-  such a plan rather than on an extractor nearing the threshold
-  (DECISIONS, 3 December). Whether R-17 and SPEC's verdict table disagree on a
-  failed run is still the user's to say: as R-17 reads, a true sentence that a
-  check fails comes back `CONTRADICTED`. Whether the pipeline fails open or
-  closed, and whether a `HUMAN`-tier action is acknowledged per action or per
-  turn, are open (REQUIREMENTS § Open questions). No sample size is declared
-  for the calibration log, which phase 4 needs declared in phase 1; it is to
-  be declared when phase 2 is planned.
+- **R-17, 14 December 2026.** The [approved target](SPEC.md#r-17-target-and-acceptance-cases)
+  separates the accuracy of the report from the operation's outcome.
+  Implementation and independent validation are pending. v1 can still
+  contradict a true failure report, verify a false one on a passing run
+  or use the wrong attempt. F6 remains an isolated, closed experiment.
+- **Observer contract, 14 December 2026.** [Six decisions](SPEC.md#six-decisions-for-the-observer)
+  cover attribution, abstention, later writes, individual detail, failure
+  visibility and calibration. v1 still counts some items without individual
+  display and can omit warnings for ordinary commands and writes. The
+  contract version cannot be inferred from extractor provenance alone.
+- **Future gate, 14 December 2026.** [The principles](DECISIONS.md#principles-for-a-future-gate)
+  include explicit acknowledgement per `HUMAN` action in phase 3. Tier
+  conflicts, fail-open versus fail-closed and any additional quantitative
+  criteria remain open. False blocks still need independent evaluation.
+  The calibration sample size remains undeclared under R-36.
 
 ## Where it did better than planned
 
@@ -221,3 +239,101 @@ dependencies and of scope.
   passes, run read-only against distiller on 30 November 2026. The holdout,
   `semantic-diff-weaver` and other models' figures were taken from DECISIONS,
   not recomputed.
+
+### What one-to-one matching can tell us
+
+The seven stored passes on 81 reports give 788, 849, 821, 816, 859, 856
+and 820 checkable hits with capacity one. The largest B is 913, five
+short of 918. This ceiling assumes fixed prediction counts by report and
+type and free placement within that report. A change of type or count
+changes the ceiling. Historical scoring can reuse a match. Both rules
+measure sentence and type agreement. Neither establishes which object
+or event was mentioned.
+
+## A partial panel for exploring candidates
+
+Use a private POSIX directory outside either repository. These commands
+read saved answers offline. Set `PROJECT` to an authorized copy containing
+the frozen captures. The first command only prints aggregates. Each
+requested file must be new. Store the manifest alongside the lists.
+
+```bash
+umask 077
+work=$(mktemp -d)
+python3 -B tools/select_panel.py select --root "$PROJECT"
+python3 -B tools/select_panel.py select --root "$PROJECT" \
+  --panel "$work/panel" --expanded "$work/expanded" --manifest "$work/design" \
+  --seed 20261214 --cycle 0 --rotate 4 --audit-percent 20
+python3 -B tools/select_panel.py contrast --root "$PROJECT" --manifest "$work/design"
+```
+
+The defaults use `corpus/annotations.jsonl` and the November MiMo r2
+run. To relocate them, give both commands `--corpus` and `--november`.
+The selector requires three complete usable passes, including late
+answers, and the scheduled fixed probes. It checks captures, labels,
+positions and the entire run via the offline scorer. A usable empty
+answer has zero predictions. A missing request or unusable answer stops
+selection. Exit 2 means invalid input or output. Exit 0 means the
+diagnostic ran. The version 1 exploration manifest binds the raw inputs,
+report texts, cuts, design and ordered lists. Permuting valid inputs
+can change file hashes while preserving the ordered selection hash.
+The manifest cannot serve as a phase 1 measurement plan.
+
+For each report form sets of (stored sentence number, checkable type).
+Count additions and removals over all three November pass pairs. Take
+the first 12 by decreasing sum. For each remaining report count every
+reference and prediction occurrence, including duplicates. For each
+checkable type subtract the largest prediction count in any pass from
+the reference count, floor at zero, then sum across types. Take four by
+decreasing deficit. Break each tie by ascending report id alone. Maxima
+may come from different passes. An excess of the same type can conceal
+a miss. Legacy positions on repeated text cannot be recovered or
+authenticated from sentence counts alone.
+
+Only after verifying the freeze does `contrast` read `--control` and
+`--context`. Keep their files distinct even where old route fields match.
+Compare each context with the same control and take per-type maxima over
+all four answers. A reclassification can count twice. Costs sum known
+USD amounts with missing amounts counted separately. Minutes sum call
+walls, excluding pauses. Calls count ordinary requests. Attempts include
+retries. The random comparison draws 10,000 uniform sets of 16 with one
+Python 3.12 generator seeded with 20261213, sorted population and nearest
+rank p95. The other rankings are retrospective controls only.
+
+On the December replay, 64 of 324 requests cost USD 0.1717 of 0.5493 and
+covered 764 of 1,152 changes and 59 of 84 deficit units. Against the
+control the third context lost 14 historical hits on the panel, gained
+18 outside and gained four overall. It lost seven previously found
+occurrences even outside the panel. Eight sessions cross that boundary.
+Agreement on the six anchor reports was 29/29 and 29/31 in reverse.
+Use these results to locate errors. Shared sessions, a reused control
+and previously examined texts preclude a causal or final route decision.
+
+### Freeze before a future screen
+
+Predeclare candidate codes, cycle, seed, counts, discard rule and budget
+before seeing outputs. The example settings above are for rehearsal.
+Draw four uniformly without replacement from the sorted complement
+using `Random("rotate/20261214/0").sample`. Increment the cycle once
+per new batch, allowing reports to recur across batches. Use
+`--rotate 0` for the core alone. Insufficient pools fail. Keep the 16
+first and the additions separate in analysis. Freeze one expanded file
+for the control and every candidate in that batch. In an authorized
+measurement supply `--same-reports FILE --corpus REFERENCE --passes 3`
+together. Verify the intersection equals the intended set. The file's
+pass 1 is a selection convention. The reader takes a set and the planner
+shuffles each pass. The ordinary default is two passes.
+
+With three passes, budget 48 + 6 probes for 16 reports, 60 + 7 for 20,
+or 243 + 26 for 81, **per variant**. Alternate control and candidate in
+randomized time blocks. Budget independent repeats of both, retries
+(up to a second attempt per request) and pauses separately. Freeze the
+whole discarded batch by unique preassigned code. Use
+`select_panel.audit_discards(codes, manifest["design"])` to draw from
+sorted codes with the separate `discards/seed/cycle` stream. Round the
+percentage up to whole candidates, including one for a small nonempty
+batch at 20%. For each drawn discard reserve a fresh full control and
+candidate, 538 requests before retries. Audit reversals and retain
+full independent confirmation for any decision. A perfect subset
+leaves missing rows against the full reference. Reducing the reference
+to 16 also fails A-12. Neither screen certifies a route.

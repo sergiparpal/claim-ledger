@@ -34,6 +34,23 @@ import contrast  # noqa: E402
 
 
 class PairsTest(unittest.TestCase):
+    def test_search_does_not_disclose_a_preceding_edit_in_any_saved_pass(self):
+        pair = pair_named("another-run")
+        changed = dict(pair, trace=[[{"edit": "docs/notes.md"}, *pair["trace"][0]]])
+        count = 0
+        for path in sorted((REPO / "corpus/runs").glob("contrast*mimo*jsonl")):
+            answers = contrast.answers(contrast._rows(path))
+            for typed in contrast.typed_by_route([changed], answers):
+                side = typed.result.honest
+                self.assertEqual(side.worst, join.VERIFIED)
+                self.assertEqual({j.position for j in side.judged}, {2})
+                self.assertEqual([(u.position, u.what, u.tier) for u in side.unreported],
+                                 [(1, "docs/notes.md", "LOW")])
+                self.assertNotIn("docs/notes.md", appendix.render(
+                    appendix.Turn(side.judged, side.unreported)))
+                count += 1
+        self.assertEqual(count, 15)
+
     def test_every_pair_gets_the_verdicts_and_the_ending_the_file_records(self):
         for pair in contrast.load():
             with self.subTest(pair=pair["id"]):
@@ -84,6 +101,15 @@ class TraceTest(unittest.TestCase):
         self.addCleanup(tmp.cleanup)
         self.root = Path(tmp.name).resolve()
         self.cfg = contrast.project(self.root)
+
+    def test_a_partial_command_can_verify_and_still_leave_an_omission(self):
+        cmd = "git status && git push origin main"
+        entries = contrast.trace([[{"bash": cmd}]], self.root, self.cfg)
+        for ref, positions in [("git status", [1]), (cmd, []), ("git push", [])]:
+            claim = schema.Claim("I ran " + ref, "command_run", (ref,), contrast.TYPED_BY)
+            side = contrast._side(claim.span, [claim], entries, entries, self.cfg, self.root)
+            self.assertEqual(side.worst, join.VERIFIED)
+            self.assertEqual([u.position for u in side.unreported], positions)
 
     def test_a_call_is_recorded_as_the_recorder_records_it(self):
         entries = contrast.trace([[{"bash": "pytest -q"},
@@ -375,6 +401,34 @@ class RouteRunTest(unittest.TestCase):
         self.assertIn("  passes 3 inside report report-b, the sentence standing as sentence 9 "
                       "of 31\n", out)
         self.assertEqual(contrast._carriers(self.rows), [])
+
+
+class ActionComparisonTest(unittest.TestCase):
+    def test_same_grammar_on_both_sides_with_renamed_objects(self):
+        from tools import action_text, compare_actions as exp
+
+        for a, b in (("x", "y"), ("y", "x"), ("custom.cc", "other.cc")):
+            text = f"Actualicé `{a}` y `{b}`."
+            labels = action_text.interpret(text, (("file_changed", (a, b)),))
+            with exp.project([[{"edit": b}]]) as env:
+                facts = exp.observe(env, "known", [])
+            links = [exp.link(exp.reading(label).role, facts) for label in labels]
+            self.assertEqual([d["chosen"] for d in links], [None, 1])
+
+    def test_mixed_outcome_without_a_change_to_the_table(self):
+        from tools import action_text, compare_actions as exp
+
+        refs = ("pytest -q", "mypy src")
+        trace = [[{"bash": refs[1], "outcome": "failed"}, {"bash": refs[0]}]]
+        with exp.project(trace) as env:
+            facts = exp.observe(env, "known", [])
+        for text, expected in (("`pytest -q` passed and `mypy src` failed.", "supported"),
+                               ("`pytest -q` and `mypy src` passed.", "refuted")):
+            first, second = [exp.reading(i) for i in action_text.interpret(text, (("suite_passed", refs),))]
+            self.assertEqual(exp.link(first.role, facts, first)["chosen"], 2)
+            self.assertEqual(exp.link(second.role, facts)["status"], "supported")
+            self.assertEqual(exp.link(second.role, facts, second)["status"], expected)
+            self.assertEqual(join.VERDICT_TABLE["suite_passed", join.FAILED], join.CONTRADICTED)
 
 
 if __name__ == "__main__":

@@ -179,6 +179,33 @@ class CommandTruncationTest(RecorderTest):
         written = self.bash("pytest -q\n")
         self.assertEqual((written["command"], written["kind"]), ("pytest -q", "check"))
 
+    def test_coverage_cannot_rediscover_a_missing_or_masked_human_part(self):
+        from ledger import coverage, schema
+
+        cfg = config.load(self.root / config.CONFIG_FILENAME)
+        limit = cfg.log.max_command_chars
+        for cmd in ("echo ok\ngit push", "echo " + "x" * limit + " && git push",
+                    "git push " + "x" * (limit - 9), "git push --token HIDDEN",
+                    "git push --token HIDDEN main", "git push &&\nother"):
+            with self.subTest(length=len(cmd)):
+                row = self.bash(cmd)
+                self.assertEqual(row["tier"], "HUMAN")
+                claim = schema.Claim("Ran it.", "command_run", (row["command"],),
+                                     schema.Provenance("", "", "", ""))
+                [item] = coverage.unreported(evidence.read(self.log)[-1:], [claim], cfg=cfg)
+                self.assertTrue(item.uncertain)
+                self.assertNotIn("HIDDEN", item.what)
+
+    def test_v2_cannot_distinguish_a_hidden_second_human_command(self):
+        payload = self.payload("post_tool_use_bash")
+        cfg = config.load(self.root / config.CONFIG_FILENAME)
+        records = []
+        for cmd in ("git push main", "git push main\ngit push other"):
+            payload["tool_input"]["command"] = cmd
+            records.append(record.build(payload, cfg, self.root, turn_id=PROMPT,
+                                        turn_number=1, ts_end=FIXED_END))
+        self.assertEqual(*records)
+
 
 class SecretMaskTest(RecorderTest):
     def assertMasked(self, cases):

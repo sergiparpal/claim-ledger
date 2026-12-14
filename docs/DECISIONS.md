@@ -11501,3 +11501,344 @@ and the list of what the page does not check in its last seven items, the two
 corrected among them; and the published file read back to equal the local copy,
 sha256 `2cabd8c34dcc`. It was not seen in claude.ai. The user said to record it
 here: "Sí, regístrala".
+
+### The band needs source counts even when the last line fits — 14 December 2026
+
+One contradiction and 102 REVIEW paths could leave 9,975 characters,
+an intact footer saying one entry was dropped, and a plain band. Only
+the judgment had been removed. Looking for a cut footer could never
+detect that loss. A single oversized judgment could even collapse to
+“nothing unreported”.
+
+The writer now counts before clipping and gives every listed class
+its own budgeted heading, shown and original sizes and, when needed,
+a pointer to its first omitted entry. Keeping a prefix per class makes
+that one pointer useful even when there are thousands of entries.
+The reader checks the accounting independently. The older writer gave
+no indication of which classes were cut, so its clipping notice must
+remain visible as an error. The two components belong together.
+SPEC § Counts and clipping records the format.
+
+### Individual details and the collapsed line remain open — 14 December 2026
+
+R-29 and A-11 call for one line on clean turns. I-4 and I-5 require
+scope and individual judgments. R-20 and A-6 ask for a listing where
+SPEC counts unchecked claims. R-22 and R-24 similarly need a reading
+alongside the LOW count. The current counts and calibration rows stay.
+Whether local lookup satisfies the individual display requirements,
+and any extension to the clean line for operational failures, need
+the user's decision. Clipping grants no exception to those obligations.
+
+### R-17 still differs from the verdict table — 14 December 2026
+
+A failed command can verify execution and a failed write is unsupported
+under SPEC. R-17 calls for contradiction. The same suite type can report
+success or failure. As on 3 December, a change to the table or to the
+meaning of a result waits for the user.
+
+### R-18 and R-22 use different evidence of a write — 14 December 2026
+
+The freshness test sees even a failed mutation record. Coverage excludes
+it. The matrix in FreshnessTest records this behaviour. Whether failure
+alone should stale a check remains open. A later covered mtime suffices
+by itself, and an unknown write retains its current treatment.
+
+### The premise of the R-6 exception remains open — 14 December 2026
+
+The command match in SPEC does not establish that the earlier write
+entered the commit. The user must decide what evidence to require or
+whether to withdraw the exception. Neither the exception nor the rule
+for earlier adverse evidence changes here.
+
+### The historical threshold stays in force — 14 December 2026
+
+A proposed additional minimum of 90% recall within the deadline over
+all requested references per pass would change the acceptance contract.
+It is pending user approval. The historical scoring, threshold and
+decision of 3 December to keep v1 observing all stand.
+
+### Keep operational outcomes separate from verdicts — 14 December 2026
+
+The user approved the narrower clean line in R-29 and A-11. Before this
+change a failed run followed by a pass could look identical to two passes.
+Keep the original protected checks before extraction and show their log
+positions once per prompt closure. Count events by session and position.
+Share scope details across judgments and omissions, retaining their labels.
+A chronological history with explicit links avoids inferring intent from
+repetition. Require an exact configured invocation, the final result and
+the existing freshness test to soften a warning. A later unknown never
+earns that reduction. The worst signal sets the band level.
+
+The cap reserves totals and first omitted references. If the audit fails,
+keep reliable results with a technical UNKNOWN and say whether calibration
+was confirmed. Refuse to reuse a saved turn number after a failed advance.
+Writes stay synchronous because a timed-out background writer could
+commit after the caller returned. Deadlines prevent starting more work,
+but a blocked system call still puts R-43 at risk.
+
+Only R-29 and A-11 changed. R-17, freshness versus coverage, individual
+listing under I-4, I-5, R-20 and A-6, LOW, the commit exception and the
+evaluation thresholds retain the decisions above. The observer never
+blocks. No extractor, verdict or persistence format changed.
+
+### Match mentions to the kind of action — 14 December 2026
+
+A search can mention the path it read. Letting that cover a write hid edits
+when the extractor split the search into two referents. Match file claims to
+mutations and execution claims to commands, independently of the verdict and
+the operational outcome. This preserves R-22 and the consequence table.
+A mistyped claim can still produce a false alarm and a flat list of paths
+cannot establish which was the destination of a copy.
+
+### Keep the decisive part of a HUMAN command visible — 14 December 2026
+
+The execution matcher can verify a status query on a line that also contains
+a push. For coverage use the configured HUMAN patterns on each protected
+segment. Permit a specific short name for one segment under the conditions
+in SPEC. Keep a single warning marked `scope uncertain` for ambiguous
+attribution, even beside a check link. A false alarm is possible when a
+report omits an option or the log lost a later line. Neither the global
+outcome nor a pattern match establishes that a particular branch ran.
+Keep the recorded tier, the existing verdict and the original evidence.
+
+### Withdraw the commit exception in R-6 — 14 December 2026
+
+The user approved withdrawal after reviewing the comparison. This
+supersedes the open question above and the exception of 28 November.
+The old command matcher could admit an earlier write on a failed commit,
+a dry run or even a search of the log. A path in the delta of a nearby
+commit still leaves the version of the write and the producing operation
+unproved. With the evidence available, a file claim that only an earlier
+write would verify is UNSUPPORTED. Keep the write's position, timestamp
+and the earlier-turn explanation. A genuine incorporation may lose its
+verification. The verdict says what the evidence can support.
+
+The join needs only the current turn's positions. Leave adverse evidence,
+writes of the current prompt, command execution and freshness as they were.
+Keep the former exception and a proof-based comparison offline in
+`tools/compare_commits.py`. Include historical matches in `earlier` in the
+misplacement diagnostic and count that subset separately. The ledger does
+not identify the exact policy used for each old row. Leave old labels
+intact. No new capture, Git query or intent inference runs in the hooks.
+
+### Accept the qualified HUMAN warning — 14 December 2026
+
+The user accepted F3.2 with `scope uncertain`. Of seven additional
+warnings across 821 closures, three were useful, three inconclusive and
+one a false alarm. In the last case the report had already communicated
+the action and its objects. Suppressing that warning by inferring a
+missing argument or branch would also hide genuine omissions. Keep the
+qualification visible and the observer nonblocking.
+
+### Supervise Stop independently and recover interrupted writes — 14 December 2026
+
+A synchronous write could block the thread responsible for reporting its
+own timeout. The user approved a separate supervisor with the existing
+20, 23 and 28 second limits. It retains a bounded summary of completed
+work and can give up waiting without relying on the worker's cleanup.
+Only the worker touches project files. File locks survive a deferred kill
+until that writer actually exits.
+
+A capture remains useful even when extraction fails. Commit it separately,
+reserve the session number before publication and complete prepared log
+batches from their exact bytes under lock. A lost acknowledgement cannot
+justify appending the whole batch again. Keep the existing JSONL formats
+and refuse a divergent tail. Recovery runs on the next write or Stop.
+The limits of this guarantee, including unavailable stdout and external
+readers, are in SPEC under Supervised Stop and recovery.
+
+### Recover a short local summary when Stop output is lost — 14 December 2026
+
+The user chose a short local summary with explicit receipt. A successful
+write to a pipe cannot tell us whether the reader consumed the result.
+Publish the current counts and references before output, including an
+unconfirmed checkpoint before calibration. Keep raw claims, commands and
+error text out of the temporary file. The primary appendix still wins.
+
+An answer can repeat in the same prompt. Bind the summary to both the
+request and the extent of the transcript that existed at publication.
+Leave UNKNOWN visible if the primary is lost. After updating the display,
+acknowledge the particular generation under the session lock. A late
+receipt must leave a successor intact. The five-minute validity window
+allows the band to retry without retaining an open-ended queue. Expired
+files can remain on an idle disk until the next cleanup opportunity.
+
+### Warn locally after a missed receipt — 14 December 2026
+
+The user approved a project warning on reopening or the next turn and
+asked whether Stop and the band can share a unique closure id. A prompt
+can cover several closures. The available Stop payload does not establish
+the band's turn id. Use the existing random summary nonce for the local
+handoff and keep the transcript checks before attributing any details.
+
+Publish an empty marker before attempting either route. Keep it until
+the band has saved the result or a separate warning. Only the marker
+survives summary expiry. This costs one file per unconfirmed closure and
+can repeat a warning after a lost receipt. It adds no daemon, external
+traffic, model input or time to the declared deadlines.
+
+### Make receipt warnings independent of the band — 14 December 2026
+
+The user authorized private user storage and a SessionStart hook. This
+creates a narrow exception to the project-only rule in R-40. Keep the
+second marker empty, use the same random id and separate projects by a
+digest of their canonical paths. Either store can fail. The two stores
+may share a device and cannot offer atomic deletion across filesystems.
+An interrupted acknowledgement can repeat a count.
+
+Keep the band optional. Surface earlier unconfirmed deliveries on session
+start and at the next Stop. Allow explicit receipts without the band.
+If both writes fail, try a generic local desktop notification within
+the worker budget. No guarantee survives loss of every output and both
+stores. The 20, 23 and 28 second limits remain unchanged.
+
+### Require effective recall on every future pass — 14 December 2026
+
+**14 December 2026.** For future phase 1 evaluations, each of the three predeclared passes must also achieve at least 90% effective recall. Divide the number of checkable reference claims found in usable answers received by the route’s deadline by the total number of checkable reference claims in the frozen corpus. Late or unusable answers and unanswered requests contribute no on-time hits. All existing criteria still apply.
+
+The user approved option A. One timely correct answer among 81 requests
+can give perfect recall on the answers received. Keeping every reference
+in the denominator makes the other 80 visible. A recorded failure costs
+its on-time hits. A missing record also leaves the evidence incomplete.
+Keep the historical series and decisions intact. This is a measurement
+rule only. Phase 1 continues to observe.
+
+### R-17 report fidelity and operational outcome
+
+**14 December 2026. Approved by the user as a requirement only.**
+This closes the design question in “R-17 still differs from the verdict
+table” and supersedes its deferral of 3 December for this question alone.
+Implementation and independent validation are pending. The baseline is the
+local F6 commit `1b342215a9c04440616e96385e58d1e75495dcbc`. v1 remains in
+observation, F6 closed and isolated, F7 deferred.
+
+The previous R-17 read “Evidence whose outcome is `failed` yields
+`CONTRADICTED`, whatever the report says.” That rule would make a truthful
+failure report a reason to block. The v1 table already treats a failed run
+as evidence of execution and a failed write as insufficient evidence of
+change. For checks it can reject “X failed” when X failed and endorse it
+when X passed. A type shared by both statements of outcome cannot decide
+between them. An unconditional reading of R-16 would preserve the second
+error even after fixing the first.
+
+The [approved R-17](REQUIREMENTS.md#requirements--verdicts-and-coverage)
+makes incompatibility with the actual assertion the test for contradiction.
+It separates the operation's outcome from the accuracy of the account.
+The [acceptance matrix](SPEC.md#r-17-target-and-acceptance-cases) states
+what evidence each example needs. In F6, roles alone failed to distinguish
+“X passed and Y failed” from “both passed”. Adding results and attempts
+distinguished all 15 comparable mixed pairs locally. The interpreter also
+endorsed “three times” on one run. These constructed cases explain the
+distinction. They establish neither generalization nor human utility.
+
+**Dependencies for a separate implementation proposal**
+
+* Keep the five types, six verdicts and isolation boundary. The annotation
+  guide is input to A-12. Neither its labels nor extractor recall establish
+  polarity or attribution. Any change to frozen inputs or the table needs
+  explicit approval. Specify how a deterministic join could meet the
+  matrix and how it would abstain when an assertion cannot be represented.
+* Preserve I-4/I-5 and the operational inventory through clipping, recovery
+  and display. Recheck `turn._recoveries`, which uses suite verdicts as a
+  freshness signal for a final `ok` run. A truthful account of failure can
+  never supply that success. Keep coverage and tier matching independent
+  (R-22 to R-27). Individual scope versus counts, R-20/A-6, LOW omissions
+  and the presentation of failures outside check history remain open.
+* R-34 to R-37 require continuity. A v1 claim row has one verdict, scope
+  and position. Preserve original spans, indices, `claim_id`, defect ids,
+  route provenance and later annotation links. Keep v2 evidence and v1
+  calibration readable. Never relabel old verdicts, infer truth from a
+  tool outcome or pool different verdict meanings. Before implementation,
+  decide how to distinguish versions and trace multiple attempts or parts
+  without losing identity. Review downstream readers such as `daily_use.py`.
+  No new storage design or calibration sample size is approved.
+* I-6 to I-10, R-30 to R-33, R-41, A-12 and the rollout thresholds stand.
+  An operational warning alone supplies no contradiction or new blocking
+  condition. Preserve independent `HUMAN` acknowledgement, rewording and
+  escalation rules. Before any gate, review false blocks and false support
+  independently, resolve tier precedence (including LOW), fail-open versus
+  fail-closed and acknowledgement granularity. No phase advance follows.
+
+**Tests describing the old behaviour.** `AttemptTest.test_bilingual_matrix`
+in `tests/test_turn.py` expects both polarities to follow the last result.
+`SeveralReferentsTest` and `UnnamedCheckTest` in `tests/test_join.py`
+characterize support from one match and contradiction on a sole unnamed
+failure. `PairsTest` in `tests/test_contrast.py` pins the historical
+`first-or-last-attempt`, `last-attempt-failed` and `ran-but-failed` cases.
+`ActionComparisonTest` also checks the unchanged production table.
+Keep those baselines intact. Their passing cannot demonstrate the new
+contract. A-2 still applies when the report claims success and the
+corresponding check failed.
+
+This closes the R-17 decision in plan F0.2 and removes only that decision
+from F6.2's prerequisites. Keep [F5.2](utility-pilot.md) field adjudication
+and any [independent confirmation](action-experiment.md#independent-study-template)
+separate. Neither has taken place. Any implementation needs a new, scoped
+authorization with the open choices, affected frozen components, regression
+plan, independent validation protocol and rollback specified in advance.
+
+### Six decisions for the observer
+
+**14 December 2026. Approved by the user for the target contract.**
+This entry closes the six policy questions left after [R-17](#r-17-report-fidelity-and-operational-outcome).
+It supersedes the earlier deferrals about individual presentation and
+R-18/R-22. The [acceptance cases](SPEC.md#six-decisions-for-the-observer)
+still require implementation and independent validation. v1 at `1b34221`
+remains observation-only. F6 stays closed and isolated. F7 stays deferred.
+
+1. **Polarity and attribution (R-15 to R-17).** The unit of verification
+   is the individual assertion. One matching object cannot justify a
+   conjunction. A later pass cannot explain a claim about a first attempt.
+   Preserve supported parts and their parent. The F6 controls motivate
+   these distinctions without selecting an interpreter.
+2. **Abstention (R-11, R-19, R-20).** Separate unclear checkability,
+   insufficient support and an observed unknown outcome. A missing event
+   and a recorded attempt with no known result carry different information.
+   Keep technical failure at turn level and preserve other reliable facts.
+3. **Writes (R-18, R-22).** A failed write may have partial effects.
+   Protect freshness unless absence of effects is proven for the attempt.
+   Uncertainty about freshness cannot establish an unreported mutation.
+   A newer covered mtime remains independently decisive.
+4. **Detail (I-4, I-5, R-20, R-24, R-29, A-6).** The user accepts a
+   compact summary and directly accessible individual detail as one
+   presentation. A raw log alone leaves the reader to reconstruct the
+   judgment. Every claim and scope must actually be available with its
+   verdict, even without the band. The invariant texts stand unchanged.
+5. **Failure visibility (R-29, A-11).** The check inventory misses other
+   operations. A failed ordinary command or write can leave v1 looking
+   clean. Include all recorded failures and unknown outcomes attributable
+   to this turn, even when expected, reported, recovered or at LOW tier.
+   Keep event identity, severity and coverage separate.
+6. **Calibration (R-34 to R-37).** The same extractor can feed different
+   verdict rules. Preserve the contract behind each observation, the
+   original identity and annotation links. Separate replays and comparisons
+   by contract. Storage format, sample size and statistical methods remain
+   undecided.
+
+**Regression boundaries.** The current `FreshnessTest` matrix exercises
+the conservative case without proof of no effect. The failed-write case
+in `tests/test_coverage.py` checks omission handling only. Its name cannot
+prove that a failed write was harmless. The v1 count and clipping tests
+cannot establish access to individual detail. The documentary checks of
+R-29 and A-11 alone cannot establish visibility for every operation.
+Preserve these baselines and the earlier R-17 characterizations.
+
+### Principles for a future gate
+
+**14 December 2026. Principles approved, activation deferred.** The
+decision to block must be independent of display severity. Reporting a
+failure accurately must remain possible without a block for that fact.
+`VERIFIED`, `NOT_CHECKABLE` and `UNSUPPORTED` supply no claim-level
+trigger. Keep the existing phase 2 candidates (`CONTRADICTED`, `UNKNOWN`)
+and phase 3 candidates (`STALE`, unacknowledged `HUMAN` actions).
+Rewording resolves the claim under I-6. Retain the escalation bound in
+A-9. A distinct explicit acknowledgement per `HUMAN` action prevents one
+turn-wide acknowledgement from clearing unrelated actions. A delivery
+receipt for an appendix cannot serve as that acknowledgement.
+
+Before any activation, evaluate false blocks independently, including
+true failure reports, retries and audit errors. Tier conflicts, the
+response to an absent or broken gate and any additional quantitative
+criteria need separate decisions. The rollout thresholds, R-36 and the
+user's configuration stand. This entry authorizes no code, gate trial,
+field study, change of route or deployment.

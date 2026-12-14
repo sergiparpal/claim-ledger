@@ -57,7 +57,7 @@ if __name__ == "__main__" and not __package__:
     # not let sibling modules in src/ledger/ shadow anything.
     sys.path[0] = str(Path(__file__).resolve().parents[1])
 
-from ledger import config, evidence, install  # noqa: E402
+from ledger import config, evidence, install, transaction  # noqa: E402
 
 #: What this component calls itself in errors.log. The turn handler reads it
 #: back: a lost record is the session's problem, a failed audit is the turn's.
@@ -191,7 +191,17 @@ def turn_ids(payload: dict, root: Path) -> tuple[str | None, int]:
     """The harness's prompt id, which may be absent, and the session's turn number."""
     prompt_id = payload.get("prompt_id")
     turn_id = prompt_id if isinstance(prompt_id, str) and prompt_id else None
-    return turn_id, read_turn_counter(turn_counter(root, payload.get("session_id")))
+    counter = turn_counter(root, payload.get("session_id"))
+    # Stop can be killed before the physical advance. Never assign its
+    # reserved number to events of the next prompt, even without a prompt id.
+    reserved = transaction.reservation(counter)
+    number = read_turn_counter(counter)
+    if reserved:
+        previous, _ = reserved
+        if number not in (previous, previous + 1):
+            raise RecordError("turn reservation conflicts with counter")
+        number = previous + 1
+    return turn_id, number
 
 
 def turn_counter(root: Path, session: object) -> Path:
@@ -204,7 +214,7 @@ def config_baseline(root: Path, session: object) -> Path:
     return evidence.session_log(root, session).with_suffix(".confighash")
 
 
-def seed_config_baseline(root: Path, session: object, digest: str) -> None:
+def seed_config_baseline(root: Path, session: object, digest: str, *, clock=None) -> None:
     """Record the config hash for this session, once. The first hook wins.
 
     I-8 says "when the session opens", and the earliest the ledger exists in a
@@ -212,19 +222,13 @@ def seed_config_baseline(root: Path, session: object, digest: str) -> None:
     before the ledger has run once is not detectable by anything on this side,
     and saying so is better than implying a window that does not exist.
 
-    O_EXCL rather than a read-then-write: concurrent recorders race for this,
-    and the create either wins or finds the answer already there.
+    Publish the first complete hash atomically, even if Stop is interrupted.
     """
     path = config_baseline(root, session)
-    path.parent.mkdir(parents=True, exist_ok=True)
-    try:
-        fd = os.open(path, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o644)
-    except FileExistsError:
-        return
-    try:
-        os.write(fd, (digest + "\n").encode("ascii"))
-    finally:
-        os.close(fd)
+    if not path.exists():
+        with transaction.exclusive(path, wait=True):
+            if not path.exists():
+                transaction.replace(path, (digest + "\n").encode("ascii"), clock)
 
 
 def read_config_baseline(root: Path, session: object) -> str | None:
@@ -463,7 +467,7 @@ def refuse(root: Path, state: str) -> None:
 
 
 def report_failure(root: Path, component: str, raw: bytes, error: BaseException,
-                   now: datetime) -> None:
+                   now: datetime, *, clock=None) -> None:
     """Append one JSON line to errors.log. Never raises."""
     try:
         payload = json.loads(raw)
@@ -474,7 +478,10 @@ def report_failure(root: Path, component: str, raw: bytes, error: BaseException,
     turn_id = payload.get("prompt_id")
     turn_number = None
     try:
-        _, turn_number = turn_ids(payload, root)
+        if component == "turn":
+            turn_number = read_turn_counter(turn_counter(root, payload.get("session_id")))
+        else:
+            _, turn_number = turn_ids(payload, root)
     except Exception:
         pass
     entry = {"ts": iso(now), "component": component,
@@ -485,14 +492,8 @@ def report_failure(root: Path, component: str, raw: bytes, error: BaseException,
              "error": _cut(f"{type(error).__name__}: {error}", _MAX_ERROR_CHARS)}
     line = (json.dumps(entry, ensure_ascii=True, default=str) + "\n").encode("ascii")
     try:
-        path = root / ERRORS_LOG
-        path.parent.mkdir(parents=True, exist_ok=True)
-        fd = os.open(path, os.O_WRONLY | os.O_APPEND | os.O_CREAT, 0o644)
-        try:
-            os.write(fd, line)
-        finally:
-            os.close(fd)
-    except OSError as failure:
+        transaction.append(root / ERRORS_LOG, [line], clock)
+    except (OSError, ValueError) as failure:
         # Last resort: errors.log itself cannot be written.
         sys.stderr.write(f"claim-ledger recorder: {entry['error']} "
                          f"(errors.log not writable: {failure})\n")

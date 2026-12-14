@@ -75,6 +75,33 @@ class LabelTest(unittest.TestCase):
                 self.assertIn(cited, declared)
 
 
+class CleanTurnTest(unittest.TestCase):
+    def test_r29_and_a11_agree_on_checks_defects_and_a_successful_audit(self):
+        r29, = re.findall(r"^- \*\*R-29\*\* .*", REQUIREMENTS, re.M)
+        a11, = re.findall(r"^\| A-11 \| .*", REQUIREMENTS, re.M)
+        for text in (r29, a11):
+            for phrase in ("`VERIFIED` or `NOT_CHECKABLE`", "nothing is unreported",
+                           "no extraction defect", "attributable to the current turn",
+                           "failed", "unknown outcome", "audit", "session"):
+                self.assertIn(phrase, text)
+        self.assertIn("without a technical failure", r29)
+        self.assertIn("does not suppress an earlier failed check", r29)
+        self.assertIn("Previous turns' failures do not", r29)
+        self.assertIn("including zero", r29)
+        self.assertIn("audit completed successfully", a11)
+        self.assertIn("one clean line and retains the session check count", a11)
+
+    def test_history_is_documented_with_the_wire_labels_and_priority(self):
+        operating = (REPO / "docs" / "OPERATING.md").read_text(encoding="utf-8")
+        for label in ("CHECK HISTORY", "CHECK UNKNOWN", "CHECK FAILURES",
+                      "FAILED THEN PASSED", "TURN UNKNOWN"):
+            self.assertIn(label, SPEC)
+            self.assertIn(label, operating)
+        self.assertEqual(appendix.ORDER, ("CONTRADICTED", "TURN UNKNOWN", "UNKNOWN",
+                         "CHECK UNKNOWN", "STALE", "CHECK FAILURES", "UNSUPPORTED",
+                         "HUMAN", "REVIEW", "FAILED THEN PASSED", "PASSED", "EXTRACTION DEFECTS"))
+
+
 class BudgetTest(unittest.TestCase):
     def test_the_three_timeouts_are_strictly_ordered(self):
         """R-43, as the shipped configuration and hooks actually set it."""
@@ -84,10 +111,41 @@ class BudgetTest(unittest.TestCase):
         kill = hooks["hooks"]["Stop"][0]["hooks"][0]["timeout"]
         self.assertLess(cfg.extractor.timeout_s, cfg.budget.turn_timeout_s)
         self.assertLess(cfg.budget.turn_timeout_s, kill)
+        self.assertEqual((cfg.extractor.timeout_s, cfg.budget.turn_timeout_s, kill), (20, 23, 28))
 
     def test_the_appendix_cap_is_the_one_the_documents_state(self):
         self.assertIn("10,000 character", SPEC)
         self.assertEqual(appendix.LIMIT, 10_000)
+        self.assertEqual(appendix.SPAN_LIMIT, 120)
+        self.assertIn(f"{appendix.SPAN_LIMIT} characters", SPEC)
+        self.assertEqual(appendix.LISTED, appendix.SEVERITY[:4])
+
+
+class CoverageWordsTest(unittest.TestCase):
+    def test_scope_warning_is_explained_where_the_reader_sees_it(self):
+        for path in ("README.md", "docs/OPERATING.md", "docs/SPEC.md"):
+            with self.subTest(path=path):
+                text = (REPO / path).read_text(encoding="utf-8")
+                self.assertIn("`scope uncertain`", text)
+                self.assertIn("git status && git push", text)
+        coverage = SPEC.split("**Coverage.**", 1)[1].split("\n## ", 1)[0]
+        for kind in ("file_changed", "command_run", "suite_passed"):
+            self.assertIn(f"`{kind}`", coverage)
+
+
+class EffectiveRecallTest(unittest.TestCase):
+    def test_future_passes_keep_both_recall_requirements(self):
+        declared = REQUIREMENTS.split("## Rollout phases")[1].split("## Open questions")[0]
+        rule, = re.findall(r"^\*\*14 December 2026\.\*\* For future .*", declared, re.M)
+        self.assertIn(rule, (REPO / "docs/DECISIONS.md").read_text(encoding="utf-8"))
+        self.assertIn("All existing criteria still apply.", rule)
+        self.assertIn("0.90 or better", declared)
+        for file in ("README.md", "docs/SPEC.md", "docs/OPERATING.md",
+                     "docs/limits-and-results.md"):
+            text = (REPO / file).read_text(encoding="utf-8")
+            self.assertIn("each of the three predeclared passes must also achieve "
+                          "at least 90% effective recall", text)
+            self.assertIn("Ht/G", text)
 
 
 if __name__ == "__main__":
