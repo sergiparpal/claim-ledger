@@ -723,6 +723,41 @@ A route whose answers vary from call to call has a different recall on every pas
 
 How they are counted, as `tools/measure_recall.py` scores the answers that `tools/measure_route.py run --corpus` keeps: an extracted claim is spurious when no annotated claim of its type lies in its sentence, and the share is of everything extracted, every type counted, so a sentence typed otherwise is a miss and a spurious claim at once. Recall and the spurious share are taken over every answer a pass got, a late one included, and a turn counts as `UNKNOWN` as the hook would have had it, with no answer or with one after the route's own deadline. A claim in a turn that got no answer is not a miss: its turn is in the `UNKNOWN` share. The annotator's agreement with the anchor is counted the same way in both directions, as the share of the person's checkable claims the annotator found and the share of the annotator's the person made.
 
+### Effective recall, 14 December 2026
+
+For future phase 1 evaluations, each of the three predeclared passes must also achieve at least 90% effective recall
+(Ht/G). H counts historical checkable hits in usable answers, including
+late ones. Ht counts those received by the route deadline. G counts every
+checkable reference occurrence in the frozen corpus, U those in usable
+answers and T those in timely usable answers. A valid empty list is usable.
+An unanswered request leaves G intact. A missing row also leaves a gap in
+the evidence. The three losses G − U, U − T and T − Ht sum to G − Ht.
+T/G measures availability weighted by references and Ht/T measures
+agreement on timely answers. Neither enters the decision.
+
+Each pass still needs H/U of at least 90%, at most 10% spurious among all
+five types and zero defects. Compare integers before rounding, with positive
+denominators. Report each metric's worst pass separately. A-12 still applies.
+See [offline scoring](OPERATING.md#offline-scoring) for the versioned format
+and the distinction between historical replay, simulation and new evidence.
+
+### One-to-one diagnostic
+
+For each report and type, connect each reference occurrence to every
+prediction whose sentence set intersects its own. Use `sentences.holding`
+for reference spans, including repeats and spans crossing sentence cuts.
+Augment to maximum cardinality with unit capacity on both sides.
+`one_to_one` gives checkable matches M and timely matches Mt, unmatched
+predictions over all five types and the increase over historical spurious
+counts. Count multi-sentence references and legacy predictions pointing
+at repeated text separately. Only cardinalities are published, so tied
+optima imply no choice of object or event.
+
+With type and volume fixed, B sums the lesser of the checkable reference
+and prediction counts per report and type in usable answers. Bt restricts
+that sum to timely answers. Mt cannot exceed Bt, which cannot exceed
+either T or B. These are diagnostic bounds only.
+
 ## Test plan
 
 The suite makes no network call and no model call. Every test runs from a fixture session: an evidence log plus a report text, both plain files.

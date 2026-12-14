@@ -43,6 +43,18 @@ The route is `mimo-v2.6-pro` on `deepinfra/fp8` with `extract-6c`, since 20
 November. The corpus reference is `claude-fable-5-1`'s annotation, anchored by
 reports annotated by hand (A-12).
 
+### Effective recall from 14 December 2026
+
+For future phase 1 evaluations, each of the three predeclared passes must also achieve at least 90% effective recall
+(Ht/G). This adds a condition to those above. On the stored November
+passes, counting only usable answers received within 20 seconds gives
+790, 851 and 714 hits out of 1,019. The third pass found 109 more after
+the deadline. The single December control has 818 historical hits and
+818 references in timely answers, with 665 hits in time. Keep that pass
+separate from the three context passes (778, 766 and 694 in time).
+These are comparisons on previously examined data. They change no past
+decision and give no estimate of verdict accuracy.
+
 ## Limits that remain
 
 The extractor weighs most; the rest are limits of the join, of outside
@@ -221,3 +233,13 @@ dependencies and of scope.
   passes, run read-only against distiller on 30 November 2026. The holdout,
   `semantic-diff-weaver` and other models' figures were taken from DECISIONS,
   not recomputed.
+
+### What one-to-one matching can tell us
+
+The seven stored passes on 81 reports give 788, 849, 821, 816, 859, 856
+and 820 checkable hits with capacity one. The largest B is 913, five
+short of 918. This ceiling assumes fixed prediction counts by report and
+type and free placement within that report. A change of type or count
+changes the ceiling. Historical scoring can reuse a match. Both rules
+measure sentence and type agreement. Neither establishes which object
+or event was mentioned.

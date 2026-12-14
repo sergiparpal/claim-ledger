@@ -486,3 +486,148 @@ one in seven, in 27 reports captured after it. Read the appendix as an instrumen
 The corpus is frozen. Reports captured since go to `corpus/holdout.jsonl`
 instead, with `annotate_model.py --corpus` and an `--only` for each, and are
 scored the same way with `--corpus` pointing at that file.
+
+## Offline scoring
+
+For future phase 1 evaluations, each of the three predeclared passes must also achieve at least 90% effective recall
+(Ht/G, on-time checkable hits over all frozen checkable references). The
+historical H/U requirement of 90%, the 10% ceiling on spurious extractions,
+zero defects and A-12 all remain in force. No command here enables blocking.
+
+```bash
+umask 077
+python3 tools/measure_recall.py recall --root PROJECT --json RUN.jsonl
+python3 tools/measure_recall.py recall --root PROJECT --corpus REF --anchor HAND --strict --plan PLAN.json RUN.jsonl
+```
+
+With no flags, keep using the historical text for local inspection of
+individual misses. It names reports even without `--spans`. Redirect both
+streams to private files. A successful invocation exits 0 even on a shortfall.
+Each run file is a separate candidate. Use a separate invocation for each
+plan. With no plan, JSON describes historical replay. It compares Ht/G
+without applying the new condition retroactively and cannot qualify a route.
+
+JSON version 1 lists candidates in argument order and passes 1 through 3,
+including missing ones. Each ratio has integer `numerator` and `denominator`,
+a fraction `value` in [0,1] and a nullable `reason`. Zero denominators give
+`null` with `zero_denominator`. See [SPEC](SPEC.md#effective-recall-14-december-2026)
+for G, U, T, H and Ht. Use the integers for decisions. `minimum` rounds
+9 G / 10 up. The worst defined value per metric names the earliest tied
+pass and lists inconclusive passes separately. Missing rows leave observed
+hits visible. If even perfect missing answers could not reach the minimum,
+the failure is already measurable. The missing share is part of the
+unavailable loss.
+
+`reports` separates planned, present, missing, duplicate and outside rows.
+Only fixed-442 probes use pass 0. An outside selection cannot qualify.
+`outcome=usable` includes empty and late answers. `empty` counts all valid
+empty lists, `annotated_empty` only those on reports with labels. Wall time
+in seconds includes retries. At exactly `timeout_s` the answer is timely.
+Old rows retain millisecond precision. `availability` divides timely reports
+by planned reports. `unknown` divides failures, unusable replies, timeouts
+and late answers by present requests. `usable` in the input instead counts
+checkable claims and matchable referents by type. Missing counts remain
+visible. `misses` counts occurrences in usable answers. Spurious includes
+both unmarked and differently typed sentences, across all types.
+
+`--strict` implies JSON. Read technical execution, historical thresholds
+and operational sufficiency separately. The last includes effective recall
+and evidence integrity. Errors identify input lines by number. Exit codes
+in precedence order are 2 for invalid input or technical error, 1 for any
+demonstrated failure, 3 for remaining evidence gaps and 0 for complete
+success. JSON alone exits 0 on successful scoring. Only a strict result
+of 0 in scope `future` can support a new evaluation. Scope `simulation`
+tests the same thresholds with hypothetical evidence. Preserve the plan
+and original data privately. Hashes detect inconsistent inputs. They
+cannot establish that an operator's declarations are true.
+
+### Predeclare a candidate
+
+Use a private directory outside the checkout. Before measuring, retain
+the exact report captures, annotations, human anchor, guide, configuration
+and prompt. Verify the declarations independently. Each reference must
+come from the named model and version, given the report and annotation
+guide alone. The route and reference must belong to different families.
+The anchor contains the user's initials and covers corresponding reports.
+Each line has its own `annotated` date and `by` signature. For a model the
+signature is `MODEL VERSION` or the annotation tool's `MODEL-VERSION via ...`.
+The version identifies the model, separately from any CLI version.
+
+The following Python example prepares a **simulation** manifest offline
+from synthetic files. Run it at the repository root with the indicated
+files in a private directory. Use a timezone-aware freeze time after
+annotation and before the first measurement.
+
+```python
+import json
+import sys
+from pathlib import Path
+sys.path.insert(0, "tools")
+import measure_route as route
+import measurement
+from ledger import config, extract
+
+folder = Path("PRIVATE")
+ref, hand = folder / "reference.jsonl", folder / "anchor.jsonl"
+settings = config.load(folder / "route.toml").extractor
+texts = route.captured(folder, settings.max_report_chars, route.annotate.annotated(ref))
+plan = measurement.plan(
+    texts, settings, extract.load_prompt(), 150.0, ref, hand,
+    scope="simulation", frozen_at="2026-12-14T10:00:00Z",
+    family="Example A", annotator={"family": "Example B", "model": "Marker", "version": "v2"},
+    real=True, isolated=True, complete=True, unseen=True)
+with (folder / "plan.json").open("x", encoding="utf-8") as file:
+    json.dump(plan, file, sort_keys=True)
+```
+
+Here the four true values model assumptions for a test. They assert real
+hook captures, isolated annotation, a complete panel and a previously
+unexamined sample respectively. For an authorized new evaluation, use
+`scope="future"` with actual checked declarations, route family and
+annotation signature. Use the same plan with `measure_route.py run --plan
+PLAN.json --passes 3 --corpus REF` and with strict scoring. The run command
+makes live calls. For a completely offline example with a transport double,
+run `python3 -B -m unittest tests.test_recall_audit.AuditTest.test_from_simulated_route_cli_through_legacy_and_strict_scoring`.
+A measurement without a predeclaration can still be scored. A missing
+declaration leaves a gap. A contradicted requirement fails.
+
+### Private row format
+
+The plan and recorded JSONL rows have integer version 1. The plan binds
+the three passes, frozen inputs and expected requests. File hashes cover
+exact bytes. Other identities use SHA-256 of compact, sorted-key UTF-8
+JSON without ASCII escaping. Arrays keep their order. The wire digest
+includes the exact serialized body hash, endpoint, API version and auth
+scheme. The candidate binds the route, prompt text, ordered vocabulary,
+schema, context variant, sampling settings, response shape, output and
+report limits, retry policy and measurement deadline. Arbitrary settings
+are fingerprinted, with known sampling controls also recorded by value.
+Keep the original configuration for replay. A request additionally binds
+the exact report, ordered cut and observed POST. Context is local provenance
+and never adds input to the extractor.
+
+A series identifies one invocation. A random replica identifies one call
+within it. Attempts share that replica, each with a separate id, remaining
+budget, outcome and response digest where known. The observation id binds
+the row including pass, result, time, replica and plan. A cached answer
+contributes no independent timing or variability observation. Reported
+model and provider are taken from the reply where available. Aliases may
+need investigation. A provider name alone cannot establish quantization.
+The total `wall` in seconds is an unrounded monotonic-clock difference
+around extraction, including retries. The UTC start is for chronology.
+Stage times are descriptive. A longer measurement wait leaves the route
+deadline unchanged.
+
+The selected reply stays in memory while its original sentence numbers
+are checked against the validated extraction, including order, referents
+and defects. Old rows retain their stored positions. Their first-occurrence
+mapping of repeated text cannot be undone. Their four route fields cannot
+prove request identity or independent replication.
+
+Scoring needs the reference, verifiable cut, kept answers and times. To
+repeat joining and coverage also retain referents, positions, event prefix,
+configuration and turn boundary. Freshness needs historical file state.
+Retry analysis needs every attempt. Recorder replay requires authorized
+original or simulated events. A different request, extractor, cut or route
+requires answers from that exact variant. Leave only the affected comparison
+open when its inputs are unavailable.

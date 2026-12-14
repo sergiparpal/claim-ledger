@@ -108,7 +108,12 @@ This is phase 1: the ledger records, audits and reports. It never blocks.
   candidate: each pass's recall, spurious share and `UNKNOWN` share, the
   candidate judged by its worst pass against the phase-1 threshold, and every
   claim a pass missed. A line names a report, a sentence number and types;
-  `--spans` adds the sentence.
+  `--spans` adds the sentence. This is the historical comparison. Its
+  exit code reports execution. Use `recall --json` for aggregate counts
+  or `recall --strict --plan PLAN.json` for a decision on a new run.
+  For future phase 1 evaluations, each of the three predeclared passes must also achieve at least 90% effective recall
+  (Ht/G, timely hits over all checkable references). See
+  [offline scoring](docs/OPERATING.md#offline-scoring).
 - `python3 tools/measure_review.py run|score` measures a review step on the
   answers a corpus run kept: `run` sends each answer of one pass to the route,
   with the report and the answer's claims, and keeps which claims the reply
