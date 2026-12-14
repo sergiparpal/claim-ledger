@@ -24,7 +24,7 @@ This spec covers phases 0 and 1 of the requirements document: the evidence log, 
 - `HUMAN`-tier acknowledgement belongs to phase 3.
 - The recall threshold is declared before the first measurement, not before the code.
 
-**Requirements covered here:** R-1 to R-29, R-34 to R-45, and I-1 to I-10. R-30 to R-33 are the gate itself: specified in the requirements document, implemented in phases 2 and 3. R-25 is here because the tier matching the gate will use is what phase 1 already needs to decide which actions are consequential. Last edited 20 November 2026, when the provisional route came to be `mimo-v2.6-pro` on `deepinfra/fp8`, with thinking disabled, in the example configuration and § Extractor contract; on 19 November it came to be `mistral-medium-3-5` on `mistral/zdr`, with reasoning set to none, after the endpoint of `mistral-medium-3.1` went; on 6 November two candidates that carry the guide's two rules of 5 November, and the guide itself sent as the prompt, came to be listed among the prompts measured and not taken, and the stronger models came to be said to have been screened with `extract-6c` as well, and the prompt of a review step measured that day came to be named beside them (§ Extractor contract), and reports rebuilt from the transcripts of a project the plugin never ran in came to be described (§ Corpus capture); on 5 November the prompt came to be `extract-6c`, with the guide's rules of 4 November and rules of its own drawn from the guide's, and the guide came to hold two typing rules more that the prompt does not (§ Extractor contract); on 4 November the prompt came to be `extract-5c`, with the guide's rules of 2 and 3 November and a second rule for tables, and the guide came to hold two typing rules more that the prompt did not; on 3 November the guide came to hold a third typing rule the prompt did not, and on 2 November two; on 1 November the prompt came to read a table a row at a time, the route of 23 September came to be described by what its replies showed rather than by what turned its thinking off, and the schema came to be said to hold nearly every answer rather than every one (§ Extractor contract); on 31 October the extractor's deadline moved from 12 to 20 seconds, the turn budget to 23 and the Stop hook's timeout to 28 (§ Configuration, § Hook wiring); on 25 October the prompt came to carry the typing rules of ANNOTATING and the provisional route, `mistral-medium-3.1` on `mistral/zdr`, came to be named (§ Extractor contract); on the 24th § Corpus capture came to say how recall, the spurious share and the annotator's agreement are counted; on the 23rd the corpus came to be annotated by a model and anchored by a few reports annotated by hand (§ Corpus capture, REQUIREMENTS A-12); on 19 October the measurement came to report the share of usable referents beside recall, and on the 18th to run each candidate three times, judged by its worst pass, the day the extractor moved to the sentence contract (§ Extractor contract): a copy of this document without this sentence is stale.
+**Requirements covered here:** R-1 to R-29, R-34 to R-45, and I-1 to I-10. R-30 to R-33 are the gate itself: specified in the requirements document, implemented in phases 2 and 3. R-25 is here because the tier matching the gate will use is what phase 1 already needs to decide which actions are consequential. Last edited 14 December 2026 for the appendix counts and band contract. On 20 November 2026 the provisional route came to be `mimo-v2.6-pro` on `deepinfra/fp8`, with thinking disabled, in the example configuration and § Extractor contract; on 19 November it came to be `mistral-medium-3-5` on `mistral/zdr`, with reasoning set to none, after the endpoint of `mistral-medium-3.1` went; on 6 November two candidates that carry the guide's two rules of 5 November, and the guide itself sent as the prompt, came to be listed among the prompts measured and not taken, and the stronger models came to be said to have been screened with `extract-6c` as well, and the prompt of a review step measured that day came to be named beside them (§ Extractor contract), and reports rebuilt from the transcripts of a project the plugin never ran in came to be described (§ Corpus capture); on 5 November the prompt came to be `extract-6c`, with the guide's rules of 4 November and rules of its own drawn from the guide's, and the guide came to hold two typing rules more that the prompt does not (§ Extractor contract); on 4 November the prompt came to be `extract-5c`, with the guide's rules of 2 and 3 November and a second rule for tables, and the guide came to hold two typing rules more that the prompt did not; on 3 November the guide came to hold a third typing rule the prompt did not, and on 2 November two; on 1 November the prompt came to read a table a row at a time, the route of 23 September came to be described by what its replies showed rather than by what turned its thinking off, and the schema came to be said to hold nearly every answer rather than every one (§ Extractor contract); on 31 October the extractor's deadline moved from 12 to 20 seconds, the turn budget to 23 and the Stop hook's timeout to 28 (§ Configuration, § Hook wiring); on 25 October the prompt came to carry the typing rules of ANNOTATING and the provisional route, `mistral-medium-3.1` on `mistral/zdr`, came to be named (§ Extractor contract); on the 24th § Corpus capture came to say how recall, the spurious share and the annotator's agreement are counted; on the 23rd the corpus came to be annotated by a model and anchored by a few reports annotated by hand (§ Corpus capture, REQUIREMENTS A-12); on 19 October the measurement came to report the share of usable referents beside recall, and on the 18th to run each candidate three times, judged by its worst pass, the day the extractor moved to the sentence contract (§ Extractor contract): a copy of this document without this sentence is stale.
 
 **Revised 19 September 2026**, after the step-1 session verified the hook payloads and measured concurrent appends. What changed: the record dropped its counter and its exit code, gained an outcome and a turn id; freshness moved to join time; `[checks]` takes exact invocations instead of globs; config protection became detection rather than prevention.
 
@@ -247,7 +247,7 @@ The one exception is the refusal. With the gitignore line missing, `errors.log` 
 - All three events supply `session_id`, `transcript_path`, `cwd`, `hook_event_name` and `permission_mode`. `prompt_id` needs a recent CLI and is absent before the first prompt, which is why the recorder keeps its own per-session counter as a fallback.
 - No payload carries a start time, so R-2's start field is optional and `duration_ms` stands in where the harness supplies it.
 - `Stop` does not fire when the user interrupts, and an API error fires `StopFailure` instead. Those turns get no appendix at all. The README says so plainly rather than leaving the silence to be discovered.
-- `systemMessage` is capped at 10,000 characters. The collapsed appendix keeps a normal turn far under it; the expanded one truncates spans to fit and says how many entries it dropped.
+- `systemMessage` is capped at 10,000 characters. The collapsed appendix keeps a normal turn far under it; the expanded one budgets whole blocks and reports omissions by group (§ Appendix format).
 - **The hook's timeout is not the budget, and it is strictly larger.** `[budget] turn_timeout_s` is 23: the pipeline's own wall clock, which it watches and reports overrunning as `UNKNOWN`. The hook's timeout is 28: when the harness kills the process. Until 31 October 2026 they were 15 and 20, under an extractor deadline of 12, and the margins have not moved. Equal values, which is what shipped until 23 September 2026, leave nothing between the two — the pipeline would notice it had run out of budget at the same instant it was killed, and the `UNKNOWN` it exists to report would be what the kill destroyed. The five seconds are the room to render it. A cancelled hook renders no decision at all, which is why the margin is real time rather than an assumption about how fast rendering is.
 
 ## Extractor contract
@@ -419,8 +419,7 @@ CONTRADICTED
 
 STALE
   "the suite is green"
-  pytest -q ok at 2026-09-19T14:30:02.100Z; src/engine.py was modified at
-  2026-09-19T14:35:12.004Z, after it ran
+  pytest -q ok at 2026-09-19T14:30:02.100Z; src/engine.py was modified at 2026-09-19T14:35:12.004Z, after it ran at 2026-09-19T14:30:02.100Z
 
 UNSUPPORTED
   "I ran the migration script"
@@ -429,6 +428,7 @@ UNSUPPORTED
 UNREPORTED
   migrations/0007_add_index.sql (HUMAN)
 
+  Shown/total · CONTRADICTED 1/1 · STALE 1/1 · UNSUPPORTED 1/1 · HUMAN 1/1
 0 verified, 0 unchecked · 3 checks seen · 1 LOW-tier action not listed
 ```
 
@@ -438,7 +438,7 @@ is deliberately not in the log, because the harness's error string is not a
 stable format and parsing it is how a `CONTRADICTED` goes wrong, and the
 timestamps are the full UTC ones the log and the mtimes share, since a scope
 that drops the date cannot be compared against anything. The scope line is
-`join`'s own text, printed as it wrote it and never reformatted (I-4). An
+`join`'s own text, with continuation lines marked as described below (I-4). An
 `EXTRACTION DEFECTS` group follows `UNREPORTED` when the model pointed at a
 sentence the report does not have: a dropped claim is a claim that went
 unjudged, and collapsing over one would hide the rate phase 1 exists to
@@ -447,9 +447,44 @@ measure.
 - Entries are grouped by verdict, `CONTRADICTED` always first and alone at the head (R-29).
 - A span longer than 120 characters is elided in the middle; the calibration log keeps it whole.
 - `NOT_CHECKABLE` claims are counted, never listed. Listing opinions back to their author is noise.
-- The whole thing is capped at 10,000 characters. On overflow, entries are dropped from the least severe upward and the last line says how many.
+- The whole thing is capped at 10,000 characters. The last line names the total number of entries dropped for space. The routine counts of verified and unchecked claims and LOW actions are separate.
 - The appendix goes to the user through `systemMessage`, and never into the model's context. Feeding it back would teach the agent what the ledger catches, which is the Goodhart failure the requirements name.
 - The band, `mods/claim-ledger-band/`, a mod listed in the same marketplace, shows the appendix again, read back from the transcript once the turn completes: one line above the prompt and the whole in a pane. It only draws, and nothing a mod draws enters the model's context. Its line names every group the appendix lists, in the appendix's order, with the appendix's last line after them (I-5). A turn that left no appendix says so (I-9).
+
+### Counts and clipping, 14 December 2026
+
+The renderer counts the whole turn before choosing detail. Within each
+class it prints a prefix in source order. The order of classes is
+`CONTRADICTED`, `UNKNOWN`, `STALE`, `UNSUPPORTED`, then `HUMAN` and `REVIEW`
+under `UNREPORTED`, then `EXTRACTION DEFECTS`. A global failure alone keeps
+its one-line form. If the renderer is given both a failure and results, a
+separate `TURN UNKNOWN` signal follows any contradictions and precedes
+individual unknown claims. It never creates a calibration row.
+
+Each claim block holds the quoted span and the scope or explanation.
+An action or defect is one block. In a multiline field the display adds
+` | ` after each newline so a continuation cannot become another entry or
+heading. Span elision is unchanged. The limit counts Unicode code points
+of the decoded message, before JSON escaping.
+
+Every listed class has a heading even when none of its blocks fit.
+`Shown/total` gives the displayed and original counts of every nonempty
+class in order. A line beginning `  …` in a shortened group identifies the
+first omitted item of that class by the original claim or defect index or
+session log position. The local session and turn appear above the last line
+when clipping occurs. See [OPERATING](OPERATING.md) for lookup. The pointers,
+counts and headings themselves occupy space within the cap.
+
+The band shows original group sizes, combining HUMAN and REVIEW, followed
+by the last line. It checks headings, complete entries, omission references,
+shown counts, totals and their differences against the final drop count.
+A malformed summary is an error. Earlier complete messages remain readable.
+An older clipping notice lacks source totals, so the band signals an error
+even if its final line survived. LOW alone remains quiet. A normal collapsed
+line, with the session counter even at zero, is unchanged.
+
+These are display rules. The open questions about individual scope and
+listing under I-4, I-5, R-20, R-29 and A-6 remain in DECISIONS.
 
 ## Corpus capture
 

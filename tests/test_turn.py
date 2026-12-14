@@ -17,6 +17,7 @@ at the HTTP boundary so schema validation, defect counting and the join all
 really run.
 """
 
+import io
 import json
 import os
 import shutil
@@ -454,6 +455,72 @@ class VerdictTest(PipelineTest):
         self.mutation("src/from_this_turn.py")
         audited, _ = self.audit(self.answer(), report="Done.")
         self.assertEqual([u.what for u in audited.unreported], ["src/from_this_turn.py"])
+
+
+class CappedStopTest(PipelineTest):
+    def exercise(self, capture):
+        from tests.test_band import answer, band, system_message
+
+        if not capture:
+            self.capture_off()
+        cfg = config.load(self.root / config.CONFIG_FILENAME)
+        self.check(turn_id="earlier")
+        for i in range(103):
+            event = dict(session_id=SESSION, hook_event_name="PostToolUseFailure" if i == 0
+                         else "PostToolUse", tool_name="Bash",
+                         tool_input={"command": "pytest -q" if i == 0
+                                     else "git push origin " + "x" * 100 + str(i)})
+            evidence.append(self.log, record.build(event, cfg, self.root, turn_id=PROMPT,
+                                                   turn_number=1, ts_end=NOW))
+        report = "The tests pass.\n\n" + "é" * 140 + "."
+        double = doubles.Transport(self.answer((2, "judgment", []),
+                                                (1, "suite_passed", ["pytest"]),
+                                                (999, "judgment", [])))
+        raw = json.dumps(self.payload(last_assistant_message=report)).encode()
+        with (unittest.mock.patch.dict(os.environ, CLAUDE_PROJECT_DIR=str(self.root)),
+              unittest.mock.patch.object(extract, "https_transport", double),
+              unittest.mock.patch.object(sys, "stdin", io.TextIOWrapper(io.BytesIO(raw))),
+              unittest.mock.patch.object(sys, "stdout", io.StringIO()) as out):
+            self.assertEqual(turn.main(), 0)
+        data = json.loads(out.getvalue())
+        self.assertEqual(list(data), ["systemMessage"])
+        text = data["systemMessage"]
+        self.assertTrue(text.startswith("claim-ledger\n\nCONTRADICTED\n"))
+        self.assertIn("pytest -q failed at", text)
+        self.assertIn("2 checks seen", text)
+        self.assertIn("session abc123 · turn 1", text)
+        self.assertIn("EXTRACTION DEFECTS 0/1", text)
+        self.assertIn("defect d0", text)
+        self.assertLessEqual(len(text), 10000)
+        first = text.count(" (HUMAN)\n") + 3
+        self.assertIn(f"HUMAN from log {first}", text)
+        self.assertEqual(evidence.read(self.log)[first - 1].record["tier"], "HUMAN")
+        rows = calibration.read(self.root)
+        self.assertEqual([x["claim_id"] for x in rows], ["abc123-1-0", "abc123-1-1", "abc123-1-d0"])
+        self.assertIn("é" * 140, rows[0]["span"])
+        self.assertEqual(rows[1]["verdict"], "CONTRADICTED")
+        self.assertEqual(rows[1]["position"], 2)
+        self.assertIn(rows[1]["scope"], text)
+        self.assertEqual(rows[2]["span"], "sentence 999")
+        self.assertEqual(self.reports.exists(), capture)
+        if capture:
+            self.assertEqual(self.report_text(self.report_file()), report)
+        [request] = double.requests
+        for secret in (SESSION, PROMPT, "git push origin " + "x" * 100, "abc123-1-d0"):
+            self.assertNotIn(secret, json.dumps(request.body))
+        path = self.root / "transcript.jsonl"
+        path.write_text("\n".join(map(json.dumps, (answer(report), system_message(text)))))
+        read = band.this_turns_appendix(str(path))
+        self.assertEqual(read, text)
+        line, level = band.band(read)
+        self.assertEqual(level, "error")
+        self.assertIn("CONTRADICTED 1 · UNREPORTED 103 · EXTRACTION DEFECTS 1", line)
+
+    def test_stop_with_capture(self):
+        self.exercise(True)
+
+    def test_stop_without_capture(self):
+        self.exercise(False)
 
 
 class UnknownTurnTest(PipelineTest):

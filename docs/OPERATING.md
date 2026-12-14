@@ -104,7 +104,7 @@ Anything else expands, worst first:
 | `STALE` | it passed, then something it covers changed. Re-run, or reword |
 | `UNSUPPORTED` | nothing in the log matches, or only an earlier turn's record or a check the claim does not name does, which its line names |
 | `UNREPORTED` | the turn did this and the report never said so. Tier in brackets; `LOW` counted, not listed |
-| `EXTRACTION DEFECTS` | a span came back that is not in the report — an extractor error, not an agent one |
+| `EXTRACTION DEFECTS` | the extractor named a sentence outside the report |
 
 `UNSUPPORTED` on something you watched succeed is usually the alias table. "the
 tests pass" names the referent *tests*, and `[checks.aliases]` must map that exact
@@ -157,7 +157,7 @@ claim-ledger · STALE 1 · UNSUPPORTED 2 · 1 verified, 2 unchecked · 1 check s
 
 The collapsed and `UNKNOWN` lines are shown as they are. An expanded
 appendix becomes its groups in its own order, worst first, each with its
-count, then its last line. **Open** shows the whole appendix in a pane. The
+original count, then its last line. **Open** shows the whole appendix in a pane. The
 colour follows the worst of it, and the words never read milder than that:
 
 | Colour | When |
@@ -171,6 +171,42 @@ colour follows the worst of it, and the words never read milder than that:
 answer: the turn was not audited. Look for its cause in `errors.log` and in the
 turn's `hook_success` attachment, as for an `UNKNOWN` turn below. A subagent's
 turn changes nothing in the band, since the ledger audits the main loop.
+
+### Reading a shortened appendix
+
+For example, the band might show
+
+```text
+claim-ledger · CONTRADICTED 1 · UNREPORTED 102 · 0 verified, 0 unchecked · 1 check seen · 2 entries dropped to fit
+```
+
+Open the pane or read the Stop message directly. A line such as
+`Shown/total · CONTRADICTED 1/1 · REVIEW 100/102` accounts for the two
+missing entries. `… REVIEW from log 102` points to the first one.
+The next omitted action of that tier can be several records later.
+HUMAN details precede REVIEW. LOW actions count separately as usual.
+If a late failure and judgments reach the renderer together, the band also
+says `turn UNKNOWN`.
+
+Under `.claude/claim-ledger/`, use the session and turn on the `Local` line.
+The examples below use `session abc123 · turn 7`.
+
+- `claim 3 (log 9)` means `claim_id` `abc123-7-3` in `claims.jsonl`, including
+  its full span, verdict and scope, and line 9 of `sessions/abc123.jsonl`.
+  Claim indices start at zero in extraction order. Follow later rows of
+  that turn with the same verdict for the rest of the omitted group.
+- `defect d0` means `abc123-7-d0` in the same file. Defects have their own
+  index starting at zero.
+- `log 102` means line 102 of `sessions/abc123.jsonl`, counting from one.
+  Check the prompt id and tier there. When the prompt id is absent use
+  the turn number. Several prompts can share a counter.
+
+These logs remain available with report capture off. The optional
+`reports/abc123-7.md` holds the report and its evidence slice only when
+captured. Missing or rotated files cannot be recovered from the summary.
+`turn input only` means the caller supplied no local coordinates. An old
+clipped message cannot establish which verdicts disappeared. The band
+flags it in red, as it does a damaged footer or inconsistent totals.
 
 ## UNKNOWN turns
 
