@@ -88,6 +88,9 @@ class BudgetTest(unittest.TestCase):
     def test_the_appendix_cap_is_the_one_the_documents_state(self):
         self.assertIn("10,000 character", SPEC)
         self.assertEqual(appendix.LIMIT, 10_000)
+        self.assertEqual(appendix.SPAN_LIMIT, 120)
+        self.assertIn(f"{appendix.SPAN_LIMIT} characters", SPEC)
+        self.assertEqual(appendix.LISTED, appendix.SEVERITY[:4])
 
 
 if __name__ == "__main__":
