@@ -60,7 +60,7 @@ const STALE = {
   appendix: EXPANDED,
 }
 
-const MISSING = { band: 'claim-ledger · no appendix for this turn', level: 'error', appendix: null }
+const MISSING = { band: 'claim-ledger · UNKNOWN · no appendix for this turn', level: 'error', appendix: null }
 
 type Ran = { exitCode: number; stdout: string; stderr: string; isStdoutTruncated?: boolean }
 type Reply = Ran | { band: string; level: string; appendix: string | null }
@@ -324,4 +324,123 @@ test('failed, recovered and unknown checks keep their tones and detail through O
     }
   }
   expect(opened.length).toBe(history.length * SURFACES.length)
+})
+
+const RECEIPT = 'a'.repeat(64)
+const RECOVERED = {
+  band: 'claim-ledger · UNKNOWN · Primary delivery unconfirmed · local summary · 1 check seen',
+  level: 'error',
+  appendix: 'claim-ledger · UNKNOWN · Primary delivery unconfirmed · local summary · 1 check seen',
+  recovered: true,
+  receipt: RECEIPT,
+}
+
+test('a recovered summary reaches the display and a failed receipt cannot erase it', async ($, on) => {
+  const clock = mock.clock(on)
+  const { runs } = engine(on, RECOVERED, RECOVERED, { exitCode: 1, stdout: '', stderr: '' })
+  const done = $.turn.complete(TURN)
+  await clock.settle()
+  expect(runs.length).toBe(1)
+  await clock.advance(1_000)
+  expect((await done).text).toBe(TURN.answer)
+  expect(runs.length).toBe(3)
+  expect(runs[2]?.slice(3)).toEqual([TRANSCRIPT, '--ack', RECEIPT])
+  const ui = await $.ui.mount({ ...BAND, surface: 'desktop' })
+  const line = await ui.find({ type: 'Text', text: /local summary/ })
+  expect(line?.text).toBe(`${RECOVERED.band} `)
+  expect(line?.props.color).toBe('error')
+  await ui.unmount()
+})
+
+test('a delayed primary wins and retires only its own receipt', async ($, on) => {
+  const clock = mock.clock(on)
+  const primary = { ...STALE, receipt: 'b'.repeat(64) }
+  const { runs } = engine(on, RECOVERED, primary)
+  const done = $.turn.complete(TURN)
+  await clock.advance(1_000)
+  await done
+  expect(runs.length).toBe(3)
+  expect(runs[2]?.slice(3)).toEqual([TRANSCRIPT, '--ack', primary.receipt])
+  const ui = await $.ui.mount({ ...BAND, surface: 'terminal' })
+  expect((await ui.find({ type: 'Text', text: /STALE/ }))?.text).toBe(`${STALE.band} `)
+  expect(await ui.find({ type: 'Text', text: /local summary/ })).toBeUndefined()
+  await ui.unmount()
+})
+
+test('a missing or malformed receipt cannot request deletion', async ($, on) => {
+  const invalid = { ...STALE, receipt: 'bad' }
+  const { runs } = engine(on, invalid)
+  await $.turn.complete(TURN)
+  expect(runs.length).toBe(1)
+})
+
+const START = { cwd: '/tmp/p', surface: 'terminal', isInteractive: true } as const
+const NEXT = { text: 'go', turnId: 't2' }
+const CLOSURE = 'c'.repeat(32)
+const NOTICES = { exitCode: 0, stdout: JSON.stringify([CLOSURE]), stderr: '' }
+
+test('a project reopening shows only a count and confirms the listed ids', async ($, on) => {
+  const { runs } = engine(on, NOTICES, { exitCode: 1, stdout: '', stderr: '' })
+  on('session.start', (_, e) => ({ cwd: e.cwd }))
+  await $.session.start(START)
+  expect(runs.map(argv => argv.slice(3))).toEqual([['--notices'], ['--ack-notices', CLOSURE]])
+  for (const surface of SURFACES) {
+    const ui = await $.ui.mount({ ...BAND, surface })
+    const line = await ui.find({ type: 'Text', text: /earlier audits/ })
+    expect(line?.text).toBe('claim-ledger · UNKNOWN · earlier audits without band confirmation: 1')
+    expect(line?.props.color).toBe('error')
+    expect(await ui.find({ type: 'Button', key: 'open' })).toBeUndefined()
+    await ui.unmount()
+  }
+})
+
+test('notice and current audit remain separate across a main turn', async ($, on) => {
+  const primary = { ...STALE, receipt: RECEIPT, closure: CLOSURE }
+  const { runs } = engine(on, NOTICES, NOTICES, primary)
+  on('turn.start', (_, e) => ({ turnId: e.turnId }))
+  await $.turn.start({ ...NEXT, agentId: 'sub' })
+  expect(runs.length).toBe(0)
+  expect((await $.turn.start(NEXT)).turnId).toBe(NEXT.turnId)
+  expect((await $.turn.complete(TURN)).text).toBe(TURN.answer)
+  expect(runs[1]?.slice(3)).toEqual(['--ack-notices', CLOSURE])
+  expect(runs[3]?.slice(3)).toEqual([TRANSCRIPT, '--ack', RECEIPT, CLOSURE])
+  const ui = await $.ui.mount({ ...BAND, surface: 'desktop' })
+  expect((await ui.find({ type: 'Text', text: /earlier audits/ }))?.props.color).toBe('error')
+  expect((await ui.find({ type: 'Text', text: /STALE/ }))?.props.color).toBe('warning')
+  await ui.unmount()
+  const pane = await $.ui.mount({ ...PANE, surface: 'desktop' })
+  expect(await pane.find({ type: 'Text', text: /earlier audits/ })).toBeUndefined()
+  await pane.unmount()
+})
+
+test('a partial or invalid notice list cannot cause deletion', async ($, on) => {
+  const { runs } = engine(on, { ...NOTICES, isStdoutTruncated: true },
+    { ...NOTICES, stdout: '["wrong"]' }, { ...NOTICES, stdout: '[]' })
+  on('turn.start', (_, e) => ({ turnId: e.turnId }))
+  for (let i = 0; i < 3; i++) await $.turn.start(NEXT)
+  expect(runs.map(argv => argv.slice(3))).toEqual([['--notices'], ['--notices'], ['--notices']])
+})
+
+test('two different closures on retry cannot confirm each other', async ($, on) => {
+  const clock = mock.clock(on)
+  const first = { ...RECOVERED, closure: CLOSURE }
+  const second = { ...STALE, closure: 'd'.repeat(32), receipt: 'e'.repeat(64) }
+  const { runs } = engine(on, first, second)
+  const done = $.turn.complete(TURN)
+  await clock.advance(1_000)
+  await done
+  expect(runs.length).toBe(2)
+  const ui = await $.ui.mount({ ...BAND, surface: 'terminal' })
+  expect((await ui.find({ type: 'Text', text: /UNKNOWN/ }))?.props.color).toBe('error')
+  expect(await ui.find({ type: 'Text', text: /STALE/ })).toBeUndefined()
+  await ui.unmount()
+})
+
+test('a noninteractive session leaves the deferred warning for a person', async ($, on) => {
+  const { runs } = engine(on, NOTICES)
+  on('session.start', (_, e) => ({ cwd: e.cwd }))
+  on('turn.start', (_, e) => ({ turnId: e.turnId }))
+  await $.session.start({ ...START, isInteractive: false, surface: null })
+  await $.turn.start(NEXT)
+  expect(runs.length).toBe(0)
 })

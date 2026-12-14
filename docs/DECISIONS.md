@@ -11580,3 +11580,114 @@ Only R-29 and A-11 changed. R-17, freshness versus coverage, individual
 listing under I-4, I-5, R-20 and A-6, LOW, the commit exception and the
 evaluation thresholds retain the decisions above. The observer never
 blocks. No extractor, verdict or persistence format changed.
+
+### Match mentions to the kind of action — 14 December 2026
+
+A search can mention the path it read. Letting that cover a write hid edits
+when the extractor split the search into two referents. Match file claims to
+mutations and execution claims to commands, independently of the verdict and
+the operational outcome. This preserves R-22 and the consequence table.
+A mistyped claim can still produce a false alarm and a flat list of paths
+cannot establish which was the destination of a copy.
+
+### Keep the decisive part of a HUMAN command visible — 14 December 2026
+
+The execution matcher can verify a status query on a line that also contains
+a push. For coverage use the configured HUMAN patterns on each protected
+segment. Permit a specific short name for one segment under the conditions
+in SPEC. Keep a single warning marked `scope uncertain` for ambiguous
+attribution, even beside a check link. A false alarm is possible when a
+report omits an option or the log lost a later line. Neither the global
+outcome nor a pattern match establishes that a particular branch ran.
+Keep the recorded tier, the existing verdict and the original evidence.
+
+### Withdraw the commit exception in R-6 — 14 December 2026
+
+The user approved withdrawal after reviewing the comparison. This
+supersedes the open question above and the exception of 28 November.
+The old command matcher could admit an earlier write on a failed commit,
+a dry run or even a search of the log. A path in the delta of a nearby
+commit still leaves the version of the write and the producing operation
+unproved. With the evidence available, a file claim that only an earlier
+write would verify is UNSUPPORTED. Keep the write's position, timestamp
+and the earlier-turn explanation. A genuine incorporation may lose its
+verification. The verdict says what the evidence can support.
+
+The join needs only the current turn's positions. Leave adverse evidence,
+writes of the current prompt, command execution and freshness as they were.
+Keep the former exception and a proof-based comparison offline in
+`tools/compare_commits.py`. Include historical matches in `earlier` in the
+misplacement diagnostic and count that subset separately. The ledger does
+not identify the exact policy used for each old row. Leave old labels
+intact. No new capture, Git query or intent inference runs in the hooks.
+
+### Accept the qualified HUMAN warning — 14 December 2026
+
+The user accepted F3.2 with `scope uncertain`. Of seven additional
+warnings across 821 closures, three were useful, three inconclusive and
+one a false alarm. In the last case the report had already communicated
+the action and its objects. Suppressing that warning by inferring a
+missing argument or branch would also hide genuine omissions. Keep the
+qualification visible and the observer nonblocking.
+
+### Supervise Stop independently and recover interrupted writes — 14 December 2026
+
+A synchronous write could block the thread responsible for reporting its
+own timeout. The user approved a separate supervisor with the existing
+20, 23 and 28 second limits. It retains a bounded summary of completed
+work and can give up waiting without relying on the worker's cleanup.
+Only the worker touches project files. File locks survive a deferred kill
+until that writer actually exits.
+
+A capture remains useful even when extraction fails. Commit it separately,
+reserve the session number before publication and complete prepared log
+batches from their exact bytes under lock. A lost acknowledgement cannot
+justify appending the whole batch again. Keep the existing JSONL formats
+and refuse a divergent tail. Recovery runs on the next write or Stop.
+The limits of this guarantee, including unavailable stdout and external
+readers, are in SPEC under Supervised Stop and recovery.
+
+### Recover a short local summary when Stop output is lost — 14 December 2026
+
+The user chose a short local summary with explicit receipt. A successful
+write to a pipe cannot tell us whether the reader consumed the result.
+Publish the current counts and references before output, including an
+unconfirmed checkpoint before calibration. Keep raw claims, commands and
+error text out of the temporary file. The primary appendix still wins.
+
+An answer can repeat in the same prompt. Bind the summary to both the
+request and the extent of the transcript that existed at publication.
+Leave UNKNOWN visible if the primary is lost. After updating the display,
+acknowledge the particular generation under the session lock. A late
+receipt must leave a successor intact. The five-minute validity window
+allows the band to retry without retaining an open-ended queue. Expired
+files can remain on an idle disk until the next cleanup opportunity.
+
+### Warn locally after a missed receipt — 14 December 2026
+
+The user approved a project warning on reopening or the next turn and
+asked whether Stop and the band can share a unique closure id. A prompt
+can cover several closures. The available Stop payload does not establish
+the band's turn id. Use the existing random summary nonce for the local
+handoff and keep the transcript checks before attributing any details.
+
+Publish an empty marker before attempting either route. Keep it until
+the band has saved the result or a separate warning. Only the marker
+survives summary expiry. This costs one file per unconfirmed closure and
+can repeat a warning after a lost receipt. It adds no daemon, external
+traffic, model input or time to the declared deadlines.
+
+### Make receipt warnings independent of the band — 14 December 2026
+
+The user authorized private user storage and a SessionStart hook. This
+creates a narrow exception to the project-only rule in R-40. Keep the
+second marker empty, use the same random id and separate projects by a
+digest of their canonical paths. Either store can fail. The two stores
+may share a device and cannot offer atomic deletion across filesystems.
+An interrupted acknowledgement can repeat a count.
+
+Keep the band optional. Surface earlier unconfirmed deliveries on session
+start and at the next Stop. Allow explicit receipts without the band.
+If both writes fail, try a generic local desktop notification within
+the worker budget. No guarantee survives loss of every output and both
+stores. The 20, 23 and 28 second limits remain unchanged.

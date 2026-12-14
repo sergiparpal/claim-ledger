@@ -25,27 +25,34 @@ The order is deliberate:
   user and never the model's context: feeding it back would teach the agent
   which claims get caught.
 
-The budget is the pipeline's own wall clock (R-43), and it is shorter than the
-timeout the harness kills this process at. The model and freshness scans run
-inside what remains. Writes stay synchronous. A deadline can prevent starting
-one, but cannot interrupt a system call already in progress.
+The registered hook starts a supervisor. Only its worker opens project
+files. The supervisor receives bounded UNKNOWN summaries as stages finish
+and owns the harness pipe even if a worker system call never returns.
 """
 
 from __future__ import annotations
 
-import dataclasses
-import json
-import os
 import sys
 import time
+
+if __name__ == "__main__":
+    started = time.monotonic()
+    if not __package__:
+        import os
+        sys.path[0] = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+    from ledger import supervisor
+    sys.exit(supervisor.main(started))
+
+import dataclasses
+import hashlib
+import json
+import os
+from contextlib import ExitStack
 from datetime import datetime, timezone
 from pathlib import Path
 
-if __name__ == "__main__" and not __package__:
-    sys.path[0] = str(Path(__file__).resolve().parents[1])
-
-from ledger import (appendix, budget, calibration, config, coverage,  # noqa: E402
-                    evidence, extract, install, join, record, schema)
+from ledger import (appendix, budget, calibration, config, coverage, delivery,  # noqa: E402
+                    evidence, extract, install, join, record, schema, supervisor, transaction)
 
 COMPONENT = "turn"
 REPORTS = "reports"
@@ -55,16 +62,71 @@ class TurnError(Exception):
     """The Stop payload cannot be captured, or the turn cannot be audited."""
 
 
-def main() -> int:
-    """Hook entry point. Commit to one stdout write, even on a late failure."""
-    started = time.monotonic()
+def _reserve(root, counter, payload, clock):
+    """Finish an interrupted Stop before giving this one a number."""
+    transaction.recover(calibration.claims_log(root), clock)
+    transaction.recover(root / record.ERRORS_LOG, clock)
+    number = record.read_turn_counter(counter)
+    prior = transaction.reservation(counter)
+    try:
+        size = counter.with_suffix(".jsonl").stat().st_size
+    except FileNotFoundError:
+        size = 0
+    identity = [_turn_id(payload), payload.get("last_assistant_message"), size]
+    fingerprint = hashlib.sha256(json.dumps(identity).encode()).hexdigest()
+    if prior:
+        previous, request = prior
+        if number not in (previous, previous + 1):
+            raise TurnError("turn reservation conflicts with counter")
+        # Only unpublished files of this reserved turn can be discarded.
+        report = root / evidence.STATE_DIR / REPORTS / f"{counter.stem}-{previous}.md"
+        _require_time(clock, "before recovery")
+        transaction.stage(report).unlink(missing_ok=True)
+        if number == previous:
+            advance(counter, previous, clock)
+            number += 1
+        transaction.remove(transaction.pending(counter), clock)
+        if request == fingerprint:
+            return None
+    transaction.prepare(counter, json.dumps([number, fingerprint]).encode(), clock)
+    return number
+
+
+def main(*, started=None, notify=None) -> int:
+    """Worker entry, also callable synchronously by the offline audit tests."""
+    with ExitStack() as locks:
+        return _run(time.monotonic() if started is None else started, notify, locks)
+
+
+def _run(started, notify, locks):
+    slot = None
+    warnings = []
+    registering = False
+
+    def suffix():
+        return "".join("\n\n" + warning for warning in warnings)
+
+    def checkpoint(result):
+        if notify is not None:
+            fallback = dataclasses.replace(result, unknown=supervisor.INTERRUPTED)
+            try:
+                tail = suffix()
+                notify("fallback", appendix.emergency(fallback, limit=appendix.LIMIT - len(tail)) + tail)
+            except Exception:
+                pass  # Keep the last complete summary if formatting this one failed.
+        if slot is not None and not clock.expired():
+            try:
+                slot.publish(result)
+            except Exception:
+                pass  # An optional delivery path cannot invalidate the primary one.
+
     now = datetime.now(timezone.utc)
     project_dir = os.environ.get("CLAUDE_PROJECT_DIR")
     root = Path(project_dir or os.getcwd())
     raw = b""
     # Until a valid config is available, even error logging and counter
     # updates on malformed input must respect the reference turn limit.
-    clock = budget.Deadline(23, started=started)
+    clock = budget.Deadline(supervisor.TURN_LIMIT, started=started)
     counter = None
     writable = False
     try:
@@ -78,44 +140,85 @@ def main() -> int:
             raise TurnError("CLAUDE_PROJECT_DIR is not set")
         payload = _payload(raw)
         session = payload.get("session_id")
+        registering = notify is not None
         path = record.turn_counter(root, session)
-        number = record.read_turn_counter(path)
-        counter = path
-        cfg = config.load(root / config.CONFIG_FILENAME)
-        clock = budget.Deadline(cfg.budget.turn_timeout_s, started=started)
-        audited = audit(root, payload, session, number, raw, now, started, cfg=cfg)
+        try:
+            cfg = config.load(root / config.CONFIG_FILENAME)
+            clock = budget.Deadline(min(cfg.budget.turn_timeout_s, supervisor.TURN_LIMIT),
+                                    started=started)
+            if notify:
+                notify("budget", clock.seconds)
+        finally:
+            # Even an invalid configuration consumes its turn number.
+            _require_time(clock, "before turn reservation")
+            locks.enter_context(transaction.exclusive(path))
+            number = _reserve(root, path, payload, clock)
+            registering = False
+            if number is not None:
+                counter = path
+                if notify is not None:
+                    closure = delivery.register(root, locks, clock, warnings)
+                    try:
+                        slot = delivery.Delivery(root, session, number, payload, clock,
+                                                 closure=closure)
+                    except (OSError, KeyError, TypeError, ValueError, RuntimeError):
+                        pass  # No trustworthy destination. Keep the ordinary Stop path.
+        if number is None:
+            if notify is not None:
+                delivery.remind(root, locks, clock, warnings)
+            return _emit_summary(appendix.Turn(unknown="interrupted Stop recovered, "
+                                               "turn number already used", checks_seen=None), suffix())
+        audited = audit(root, payload, session, number, raw, now, started, cfg=cfg,
+                        checkpoint=checkpoint)
     except Exception as error:
+        if registering and not clock.expired():
+            # Even the project lock or reservation can be unavailable.
+            delivery.register(root, locks, clock, warnings)
         if writable and not clock.expired():
-            record.report_failure(root, COMPONENT, raw, error, now)
+            record.report_failure(root, COMPONENT, raw, error, now, clock=clock)
         audited = appendix.Turn(unknown="Audit incomplete · " + _one_line(error), checks_seen=None)
 
+    advanced = False
     if counter is not None:
+        if audited.unknown:
+            checkpoint(audited)
         try:
             _require_time(clock, "before counter advance")
+            if (audited.calibration == "unconfirmed"
+                    and transaction.pending(calibration.claims_log(root)).exists()):
+                raise TurnError("calibration transaction pending")
             advance(counter, number, clock)
+            advanced = True
         except Exception as error:
             if not clock.expired():
-                record.report_failure(root, COMPONENT, raw, error, now)
+                record.report_failure(root, COMPONENT, raw, error, now, clock=clock)
             audited = _failed(audited, "counter advance unconfirmed", error)
 
     if clock.expired() and audited.unknown:
-        return _emit_summary(audited)
+        return _emit_summary(audited, suffix())
     try:
         _require_time(clock, "before rendering")
-        message = appendix.render(audited)
+        if warnings:
+            tail = suffix()
+            message = appendix.render(audited, limit=appendix.LIMIT - len(tail)) + tail
+        else:
+            message = appendix.render(audited)
         _require_time(clock, "after rendering")
         output = _encode(message)
         _require_time(clock, "after output preparation")
+        if advanced:
+            transaction.remove(transaction.pending(counter), clock)
+            _require_time(clock, "after turn confirmation")
     except Exception as error:
         # The Stop timeout still leaves a margin for a bounded summary. Never
         # retry a write, including stdout, whose first write may have succeeded.
-        return _emit_summary(_failed(audited, "output", error))
+        return _emit_summary(_failed(audited, "output", error), suffix())
     return _emit(output)
 
 
-def _emit_summary(turn: appendix.Turn) -> int:
+def _emit_summary(turn: appendix.Turn, tail="") -> int:
     try:
-        message = appendix.emergency(turn)
+        message = appendix.emergency(turn, limit=appendix.LIMIT - len(tail))
     except Exception:
         # Even a broken summary formatter must leave a visible error.
         contradictions = sum(j.verdict == join.CONTRADICTED for j in turn.judged)
@@ -124,7 +227,7 @@ def _emit_summary(turn: appendix.Turn) -> int:
         message = (f"claim-ledger · UNKNOWN · CONTRADICTED {contradictions} · "
                    f"summary unavailable · {failed} failed · {unknown} unknown · "
                    f"{appendix.check_count(turn.checks_seen)}")
-    return _emit(json.JSONEncoder().encode({"systemMessage": message}))
+    return _emit(json.JSONEncoder().encode({"systemMessage": message + tail}))
 
 
 def _emit(output: str) -> int:
@@ -148,10 +251,11 @@ def _require_time(clock: budget.Deadline, stage: str) -> None:
 
 
 def audit(root: Path, payload: dict, session: str, number: int, raw: bytes,
-          now: datetime, started: float, *, cfg: config.Config | None = None) -> appendix.Turn:
+          now: datetime, started: float, *, cfg: config.Config | None = None,
+          checkpoint=lambda result: None) -> appendix.Turn:
     """Keep the last reliable result at each stage, independently of persistence."""
     cfg = cfg or config.load(root / config.CONFIG_FILENAME)
-    clock = budget.Deadline(cfg.budget.turn_timeout_s, started=started)
+    clock = budget.Deadline(min(cfg.budget.turn_timeout_s, supervisor.TURN_LIMIT), started=started)
     turn_id = _turn_id(payload)
     report = payload.get("last_assistant_message")
     report = report if isinstance(report, str) else ""
@@ -184,6 +288,7 @@ def audit(root: Path, payload: dict, session: str, number: int, raw: bytes,
             result = dataclasses.replace(result, attempts=attempts, writes=writes)
 
         # A hole invalidates the join, not the identities of intact rows.
+        checkpoint(result)
         lost = _errors_seen(root, session)
         if lost:
             stopped.append(f"{lost} recorder failure{'s' if lost != 1 else ''} "
@@ -206,18 +311,22 @@ def audit(root: Path, payload: dict, session: str, number: int, raw: bytes,
         _require_time(clock, "before extraction")
         extraction = _extract(cfg, clock, report)
         result = dataclasses.replace(result, defects=extraction.defects)
+        checkpoint(result)
         stage = "join"
         judged = _join(entries, mine, extraction.claims, cfg, root, clock)
         result = dataclasses.replace(result, judged=judged)
+        checkpoint(result)
         _require_time(clock, "after the join")
         stage = "coverage"
         unreported = coverage.unreported(mine, [j.claim for j in judged],
-                                         default_tier=cfg.default_tier)
+                                         default_tier=cfg.default_tier, cfg=cfg)
         result = dataclasses.replace(result, unreported=unreported)
+        checkpoint(result)
         _require_time(clock, "after coverage")
         stage = "check freshness"
         attempts = _recoveries(result, entries, cfg, root, clock)
         result = dataclasses.replace(result, attempts=attempts)
+        checkpoint(result)
         _require_time(clock, "before calibration")
         stage = "rechecking configuration"
         if record.read_config_baseline(root, session) != config.fingerprint(cfg.path):
@@ -229,12 +338,14 @@ def audit(root: Path, payload: dict, session: str, number: int, raw: bytes,
         _require_time(clock, "before saving calibration")
         if rows:
             result = dataclasses.replace(result, calibration="unconfirmed")
-            calibration.append(root, _timed_rows(rows, clock))
+            checkpoint(result)
+            calibration.append(root, rows, clock=clock)
         result = dataclasses.replace(result, calibration="saved" if rows else "no rows")
+        checkpoint(result)
         _require_time(clock, "after saving calibration")
     except Exception as error:
         if not clock.expired():
-            record.report_failure(root, COMPONENT, raw, error, now)
+            record.report_failure(root, COMPONENT, raw, error, now, clock=clock)
         return _failed(result, stage, error)
     return result
 
@@ -249,34 +360,30 @@ def _already_used(root: Path, session: str, number: int, clock: budget.Deadline)
         return True
     prefix = calibration.claim_id(session, number, "").encode()
     try:
-        log = calibration.claims_log(root).open("rb")
+        with transaction.snapshot(calibration.claims_log(root)) as log:
+            return _has_claims(log, prefix, session, number, clock)
     except FileNotFoundError:
         return False
-    with log:
-        while True:
-            _require_time(clock, "reading calibration")
-            chunk = log.read(256 * 1024)
-            if not chunk:
-                break
+
+
+def _has_claims(log, prefix, session, number, clock):
+    while True:
+        _require_time(clock, "reading calibration")
+        chunk = log.read(256 * 1024)
+        if not chunk:
+            break
+        if not chunk.endswith(b"\n"):
+            chunk += log.readline()
             if not chunk.endswith(b"\n"):
-                chunk += log.readline()
-                if not chunk.endswith(b"\n"):
-                    raise TurnError("incomplete calibration log")
-            if prefix in chunk:
-                for line in chunk.split(b"\n"):
-                    if prefix in line:
-                        row = json.loads(line)
-                        if (row.get("session") == session and row.get("turn_number") == number
-                                and row.get("row") in ("claim", "defect")):
-                            return True
+                raise TurnError("incomplete calibration log")
+        if prefix in chunk:
+            for line in chunk.split(b"\n"):
+                if prefix in line:
+                    row = json.loads(line)
+                    if (row.get("session") == session and row.get("turn_number") == number
+                            and row.get("row") in ("claim", "defect")):
+                        return True
     return False
-
-
-def _timed_rows(rows, clock):
-    """Check between synchronous appends. A partial batch must never be replayed."""
-    for row in rows:
-        _require_time(clock, "before calibration row")
-        yield row
 
 
 def _invalid(entries: list[evidence.Entry], session: str) -> str | None:
@@ -410,7 +517,7 @@ def _stopped(root: Path, session: str, cfg: config.Config,
     baseline = record.read_config_baseline(root, session)
     if baseline is None:
         _require_time(clock, "before seeding configuration")
-        record.seed_config_baseline(root, session, digest)
+        record.seed_config_baseline(root, session, digest, clock=clock)
         baseline = record.read_config_baseline(root, session)
     if baseline != digest:
         reasons.append(f"{config.CONFIG_FILENAME} changed during this session (I-8)")
@@ -435,7 +542,8 @@ def _errors_seen(root: Path, session: str) -> int:
     that must never be optimistic is this one.
     """
     try:
-        text = (root / record.ERRORS_LOG).read_text(encoding="utf-8")
+        with transaction.snapshot(root / record.ERRORS_LOG) as log:
+            text = log.read().decode("utf-8")
     except FileNotFoundError:
         return 0
     seen = 0
@@ -570,14 +678,4 @@ def _say(message: str) -> None:
 
 def _replace(path: Path, text: str, clock: budget.Deadline | None = None) -> None:
     """Write the whole file through a rename, so a reader never sees half of it."""
-    staged = path.with_name(f"{path.name}.{os.getpid()}.tmp")
-    if clock:
-        _require_time(clock, "before staging")
-    staged.write_text(text, encoding="utf-8")
-    if clock:
-        _require_time(clock, "before rename")
-    os.replace(staged, path)
-
-
-if __name__ == "__main__":
-    sys.exit(main())
+    transaction.replace(path, text.encode("utf-8"), clock)

@@ -55,14 +55,14 @@ match a pattern the readings of 19 and 20 November 2026 found behind verdicts
 that do not hold (docs/DECISIONS.md). `fallback`: a `suite_passed` naming no
 check, so verified through the one-check fallback on whatever check the session
 ran; since 0.3.9, of 10 December 2026, that check counts against such a claim,
-never for it, so `fallback` finds only claims an older join recorded. `earlier`: decided by a record of an earlier turn, which is how a plan's
-steps read as verified. R-6 admitted such a record until 0.3.7, of 28 November
-2026; since then the join makes such a claim `UNSUPPORTED`, so `earlier` finds
-only claims an older join recorded, and on those, the labels 0.3.7 takes away.
-A turn's own records are those the join takes for it: of the log as it stood
-when the turn ended, those of the prompt the turn answers. A file change in a
-turn whose own records hold a `git commit` is left out, as the join leaves it
-out, since committing an earlier write is what it says. `alias`: a
+never for it, so `fallback` finds only claims an older join recorded.
+`earlier` counts all historical verifications decided by another turn's
+record. R-6 stopped admitting those records on 28 November 2026 except for
+file changes with a commit match, an exception withdrawn on 14 December.
+The former commit pattern is a subset of `earlier`. A lexical match cannot
+establish which policy produced a stored verdict or what a commit included.
+Use the prompt's own records as they stood at that Stop, falling back to
+the turn number only where there was no prompt id. `alias`: a
 `suite_passed` that reached its check only through [checks.aliases], judged
 against PROJECT's configuration as it is now. `other-run`: of the records the
 claim's referents reach, among those the join was given, several differ in what
@@ -72,8 +72,8 @@ whichever of them it names. `later-pass`: the record that decided passed while
 another the referents reach, anywhere in the log before it, failed. That is as
 much as the log can show of a claim that tells of a failure and rests on a
 later pass; whether the sentence tells of one is a reading's to say.
-`fallback` or `earlier` is the count that stands for the patterns, on claims
-0.3.7 and 0.3.8 recorded `fallback` alone, and on claims 0.3.9 records neither; `alias` is shown beside it, since of
+The combined count includes each `fallback` or `earlier` claim once.
+`alias` is shown beside it, since of
 the 17 claims read by hand that it flagged and the other two did not, 1 did not
 hold. `other-run` and `later-pass` are shown beside it too, and are lists to
 read rather than counts: on the route of 20 November 2026, `other-run` flags 30
@@ -92,9 +92,9 @@ on a run of the same check or command that passed afterwards. A claim whose
 record the log no longer holds is counted apart.
 
 `earlier` lists the claims the join made `UNSUPPORTED` because only a record
-of an earlier turn would have verified them: the labels 0.3.7 takes away in
-daily use, now that R-6 counts such a record against a claim, never for it.
-join.py writes its note after such a claim's scope, so they are read off
+of an earlier turn would have verified them. This diagnostic follows the
+policy in force when the verdict was recorded, including the former commit
+exception. The join writes its reason after the scope, so rows are read off
 claims.jsonl as recorded, and no join is replayed. claims.jsonl does not say
 which version recorded a row, so --since TS, the time the project's release
 copy moved to 0.3.7, counts only the claims recorded from TS on, and the
@@ -163,7 +163,7 @@ from pathlib import Path
 REPO = Path(__file__).resolve().parents[1]
 sys.path[:0] = [str(REPO / "src"), str(REPO / "tools")]
 
-from ledger import config, evidence, join, record, turn  # noqa: E402
+from ledger import config, evidence, join, record, transaction, turn  # noqa: E402
 import measure_route  # noqa: E402  the fast run, the yardstick for "x fast"
 from ship import GIT_REPOSITORY_VARIABLES  # noqa: E402  left set by a hook, they move git
 
@@ -508,9 +508,8 @@ def misplaced(args) -> int:
                  if len(known) < len(group) else ""))
         if not known:
             continue
-        print(f"      fallback {count['fallback']}, earlier {count['earlier']} (not counting "
-              f"{count['committed']} file change{'s' if count['committed'] != 1 else ''} in a "
-              f"turn that ran git commit), alias {count['alias']}, "
+        print(f"      fallback {count['fallback']}, earlier {count['earlier']} "
+              f"(former commit pattern {count['commit-match']}), alias {count['alias']}, "
               f"other-run {count['other-run']}, later-pass {count['later-pass']}; "
               f"fallback or earlier {flagged} of {len(known)} ({flagged / len(known):.0%})")
         unread = [found for row, found in group
@@ -595,11 +594,10 @@ def _patterns(row: Mapping, decided: evidence.Entry, cfg: config.Config,
             found.add("alias")
     mine = {entry.position for entry in own}
     if decided.position not in mine:
-        # A file change in a turn that committed says what the commit took in,
-        # and an earlier write is what it took in: the exception R-6 keeps.
-        committed = any(join.names_command(["git commit"], entry.record) for entry in own)
-        found.add("committed" if row.get("type") == "file_changed" and committed
-                  else "earlier")
+        found.add("earlier")
+        if row.get("type") == "file_changed" and any(
+                join.names_command(["git commit"], entry.record) for entry in own):
+            found.add("commit-match")
     if row.get("type") in ("command_run", "suite_passed"):
         # The join takes the last record its referents reach, of those it was
         # given, so where several differ in what they ran, the command the scope
@@ -1451,11 +1449,18 @@ def _when(text: object) -> datetime | None:
     return moment if moment.tzinfo is not None else None
 
 
+def _read_text(path: Path) -> str:
+    if path.name in ("claims.jsonl", "errors.log"):
+        with transaction.snapshot(path) as stream:
+            return stream.read().decode("utf-8")
+    return path.read_text(encoding="utf-8")
+
+
 def _numbered(path: Path) -> list[tuple[int, dict]]:
     """Each JSON object of a file with its line number, the lines split as `_lines`
     splits them, so a number is the one a reader finds in the file."""
     try:
-        text = path.read_text(encoding="utf-8")
+        text = _read_text(path)
     except FileNotFoundError:
         return []
     found = []
@@ -1693,7 +1698,7 @@ def _claim_rows(root: Path) -> list[dict]:
 
 def _lines(path: Path) -> Iterable[dict]:
     try:
-        text = path.read_text(encoding="utf-8")
+        text = _read_text(path)
     except FileNotFoundError:
         return []
     found = []

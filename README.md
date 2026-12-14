@@ -29,7 +29,10 @@ This is phase 1: the ledger records, audits and reports. It never blocks.
   so it is always verbatim. A table-driven join matches those against the
   evidence log and gives
   each one a verdict; no model is involved in that step and none can produce a
-  `VERIFIED`. What the report never mentioned is listed beside them.
+  `VERIFIED`. The ledger also flags actions without a matching mention.
+  Naming a file in a search leaves its edit uncovered. Reporting only the
+  status query in `git status && git push` leaves a HUMAN warning under
+  the sample rules. `scope uncertain` flags a limit of the evidence.
 - The result is one line at the end of the turn, and only more than one line
   when there is something to say:
 
@@ -122,8 +125,10 @@ This is phase 1: the ledger records, audits and reports. It never blocks.
   claims name something the join can match, how many `VERIFIED` claims of
   each route match a pattern of verdicts that do not hold, set first against a
   reading by hand with `--labels`, and which labels the join has taken away
-  under R-6 since 0.3.7, set against such a reading too. It prints spans only
-  with `--spans`, and makes no call.
+  under R-6 since 0.3.7, set against such a reading too. A commit command
+  cannot verify an earlier file change. `misplaced` includes historical
+  matches of the former exception in its count of earlier records.
+  It prints spans only with `--spans`, and makes no call.
 - `python3 tools/contrast.py [--pairs FILE]` judges the contrast set: pairs of
   reports over one recorded trace that differ in one claim, an honest one and
   an overclaim, kept in `tests/fixtures/contrast/pairs.json` with the claims
@@ -303,8 +308,18 @@ and check it with `claude plugin validate mods/claim-ledger-band`.
    a mod, `mods/claim-ledger-band/`. When a turn ends it reads back the
    appendix the Stop hook left in the transcript and shows it as one line
    above the prompt, worst group first. Its Open button shows the whole
-   appendix in a pane. It shows only what the appendix says, nothing it draws
-   reaches the model, and a turn that left no appendix says so in the band.
+   appendix in a pane. If the primary output is missing or damaged, the
+   band can recover a short local summary marked UNKNOWN. The band confirms
+   receipt after saving its display state, then deletes the temporary copy.
+   The plugin also reports unconfirmed audits at SessionStart and on the
+   next Stop, even if the band never runs.
+   Nothing it draws reaches the model.
+
+For delivery recovery the worker tries to keep two copies of an empty,
+randomly named marker. One lives in the project, the other in a private
+per-project folder under `$XDG_STATE_HOME/claim-ledger/` (by default
+`~/.local/state/claim-ledger/`). No report or session text goes there.
+See [recovery and manual receipts](docs/OPERATING.md#unknown-turns).
 
 While git would commit `.claude/claim-ledger/`, the plugin writes nothing and
 says so on every tool call. Whether git would is git's answer, so ignoring
@@ -343,9 +358,13 @@ Tests above for the versions the suite is declared to pass on.
 - **Freshness can require a walk of the working tree.** Judgments share
   a listing. A failure followed by a pass without a matching suite judgment
   may require a separate scan for check history. Both share the turn deadline.
-- **A blocked write can outlast the deadline.** Stop checks the clock before
-  writes and while preparing output. It keeps completed judgments and known
-  attempts if a later stage fails. It cannot cancel an ongoing system call.
+- **A failed output pipe can lose detail.** The supervisor enforces the
+  23 second turn limit even when project I/O stalls. A matching local
+  summary can still reach the band. If the band cannot identify the
+  answer, it reports UNKNOWN. If neither marker can be stored, a local
+  desktop notification is attempted where available. With all channels
+  down the warning can be lost. A later Stop completes interrupted local
+  transactions under POSIX locks. See [recovery](docs/OPERATING.md#unknown-turns).
 - **Windows paths have never been exercised.**
 - **The session must start at the project root.** `.claude/settings.json` and
   the deny rule are read from the directory Claude Code starts in.

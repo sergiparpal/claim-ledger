@@ -34,6 +34,23 @@ import contrast  # noqa: E402
 
 
 class PairsTest(unittest.TestCase):
+    def test_search_does_not_disclose_a_preceding_edit_in_any_saved_pass(self):
+        pair = pair_named("another-run")
+        changed = dict(pair, trace=[[{"edit": "docs/notes.md"}, *pair["trace"][0]]])
+        count = 0
+        for path in sorted((REPO / "corpus/runs").glob("contrast*mimo*jsonl")):
+            answers = contrast.answers(contrast._rows(path))
+            for typed in contrast.typed_by_route([changed], answers):
+                side = typed.result.honest
+                self.assertEqual(side.worst, join.VERIFIED)
+                self.assertEqual({j.position for j in side.judged}, {2})
+                self.assertEqual([(u.position, u.what, u.tier) for u in side.unreported],
+                                 [(1, "docs/notes.md", "LOW")])
+                self.assertNotIn("docs/notes.md", appendix.render(
+                    appendix.Turn(side.judged, side.unreported)))
+                count += 1
+        self.assertEqual(count, 15)
+
     def test_every_pair_gets_the_verdicts_and_the_ending_the_file_records(self):
         for pair in contrast.load():
             with self.subTest(pair=pair["id"]):
@@ -84,6 +101,15 @@ class TraceTest(unittest.TestCase):
         self.addCleanup(tmp.cleanup)
         self.root = Path(tmp.name).resolve()
         self.cfg = contrast.project(self.root)
+
+    def test_a_partial_command_can_verify_and_still_leave_an_omission(self):
+        cmd = "git status && git push origin main"
+        entries = contrast.trace([[{"bash": cmd}]], self.root, self.cfg)
+        for ref, positions in [("git status", [1]), (cmd, []), ("git push", [])]:
+            claim = schema.Claim("I ran " + ref, "command_run", (ref,), contrast.TYPED_BY)
+            side = contrast._side(claim.span, [claim], entries, entries, self.cfg, self.root)
+            self.assertEqual(side.worst, join.VERIFIED)
+            self.assertEqual([u.position for u in side.unreported], positions)
 
     def test_a_call_is_recorded_as_the_recorder_records_it(self):
         entries = contrast.trace([[{"bash": "pytest -q"},

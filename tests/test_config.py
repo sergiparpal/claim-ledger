@@ -384,6 +384,26 @@ class TierPrecedenceTest(ConfigTest):
     def assertTier(self, tier, rule, tool, **action):
         self.assertEqual(self.cfg.tier_for(tool, **action), config.TierMatch(tier, rule))
 
+    def test_only_the_projects_rule_makes_the_second_segment_consequential(self):
+        from ledger import coverage, evidence, record, schema
+        from datetime import datetime, timezone
+
+        payload = dict(tool_name="Bash", session_id="s", hook_event_name="PostToolUse",
+                       tool_input={"command": "build show && build release live"})
+        claim = schema.Claim("I inspected it.", "command_run", ("build show",),
+                             schema.Provenance("", "", "", ""))
+        for rule, tier in [("build sign:*", REVIEW), ("build release:*", HUMAN)]:
+            cfg = self.load_text(edited("Bash(git push*)", f"Bash({rule})"))
+            row = record.build(payload, cfg, self.dir, turn_id="p", turn_number=1,
+                               ts_end=datetime.now(timezone.utc))
+            self.assertEqual(row["tier"], tier)
+            entries = [evidence.Entry(1, row, "")]
+            listed = coverage.unreported(entries, [claim], cfg=cfg)
+            self.assertEqual([u.position for u in listed], [1] if tier == HUMAN else [])
+            release = schema.Claim("Released.", "command_run", ("build release",),
+                                   claim.provenance)
+            self.assertEqual(coverage.unreported(entries, [release], cfg=cfg), ())
+
     def test_paths(self):
         cases = [
             ("migrations/0007_add_index.sql", HUMAN, "migrations/**"),

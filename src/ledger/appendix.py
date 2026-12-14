@@ -106,22 +106,22 @@ class Turn:
     calibration: str | None = None
 
 
-def render(turn: Turn) -> str:
+def render(turn: Turn, *, limit: int = LIMIT) -> str:
     """Budget whole entries, including the exact cost of reporting omissions."""
-    return _render(turn, summary=False)
+    return _render(turn, summary=False, limit=min(limit, LIMIT))
 
 
-def emergency(turn: Turn) -> str:
+def emergency(turn: Turn, *, limit: int = LIMIT) -> str:
     """No detail formatting on the error path. Keep totals and log pointers."""
-    return _render(turn, summary=True)
+    return _render(turn, summary=True, limit=min(limit, LIMIT))
 
 
-def _render(turn: Turn, *, summary: bool) -> str:
+def _render(turn: Turn, *, summary: bool, limit: int = LIMIT) -> str:
     checks = check_count(turn.checks_seen)
     reason = " ".join(turn.unknown.splitlines()) if turn.unknown is not None else None
     if reason is not None and not (turn.judged or turn.unreported or turn.defects or turn.attempts):
         line = f"{HEAD} · UNKNOWN · {reason} · {checks}"
-        if len(line) > LIMIT:
+        if len(line) > limit:
             return f"{HEAD} · UNKNOWN · {elide(reason)} · {checks}"
         return line
 
@@ -178,7 +178,7 @@ def _render(turn: Turn, *, summary: bool) -> str:
             omitted[name] = next(items)[0]
             continue
         for block, ref in _blocks(items, name, positions, scopes):
-            if used + len(block) > LIMIT:
+            if used + len(block) > limit:
                 omitted[name] = ref
                 break
             kept[name].append((block, ref))
@@ -197,7 +197,7 @@ def _render(turn: Turn, *, summary: bool) -> str:
             tail = _footer(turn, trailer, counts, kept, attempts)
         pointers = {n: f"\n  … {n} from {'log ' if n in HISTORY else ''}{ref}"
                     for n, ref in omitted.items()}
-        if used + sum(map(len, pointers.values())) + len(tail) <= LIMIT:
+        if used + sum(map(len, pointers.values())) + len(tail) <= limit:
             break
         name = next(n for n in reversed(groups) if n != TURN_ERROR and kept[n])
         block, omitted[name] = kept[name].pop()
@@ -301,6 +301,8 @@ def _blocks(items, name: str, positions: dict[int, Attempt],
                 scopes.add(item.position)
         elif name in TIERS:
             what = f"Check at {ref}" if item.position in positions else item.what
+            if item.uncertain:
+                what += " · scope uncertain"
             yield f"\n  {_indent(what)} ({name})", ref
         else:
             yield f'\n  "{elide(item.span)}" — {_indent(item.reason)}', ref

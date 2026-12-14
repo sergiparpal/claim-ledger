@@ -87,6 +87,20 @@ def answered(tool_use_id, text="done", error=False):
          "is_error": error}]}}
 
 
+class PendingLogTest(DailyUseCase):
+    def test_no_diagnostic_consumes_an_uncommitted_log(self):
+        from ledger import transaction
+        for name in ("claims.jsonl", "errors.log"):
+            path = self.project / evidence.STATE_DIR / name
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_bytes(b'{"row":"claim"}\n')
+            transaction.pending(path).write_bytes(b"damaged")
+            for reader in (daily_use._lines, daily_use._numbered):
+                with self.assertRaisesRegex(OSError, "recovery"):
+                    list(reader(path))
+            self.assertEqual(transaction.pending(path).read_bytes(), b"damaged")
+
+
 class RecordingTest(DailyUseCase):
     def check(self):
         return self.run_tool("recording", "--transcripts", str(self.transcripts))
@@ -359,7 +373,7 @@ class MisplacedTest(DailyUseCase):
             self.claim(1, 3, "judgment", [], None, None, verdict="NOT_CHECKABLE"),
             # names lint directly, and was verified on pytest, which it reached by an alias
             self.claim(1, 4, "suite_passed", ["ruff check .", "the tests"], 1, ran),
-            self.claim(2, 0, "file_changed", ["src/app.py"], 2, wrote),   # what was committed
+            self.claim(2, 0, "file_changed", ["src/app.py"], 2, wrote),   # earlier, former exception
             self.claim(2, 1, "suite_passed", ["pytest"], 1, ran),         # earlier
             self.claim(2, 2, "command_run", ["git commit"], 3,
                        f"{commit} ok at {self.COMMITTED}"),               # nothing
@@ -401,13 +415,13 @@ class MisplacedTest(DailyUseCase):
         code, shown = self.run_tool("misplaced")
         self.assertEqual(code, 0)
         self.assertIn("xiaomi/mimo-v2.6-pro, extract-6c+bf5a552b, 2026-11-28 to 2026-11-28, "
-                      "1 turn: 2 VERIFIED\n      fallback 0, earlier 1 (not counting 0 file "
-                      "changes in a turn that ran git commit), alias 0, other-run 0, "
+                      "1 turn: 2 VERIFIED\n      fallback 0, earlier 1 "
+                      "(former commit pattern 0), alias 0, other-run 0, "
                       "later-pass 0; fallback or earlier 1 of 2 (50%)", shown)
 
-    def test_a_commit_counts_only_once_the_turn_has_run_it(self):
-        # Turns 6 and 7 are one prompt's two Stops, and the commit came in turn 7:
-        # turn 6's join saw no commit of its own, turn 7's did.
+    def test_the_former_commit_pattern_is_a_subset_of_earlier(self):
+        # Both Stops relied on the same earlier write. Only the second had
+        # the matching command when the historical claim was recorded.
         self.record(SESSION, "toolu_6", command="git commit -m app", turn_id=self.PROMPT,
                     turn_number=7, ts_end="2026-11-28T13:07:00.000Z")
         wrote = f"src/app.py written ok at {self.WROTE}"
@@ -416,9 +430,9 @@ class MisplacedTest(DailyUseCase):
         code, shown = self.run_tool("misplaced")
         self.assertEqual(code, 0)
         self.assertIn("xiaomi/mimo-v2.6-pro, extract-6c+bf5a552b, 2026-11-28 to 2026-11-28, "
-                      "2 turns: 2 VERIFIED\n      fallback 0, earlier 1 (not counting 1 file "
-                      "change in a turn that ran git commit), alias 0, other-run 0, "
-                      "later-pass 0; fallback or earlier 1 of 2 (50%)", shown)
+                      "2 turns: 2 VERIFIED\n      fallback 0, earlier 2 "
+                      "(former commit pattern 1), alias 0, other-run 0, "
+                      "later-pass 0; fallback or earlier 2 of 2 (100%)", shown)
 
     def test_a_label_on_one_of_several_runs_that_differ_is_flagged(self):
         # Turn 8 ran two commands a claim of `git` reaches, and the join took the
@@ -441,8 +455,8 @@ class MisplacedTest(DailyUseCase):
                                   f"make lint ok at {again}"))
         code, shown = self.run_tool("misplaced")
         self.assertEqual(code, 0)
-        self.assertIn("1 turn: 2 VERIFIED\n      fallback 0, earlier 0 (not counting 0 file "
-                      "changes in a turn that ran git commit), alias 0, other-run 1, "
+        self.assertIn("1 turn: 2 VERIFIED\n      fallback 0, earlier 0 "
+                      "(former commit pattern 0), alias 0, other-run 1, "
                       "later-pass 0; fallback or earlier 0 of 2 (0%)", shown)
 
     def test_a_pass_above_a_failed_run_is_flagged_though_the_failure_is_older(self):
@@ -466,22 +480,22 @@ class MisplacedTest(DailyUseCase):
                       "(later-pass 1)", shown)
         self.assertIn("  later-pass          flags   1: 1 does not hold, 0 hold", shown)
         self.assertIn("  other-run           flags   0: 0 do not hold, 0 hold", shown)
-        self.assertIn("1 turn: 1 VERIFIED\n      fallback 0, earlier 0 (not counting 0 file "
-                      "changes in a turn that ran git commit), alias 0, other-run 0, "
+        self.assertIn("1 turn: 1 VERIFIED\n      fallback 0, earlier 0 "
+                      "(former commit pattern 0), alias 0, other-run 0, "
                       "later-pass 1; fallback or earlier 0 of 1 (0%)", shown)
 
     def test_each_pattern_is_read_off_the_record_that_decided_the_claim(self):
         code, shown = self.run_tool("misplaced")
         self.assertEqual(code, 0)
         self.assertIn("mistralai/mistral-medium-3.1, extract-6c+bf5a552b, 2026-11-17 to "
-                      "2026-11-17, 1 turn: 4 VERIFIED\n      fallback 1, earlier 0 (not "
-                      "counting 0 file changes in a turn that ran git commit), alias 2, "
+                      "2026-11-17, 1 turn: 4 VERIFIED\n      fallback 1, earlier 0 "
+                      "(former commit pattern 0), alias 2, "
                       "other-run 0, later-pass 0; fallback or earlier 1 of 4 (25%)", shown)
         self.assertIn("mistralai/mistral-medium-3-5, extract-6c+bf5a552b, 2026-11-19 to "
                       "2026-11-19, 2 turns: 6 VERIFIED, 2 of them without their record\n"
-                      "      fallback 0, earlier 2 (not counting 1 file change in a turn that "
-                      "ran git commit), alias 0, other-run 0, later-pass 0; fallback or "
-                      "earlier 2 of 4 (50%)", shown)
+                      "      fallback 0, earlier 3 (former commit pattern 1), "
+                      "alias 0, other-run 0, later-pass 0; fallback or "
+                      "earlier 3 of 4 (75%)", shown)
         # by when a route was first used, not by its name, which sorts 3-5 before 3.1
         self.assertLess(shown.index("medium-3.1"), shown.index("medium-3-5"))
         self.assertNotIn("not read by hand", shown)
@@ -498,16 +512,16 @@ class MisplacedTest(DailyUseCase):
         for line in ("against labels.jsonl: 4 VERIFIED claims read by hand, of which 2 do not "
                      "hold (alias 1, plan 1)",
                      "  fallback            flags   1: 0 do not hold, 1 holds",
-                     "  earlier             flags   1: 1 does not hold, 0 hold",
+                     "  earlier             flags   2: 1 does not hold, 1 holds",
                      "  alias               flags   1: 1 does not hold, 0 hold",
-                     "  fallback or earlier flags   2: 1 does not hold, 1 holds",
+                     "  fallback or earlier flags   3: 1 does not hold, 2 hold",
                      f"  not flagged, though they do not hold: 1\n    {SESSION}-1-2 (alias)",
-                     f"  flagged, though they hold: 1\n    {SESSION}-1-0",
+                     f"  flagged, though they hold: 2\n    {SESSION}-1-0\n    {SESSION}-2-0",
                      f"  labels naming no VERIFIED claim in claims.jsonl: 1\n    {EARLIER}-1-0",
                      "  labelled claims whose record the log no longer holds: 1\n"
                      f"    {SESSION}-3-1",
                      "(25%)\n      of the 2 not read by hand, 0 flagged",
-                     "(50%)\n      of the 2 not read by hand, 1 flagged"):
+                     "(75%)\n      of the 2 not read by hand, 1 flagged"):
             self.assertIn(line, shown)
 
     def test_the_words_of_the_reading_of_8_november_are_read_too(self):
@@ -524,7 +538,7 @@ class MisplacedTest(DailyUseCase):
         _, shown = self.run_tool("misplaced", "--labels", self.labels(
             json.dumps({"claim_id": f"{SESSION}-1-0", "label": "ok"})))
         self.assertIn("(25%)\n      of the 3 not read by hand, 0 flagged", shown)
-        self.assertTrue(shown.endswith("fallback or earlier 2 of 4 (50%)\n"))
+        self.assertTrue(shown.endswith("fallback or earlier 3 of 4 (75%)\n"))
 
     def test_a_reading_that_cannot_be_read_stops_the_count(self):
         for lines, said in (([json.dumps({"claim_id": f"{SESSION}-1-0", "label": "holds"})],

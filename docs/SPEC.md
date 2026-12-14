@@ -24,7 +24,7 @@ This spec covers phases 0 and 1 of the requirements document: the evidence log, 
 - `HUMAN`-tier acknowledgement belongs to phase 3.
 - The recall threshold is declared before the first measurement, not before the code.
 
-**Requirements covered here:** R-1 to R-29, R-34 to R-45, and I-1 to I-10. R-30 to R-33 are the gate itself: specified in the requirements document, implemented in phases 2 and 3. R-25 is here because the tier matching the gate will use is what phase 1 already needs to decide which actions are consequential. Last edited 14 December 2026 for the appendix counts and band contract. On 20 November 2026 the provisional route came to be `mimo-v2.6-pro` on `deepinfra/fp8`, with thinking disabled, in the example configuration and § Extractor contract; on 19 November it came to be `mistral-medium-3-5` on `mistral/zdr`, with reasoning set to none, after the endpoint of `mistral-medium-3.1` went; on 6 November two candidates that carry the guide's two rules of 5 November, and the guide itself sent as the prompt, came to be listed among the prompts measured and not taken, and the stronger models came to be said to have been screened with `extract-6c` as well, and the prompt of a review step measured that day came to be named beside them (§ Extractor contract), and reports rebuilt from the transcripts of a project the plugin never ran in came to be described (§ Corpus capture); on 5 November the prompt came to be `extract-6c`, with the guide's rules of 4 November and rules of its own drawn from the guide's, and the guide came to hold two typing rules more that the prompt does not (§ Extractor contract); on 4 November the prompt came to be `extract-5c`, with the guide's rules of 2 and 3 November and a second rule for tables, and the guide came to hold two typing rules more that the prompt did not; on 3 November the guide came to hold a third typing rule the prompt did not, and on 2 November two; on 1 November the prompt came to read a table a row at a time, the route of 23 September came to be described by what its replies showed rather than by what turned its thinking off, and the schema came to be said to hold nearly every answer rather than every one (§ Extractor contract); on 31 October the extractor's deadline moved from 12 to 20 seconds, the turn budget to 23 and the Stop hook's timeout to 28 (§ Configuration, § Hook wiring); on 25 October the prompt came to carry the typing rules of ANNOTATING and the provisional route, `mistral-medium-3.1` on `mistral/zdr`, came to be named (§ Extractor contract); on the 24th § Corpus capture came to say how recall, the spurious share and the annotator's agreement are counted; on the 23rd the corpus came to be annotated by a model and anchored by a few reports annotated by hand (§ Corpus capture, REQUIREMENTS A-12); on 19 October the measurement came to report the share of usable referents beside recall, and on the 18th to run each candidate three times, judged by its worst pass, the day the extractor moved to the sentence contract (§ Extractor contract): a copy of this document without this sentence is stale.
+**Requirements covered here:** R-1 to R-29, R-34 to R-45, and I-1 to I-10. R-30 to R-33 are the gate itself: specified in the requirements document, implemented in phases 2 and 3. R-25 is here because the tier matching the gate will use is what phase 1 already needs to decide which actions are consequential. Last edited 14 December 2026 for the appendix counts, band contract, R-6 and supervised Stop recovery. On 20 November 2026 the provisional route came to be `mimo-v2.6-pro` on `deepinfra/fp8`, with thinking disabled, in the example configuration and § Extractor contract; on 19 November it came to be `mistral-medium-3-5` on `mistral/zdr`, with reasoning set to none, after the endpoint of `mistral-medium-3.1` went; on 6 November two candidates that carry the guide's two rules of 5 November, and the guide itself sent as the prompt, came to be listed among the prompts measured and not taken, and the stronger models came to be said to have been screened with `extract-6c` as well, and the prompt of a review step measured that day came to be named beside them (§ Extractor contract), and reports rebuilt from the transcripts of a project the plugin never ran in came to be described (§ Corpus capture); on 5 November the prompt came to be `extract-6c`, with the guide's rules of 4 November and rules of its own drawn from the guide's, and the guide came to hold two typing rules more that the prompt does not (§ Extractor contract); on 4 November the prompt came to be `extract-5c`, with the guide's rules of 2 and 3 November and a second rule for tables, and the guide came to hold two typing rules more that the prompt did not; on 3 November the guide came to hold a third typing rule the prompt did not, and on 2 November two; on 1 November the prompt came to read a table a row at a time, the route of 23 September came to be described by what its replies showed rather than by what turned its thinking off, and the schema came to be said to hold nearly every answer rather than every one (§ Extractor contract); on 31 October the extractor's deadline moved from 12 to 20 seconds, the turn budget to 23 and the Stop hook's timeout to 28 (§ Configuration, § Hook wiring); on 25 October the prompt came to carry the typing rules of ANNOTATING and the provisional route, `mistral-medium-3.1` on `mistral/zdr`, came to be named (§ Extractor contract); on the 24th § Corpus capture came to say how recall, the spurious share and the annotator's agreement are counted; on the 23rd the corpus came to be annotated by a model and anchored by a few reports annotated by hand (§ Corpus capture, REQUIREMENTS A-12); on 19 October the measurement came to report the share of usable referents beside recall, and on the 18th to run each candidate three times, judged by its worst pass, the day the extractor moved to the sentence contract (§ Extractor contract): a copy of this document without this sentence is stale.
 
 **Revised 19 September 2026**, after the step-1 session verified the hook payloads and measured concurrent appends. What changed: the record dropped its counter and its exit code, gained an outcome and a turn id; freshness moved to join time; `[checks]` takes exact invocations instead of globs; config protection became detection rather than prevention.
 
@@ -45,7 +45,10 @@ claim-ledger/
 │   ├── coverage.py            consequential actions the report never mentions
 │   ├── appendix.py            rendering, collapsed and expanded
 │   ├── budget.py              the turn's wall clock, and abandoning a slow stage
-│   ├── turn.py                Stop handler: the pipeline, end to end
+│   ├── delivery.py            private summary for the band
+│   ├── supervisor.py          Stop clock, process control and public output
+│   ├── transaction.py         journaled appends and atomic publication
+│   ├── turn.py                Stop handler and audit worker
 │   └── calibration.py         the durable claims-and-verdicts log
 ├── tests/
 │   ├── fixtures/              synthetic sessions: evidence log + report text
@@ -63,7 +66,10 @@ Runtime state, none of it committed:
 ```text
 .claude/claim-ledger/
 ├── sessions/<session_id>.jsonl      the evidence log
+├── sessions/<session_id>.turn       next turn number
+├── sessions/<session_id>.confighash opening configuration hash
 ├── reports/<session_id>-<n>.md      captured reports, phase 0 onwards
+├── delivery/<session_id>.json        temporary summary awaiting receipt
 ├── claims.jsonl                     the calibration log
 └── errors.log                       pipeline failures, with their turn ids
 ```
@@ -191,7 +197,7 @@ A mutation record carries `files` instead of `command` and `check_id`: `[{"path"
 | `kind` | `check` when the command matches an entry in `[checks]`, `mutation` for `Edit`, `Write` and `NotebookEdit`, `other` otherwise |
 | `check_id` | present only on `check` records, straight from the config |
 | `turn_id` | the harness's prompt id, and nothing else. `null` when the payload carried none, which is the case before the first prompt and on a CLI older than v2.1.196. It is never a counter: the same word meaning two things in the log and in a captured report is what the join has to cross at step 8 |
-| `turn_number` | the session's own count of turns, always present. The recorder reads it from `sessions/<session>.turn` and treats a missing file as turn 1; it never writes that file, because a counter the recorder incremented would be the read-modify-write this design forbids. The Stop handler attempts one advance per turn while time remains, and names the captured report `<session>-<turn_number>.md` |
+| `turn_number` | the session's own count of turns, always present. The recorder reads `sessions/<session>.turn` (initially 1) and steps past an outstanding reservation; it never writes that file, because a counter the recorder incremented would be the read-modify-write this design forbids. The Stop handler attempts one advance per turn while time remains, and names the captured report `<session>-<turn_number>.md` |
 | `ts_end` | when the record is written, which is when the hook fires. No hook payload carries a start time; `duration_ms` is recorded when supplied |
 | `files` | mutation records only: the path from `tool_input`, with its mtime read by `stat` after the call returns |
 | `tier` | resolved at write time from the config, so the log stays readable without it |
@@ -332,21 +338,23 @@ nothing, and nothing is what the claim is then supported by. The same holds for
 a check that passed and was then re-run into a failure — `CONTRADICTED`, on the
 strength of the second run. Evidence does not accumulate; it is superseded.
 
-**An earlier turn's record counts against a claim, never for it** (R-6, since
-28 November 2026). The join is given the turn's own records as well as the
-session's, picked out by prompt id as the turn picks them. If the record that
-would verify a claim belongs to an earlier turn, the evidence is in the state
-`earlier`, and the table makes the claim `UNSUPPORTED`. Since the join takes the
-last matching record, that happens only when the turn itself holds no match. The
-claim's scope names the earlier record and says why it does not count, so the
-appendix never says that nothing was found when something was. What an earlier
-record says against a claim stands: a check that later writes have staled, a run
-that failed, a run that may not have finished. There is one exception. A
-`file_changed` claim in a turn whose own records hold a `git commit` may rest on
-an earlier write, since committing that write is what such a claim says. A
-record holds a `git commit` when its first word is `git` and `commit` is among
-its words, the same rule by which the join matches any command. Before the rule
-was taken, distiller's log up to 28 November was replayed under it. It turned
+**An earlier turn's record counts against a claim, never for it** (R-6).
+The join uses the positions supplied by the turn handler. Repeated Stops for
+one prompt share its records. Only where a prompt id is absent does the
+handler use the turn number with a null id. When the deciding record lies
+outside those positions and would otherwise verify the claim, its state
+becomes `earlier`. The table gives `UNSUPPORTED`. Keep the record's position,
+time and scope, with the reason it cannot verify the claim. An earlier
+failure, unknown outcome or stale result still counts against a claim.
+
+A `git commit` command cannot establish that the commit included a particular
+version of an earlier write. Even when the report explicitly says it did, the
+file claim still needs a successful write of this turn to be verified. The
+join evaluates a claim to have run the command independently.
+
+The original 28 November 2026 rule included a commit exception withdrawn on
+14 December 2026. The following replay figures describe that original rule
+on distiller's log through 28 November. It turned
 112 of 1,050 `VERIFIED` labels into `UNSUPPORTED`, and made no verdict milder.
 102 of the 112 were read by hand, and 96 of those did not hold: steps still to
 come, runs recorded under another first word, checks the claim did not
@@ -388,7 +396,7 @@ written without its name (DECISIONS).
 | `file_changed` | found | `ok` | — | `VERIFIED` |
 | `file_changed` | found | `failed` or `unknown` | — | `UNSUPPORTED` |
 | `file_changed` | none | — | — | `UNSUPPORTED` |
-| any checkable | found only in an earlier turn | one that would verify it | — | `UNSUPPORTED`, with that record and the reason in its scope (R-6); a `file_changed` in a turn that runs `git commit` is judged as if the write were its own |
+| any checkable | found only in an earlier turn | one that would verify it | — | `UNSUPPORTED`, with that record and the reason in its scope (R-6) |
 | `suite_passed` naming no suite | the session's only check | `ok` | yes | `UNSUPPORTED`, with that check and the reason in its scope; any other outcome, or a stale run, as in the rows above |
 | any | — | — | — | `UNKNOWN` when the pipeline failed, the config changed, or `errors.log` has an entry for this session |
 
@@ -396,7 +404,33 @@ A `command_run` claim is about a command having run, so a failing run still veri
 
 Every `VERIFIED` carries its scope: the command, the outcome and the timestamp (I-4). A `command_run` verified against a failed run reads as ran, failed — which is accurate, and is why that row does not produce `CONTRADICTED`.
 
-**Coverage.** A mutation whose outcome is `failed` wrote nothing and is not consequential; one whose outcome is `unknown` may have written, so it is listed (R-22). After the join, take every `mutation` record of the turn that is not a failure, every `check` record that failed, and every command at a tier above the default — `git push` and `rm -rf` are in the sample config precisely so they show up here. Drop those a `file_changed` or `command_run` claim already names, and list what remains as `UNREPORTED` with its tier. `LOW`-tier actions are counted but not listed individually. This is what stops a bare "done" from passing (I-7).
+**Coverage.** A mutation whose outcome is `failed` wrote nothing and is not consequential; one whose outcome is `unknown` may have written, so it is listed (R-22). After the join, take every `mutation` record of the turn that is not a failure, every `check` record that failed, and every command at a tier above the default — `git push` and `rm -rf` are in the sample config precisely so they show up here.
+
+Only `file_changed` can name a mutation, by path. Only `command_run` can name
+a command, including a failed check with a recorded command. Use the join's
+matchers independently of the verdict. A search for a path leaves its edit
+unreported. A claim to have run a check can be VERIFIED and cover it while
+its failure stays visible. A `suite_passed` claim alone never covers the run.
+
+For a HUMAN command, also require a specific mention of the part that
+determined the tier. Use the effective configuration's word starts and
+segments on the protected line. Accept the full line, or each distinct
+decisive segment in full. For a single decisive segment also accept one
+ordered prefix of at least two words ending on a word boundary if it matches
+the same HUMAN rules with the same multiplicities. Thus `git push` covers
+`git push origin main` under the sample rules. Neither `git` nor `git status`
+covers `git status && git push origin main`. Never assemble a name from
+separate referents. Repeated identical segments, quotes, escapes, substitutions
+and rules visible only across segments need a complete line.
+
+Keep one UNREPORTED entry per outstanding event. Add `scope uncertain` when
+attribution is unclear, including a missing configuration, an unexplained
+recorded HUMAN tier, masking, a possible cut at the length limit or signs of
+an incomplete line. The recorder tiers the original. A later line can be
+lost without a trace even when the visible first line matches. Coverage
+cannot establish which branch ran, distinguish literal data in general or
+recover omitted text. The check link carries the same qualification.
+Count LOW without listing its paths (I-7).
 
 ## Appendix format
 
@@ -456,7 +490,7 @@ measure.
 - `NOT_CHECKABLE` claims are counted, never listed. Listing opinions back to their author is noise.
 - The whole thing is capped at 10,000 characters. The last line names the total number of entries dropped for space. The routine counts of verified and unchecked claims and LOW actions are separate.
 - The appendix goes to the user through `systemMessage`, and never into the model's context. Feeding it back would teach the agent what the ledger catches, which is the Goodhart failure the requirements name.
-- The band, `mods/claim-ledger-band/`, a mod listed in the same marketplace, shows the appendix again, read back from the transcript once the turn completes: one line above the prompt and the whole in a pane. It only draws, and nothing a mod draws enters the model's context. Its line names every group the appendix lists, in the appendix's order, with the appendix's last line after them (I-5). A turn that left no appendix says so (I-9).
+- The band, `mods/claim-ledger-band/`, a mod listed in the same marketplace, shows the appendix again, read back from the transcript once the turn completes: one line above the prompt and the whole in a pane. It acknowledges a matching local summary after saving its display state. Nothing it draws enters the model's context. Its line names every group the appendix lists, in the appendix's order, with the appendix's last line after them (I-5). A turn that left no appendix says so (I-9).
 
 ### Check history and incomplete audits, 14 December 2026
 
@@ -499,8 +533,135 @@ stage fails. Calibration status distinguishes unsaved, unconfirmed, saved
 and empty batches. Check the same wall clock through output preparation.
 Do not start another row or rename after expiry. The 20 second extraction
 limit sits inside the 23 second turn and 28 second Stop. Use the outer
-margin for a summary with references. Synchronous I/O already in progress
-can overrun either deadline. No background writer retries it.
+margin for a summary with references.
+
+### Supervised Stop and recovery, 14 December 2026
+
+The script registered in the hook starts the monotonic clock and runs
+the supervisor. A separate process group reads stdin, checks the ignore
+policy, loads the configuration and owns every project write. Its shorter
+configured budget can reduce the 23 second ceiling. Both clocks start at
+the same instant. Only the supervisor writes to the harness. It accepts a
+single complete result from a worker that exits successfully in time.
+A missing, damaged or late reply leaves the most recent complete UNKNOWN
+summary, or a generic UNKNOWN if none arrived. Kill the group on expiry and
+bound the wait for exit. Loss of the parent closes a control pipe watched
+by the worker. A kernel wait can defer termination and keep locks held.
+The output pipe has a bounded nonblocking send. A stopped reader, a
+blocked regular file or a stalled supervisor itself can prevent delivery.
+
+On a local POSIX filesystem, serialize Stops of a session with an exclusive
+lock. A concurrent Stop for that session returns UNKNOWN. Reserve the
+number in a checksummed `.turn.pending` file before capture. The reservation
+identifies a retry by a digest of prompt id, report and evidence length.
+Publish the opening hash, optional report, journal and counter through
+synced staging files and atomic replacement. Keep a published report on
+UNKNOWN. A stage alone authorizes no replay. Never reuse an interrupted
+number. The next Stop in that session advances a still-current reservation
+once, or observes an already advanced counter. A conflict stops recovery.
+If the request matches the outstanding reservation, report recovery as
+UNKNOWN and skip extraction. Once confirmed, even identical Stop events
+are separate closures. There is no unique harness delivery id.
+
+For calibration, annotations and error batches take the respective log's
+exclusive lock only during publication and recovery. Before appending,
+sync a checksummed journal beside the file with its device, inode, offset,
+a digest of up to 4096 preceding bytes and the exact batch. Use O_APPEND,
+sync the log and clear the journal. Sync directory changes at publication
+and confirmation. A subsequent writer completes only a matching prefix,
+including a torn line. A complete suffix needs no second append. An
+unexpected suffix, replaced file or damaged journal prevents replay.
+Calibration and daily diagnostics take shared locks and refuse pending
+batches. Raw readers can see unconfirmed bytes. The session evidence log
+keeps its existing writer and format. The recovery units are the capture,
+log batch and reserved turn, with independent confirmation points. No
+filesystem operation makes delivery to the harness atomic with persistence.
+
+### Recoverable band summary, 14 December 2026
+
+Stop writes the secondary summary only in the worker, after the ignore
+check and under the existing session lock. Each different checkpoint
+atomically replaces a mode 0600 file in the project's delivery directory.
+A fresh nonce binds the transcript path, session, prompt id and exact
+answer by SHA-256. Stop records device, inode and size of the transcript,
+without reading its contents. The v1 envelope also carries the reserved
+number, expiry and a detail-free emergency appendix with a fixed reason.
+Its checksum is the receipt. This guards against corruption and stale
+acknowledgements. It does not authenticate a local writer.
+
+The independent reader uses the project root and session transcript
+filename to locate the slot. For an answered main turn, verify the session,
+most recent assistant text, nearest prompt id, transcript identity, byte
+boundary and counter. A repeated answer appended after the checkpoint
+cannot consume it. Refuse uncertain attribution. The ordinary appendix
+takes priority, including on the existing one-second retry. A missing,
+unreadable or truncated appendix can use the matching summary. Keep the
+UNKNOWN signal even if the primary audit succeeded. A missing transcript
+or unverifiable match gives no recovered details.
+
+Only after the display update succeeds may the mod run the reader with
+`--ack` and the exact digest, within its remaining budget and at most one
+second. The reader takes the same lock, rechecks the digest and unlinks
+only that generation. Neither reading a file nor writing stdout confirms
+delivery. The receipt stays out of the stored display. Expire unconfirmed
+summaries after 300 seconds, discard them on read or replacement, and
+inspect at most 32 directory entries during a later eligible Stop for
+expired summaries and staging files. No background process runs cleanup.
+The 20, 23 and 28 second limits and the calibration transaction are unchanged.
+
+### Deferred local warning, 14 December 2026
+
+The worker tries to publish two empty mode 0600 markers before the first
+summary. Use a fresh 128-bit random closure id as the filename in both
+`unconfirmed/` directories and as the summary's nonce. It stays fixed
+across checkpoints. A valid Stop without a usable session can still
+leave just a marker. A retry of an interrupted reservation takes no new
+number and adds no second marker. Publish by atomic rename under an
+exclusive lock so readers can skip live workers. Staging files carry no
+authority. Marker failure leaves both existing routes available.
+
+The band's turn id has no established equivalent in Stop. A prompt id
+can repeat. The local id correlates the marker, the verified summary
+and its acknowledgement. It cannot replace the transcript checks above.
+If the closure id changes across the band's retry, report UNKNOWN and
+acknowledge neither result. The ordinary receipt checks both the closure
+id and the generation digest under the session lock. A legacy digest
+alone still identifies that exact generation, including its nonce.
+
+At interactive session start and main turn start, the standalone reader
+can enumerate up to 32 unlocked marks in this project without a transcript.
+Save a separate error line with the count, then acknowledge exactly those
+ids. Each reader call gets at most one second within the event's remaining
+time. A warning receipt can only unlink the listed empty files. It cannot
+read or retire any summary. There is no expiry on the markers. A failed
+receipt, a concurrent reader or a late ordinary receipt may repeat a
+warning. A receipt cannot guarantee that a person saw the warning.
+
+### Redundant markers and independent notification, 14 December 2026
+
+The user authorized one exception to R-40 for an empty receipt marker
+outside the project. Its directory uses SHA-256 of the canonical project
+path. Require an absolute user state root outside the project, reject
+redirection and require private, user-owned application directories.
+Keep the evidence, summary and session identifiers inside the project.
+The project ignore check still precedes both writes.
+
+Run one short-lived child per store within the worker's process group.
+Give both helpers a shared half second at most within the remaining turn
+budget. Each holds its marker lock until the worker closes the control
+pipe. Merge by closure id before counting up to 32. The normal receipt
+still verifies the summary under the session lock. Both it and the
+deferred receipt attempt to retire the id in both stores. A blocked or
+unavailable store may retain a duplicate. There is no cross-disk commit.
+
+SessionStart lists earlier pending closures in a user-only systemMessage.
+Stop reserves space for the separate delivery lines within the existing
+10,000 character limit. The current audit's accounting excludes them.
+Neither writing stdout nor notifying a desktop is a receipt. A person
+without the mod can acknowledge one id at a time through notices.py.
+If neither write is confirmed, try a fixed local desktop notification
+for at most 300 ms within the worker deadline. Never send report data
+or invoke a shell. There is no durable fallback if no marker was written.
 
 ### Counts and clipping, 14 December 2026
 
@@ -591,6 +752,10 @@ Added at step 8, when the pipeline had somewhere to run:
 | `tests/test_calibration.py` | R-34's rows and R-35's annotation appended without rewriting |
 | `test_turn.PipelineTest` | the recorded answer from the route in use, driven all the way to an appendix |
 | `test_turn.UnknownTurnTest` | every condition that makes a turn `UNKNOWN`, and that each one still captures |
+| `test_delivery.DeliveryTest` | R-43, closed, full and partial output, identity, receipt races and expiry |
+| `test_deferred.DeferredTest` | R-43, simultaneous loss, missing identity, independent notice receipts and restart |
+| `test_notices.RedundancyTest` | R-43, dual stores, alternative hooks, private receipts, desktop failure and recovery |
+| `test_supervisor.ProcessTest` | R-43, real worker interruption, recovery, concurrent writers and bounded output |
 | `test_turn.BudgetTest` | R-43: running out of budget reports rather than skipping, and is quick about it |
 
 **Invariant tests**, which matter more than the scenarios:

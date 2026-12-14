@@ -522,8 +522,7 @@ class NoUpgradeTest(JoinTest):
 
         Set against the same join given every record as the turn's own, each
         verdict is the same or has gone from VERIFIED to UNSUPPORTED, and what
-        is still VERIFIED rests on the turn's own record, but for a file change
-        in a turn that committed.
+        is still VERIFIED rests on the turn's own record.
         """
         rng = random.Random(20261128)
         paths = ["src/engine.py", "src/parser.py", "docs/guide.md"]
@@ -560,9 +559,7 @@ class NoUpgradeTest(JoinTest):
                                      (join.VERIFIED, join.UNSUPPORTED))
                     self.assertIn(join.EARLIER_NOTE, judged.scope)
                 if judged.verdict == join.VERIFIED:
-                    committed = any(join.names_command(["git commit"], e.record) for e in own)
-                    if not (claim.type == "file_changed" and committed):
-                        self.assertIn(judged.position, {e.position for e in own})
+                    self.assertIn(judged.position, {e.position for e in own})
 
 
 class EarlierTurnTest(JoinTest):
@@ -634,17 +631,40 @@ class EarlierTurnTest(JoinTest):
                                                   "src/parser.py")),
                          [join.UNSUPPORTED])
 
-    def test_a_turn_that_commits_an_earlier_write_has_it_verified(self):
+    def test_a_commit_command_never_verifies_an_earlier_write(self):
+        for command, outcome in [
+            ("git add src/parser.py && git commit -m 'Fix the parser'", "ok"),
+            ("git commit -m work", "failed"),
+            ("git commit -m work", "unknown"),
+            ("git commit --dry-run", "ok"),
+            ("git log --grep commit", "ok"),
+            ("git status || git commit -m work", "ok"),
+            ("git commit -m work -- other.py", "ok"),
+        ]:
+            with self.subTest(command=command, outcome=outcome):
+                self.mutation("src/parser.py")
+                position = len(evidence.read(self.log))
+                self.next_turn()
+                self.command(command, outcome=outcome)
+                judged = self.judge_one(self.claim("I committed the parser fix", "file_changed",
+                                                   "src/parser.py"))
+                self.assertEqual(judged.verdict, join.UNSUPPORTED)
+                self.assertEqual(judged.position, position)
+                self.assertEqual(judged.scope,
+                                 f"src/parser.py written ok at {LATER}; {join.EARLIER_NOTE}")
+
+    def test_a_write_in_this_turn_and_a_failed_commit_are_separate_evidence(self):
         self.mutation("src/parser.py")
         self.next_turn()
-        self.command("git add src/parser.py && git commit -m 'Fix the parser'")
-        judged = self.judge_one(self.claim("I committed the parser fix", "file_changed",
-                                           "src/parser.py"))
-        self.assertEqual(judged.verdict, join.VERIFIED)
-        self.assertEqual(judged.position, 1)
-        self.assertNotIn(join.EARLIER_NOTE, judged.scope)
+        self.mutation("src/parser.py")
+        self.command("git commit -m work", outcome="failed")
+        edit, run = self.judged(self.claim("I edited it", "file_changed", "src/parser.py"),
+                                self.claim("I ran Git", "command_run", "git commit"))
+        self.assertEqual((edit.verdict, edit.position), (join.VERIFIED, 2))
+        self.assertEqual((run.verdict, run.position), (join.VERIFIED, 3))
+        self.assertIn("failed", run.scope)
 
-    def test_the_commit_exception_is_for_file_changes_alone(self):
+    def test_a_commit_cannot_verify_an_earlier_check_or_command(self):
         self.check()
         self.command("grep -n TODO src/engine.py")
         self.next_turn()

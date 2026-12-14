@@ -134,8 +134,16 @@ The expanded message uses the following groups.
 | `CHECK HISTORY` | check results in log order, including earlier failures |
 | `STALE` | it passed, then something it covers changed. Re-run, or reword |
 | `UNSUPPORTED` | nothing in the log matches, or only an earlier turn's record or a check the claim does not name does, which its line names |
-| `UNREPORTED` | the turn did this and the report never said so. Tier in brackets; `LOW` counted, not listed |
+| `UNREPORTED` | no matching mention was established. Tier in brackets. `LOW` contributes only to the count |
 | `EXTRACTION DEFECTS` | the extractor named a sentence outside the report |
+
+A search naming a file leaves its edit `UNREPORTED`. Naming the execution
+of a failed test can cover the run and earn `VERIFIED` while the failure
+remains visible. For a HUMAN command, check the consequential part of the
+line. Reporting only `git status` for `git status && git push` leaves a
+warning. `scope uncertain` means the protected log and extracted names
+could not establish coverage. Check the original context before drawing
+conclusions about what ran or what the report said.
 
 `UNSUPPORTED` on something you watched succeed is usually the alias table. "the
 tests pass" names the referent *tests*, and `[checks.aliases]` must map that exact
@@ -145,13 +153,17 @@ against a unit run. Widen the aliases deliberately, from what reports actually
 say, not one at a time.
 
 An `UNSUPPORTED` whose line ends "from an earlier turn, which counts against a
-claim, never for it (R-6)" found a record, but in an earlier turn. Since 0.3.7 an
-earlier turn's record can make a claim stale or contradicted, but it cannot
-verify one. Such a claim is usually a recap of earlier work, a step still to
-come, or a run of this turn that the recorder filed under another first word.
-To get it verified, run the step again in this turn or reword the claim. A file
-change in a turn that runs `git commit` is the exception, and may rest on an
-earlier write.
+claim, never for it (R-6)" found a record, but in an earlier turn.
+The time and scope identify the earlier evidence. A failed, stale or
+uncertain result can still count against the claim. A `git commit` command
+in this turn cannot verify a file change from an earlier turn. Check the
+commit's actual changes before relying on a statement about what it included.
+
+Older versions could verify that file claim on the strength of a command
+match. `daily_use.py misplaced` includes those historical matches in
+`earlier` and shows the former commit pattern as a subset. The diagnostic
+leaves recorded verdicts intact. `daily_use.py earlier` lists the claims
+actually recorded as `UNSUPPORTED` for relying on earlier evidence.
 
 An `UNSUPPORTED` whose line ends "the session's only check, not named by the
 claim, which counts against it, never for it" is a claim that a suite passed
@@ -198,10 +210,10 @@ colour follows the worst of it, and the words never read milder than that:
 | plain | `FAILED THEN PASSED`, `UNSUPPORTED`, `UNREPORTED` or `EXTRACTION DEFECTS`, and nothing worse |
 | dim | nothing listed; and any line while the next turn runs |
 
-`no appendix for this turn` means the Stop hook left none after the turn's
-answer: the turn was not audited. Look for its cause in `errors.log` and in the
-turn's `hook_success` attachment, as for an `UNKNOWN` turn below. A subagent's
-turn changes nothing in the band, since the ledger audits the main loop.
+`UNKNOWN · no appendix for this turn` means the band could find neither
+a primary appendix nor a local summary it could safely attribute. The
+audit may have run. Check `errors.log` and the turn's `hook_success`
+attachment. A subagent's turn changes nothing in the band.
 
 ### Reading a shortened appendix
 
@@ -254,12 +266,90 @@ claim-ledger · UNKNOWN · ExtractError: the model call passed its 20.0s deadlin
 An incomplete audit can still show checks, omissions and computed verdicts.
 `calibration saved` confirms the batch was written. `not saved` means the
 claim and defect indices refer only to memory. `unconfirmed` means some,
-all or none may have reached disk. Check the rows before relying on them.
-`no rows` means there was nothing to store. The session log is separate.
-If the counter failed, a later Stop may refuse a number already used
-to protect the existing report or claims. Look in
-`.claude/claim-ledger/errors.log` if available. An expired deadline or
-storage failure can prevent logging. Common causes follow.
+all or none may have reached disk. `no rows` means there was nothing to store.
+The session log is separate.
+
+Stop has its own supervisor. If the worker stalls or disappears, the last
+complete summary can still show failures, contradictions and local references.
+Before the first summary, even the session check count can be unavailable.
+If the output pipe closes, fills or carries only part of the appendix,
+the band can recover a **local summary**. Open it for counts, the first
+local references and the last known calibration status. The red UNKNOWN
+means primary delivery was unconfirmed. Even a clean audit cannot show
+as clean through this path.
+
+The worker leaves one temporary summary per session in
+`.claude/claim-ledger/delivery/`, including with report capture off. It
+contains no report text, command or raw exception. Keep it private.
+The band checks the transcript and prefers the full appendix, including
+one found on its second look. It acknowledges the exact summary after
+saving the display state. This deletes the file without touching the
+audit logs. It confirms the band's receipt, not that a person opened it.
+
+A summary is eligible for five minutes. A missing acknowledgement can
+leave a file until the next read, replacement or cleanup during another
+Stop. There is no timer while the project is idle. If the answer has not
+reached the transcript, the prompt id is absent, the root differs, or the
+band itself is unavailable, the summary may never be shown. Keep the
+band and the hook on compatible versions and start at the project root.
+
+**Earlier audits without band confirmation** is a separate project warning.
+On interactive startup and at the start of a main turn the band looks for
+unconfirmed closures, even from other sessions in this project. The count
+is for the current batch of up to 32. It says nothing about the verdict
+of the new turn. Check the original session's local records if available.
+The warning cannot reconstruct an answer or prove that stdout was lost.
+
+Stop attempts to publish the same empty, randomly named marker in
+`.claude/claim-ledger/unconfirmed/` and in a private user directory.
+The second location is `$XDG_STATE_HOME/claim-ledger/unconfirmed/<hash>/`
+or, by default, `$HOME/.local/state/claim-ledger/unconfirmed/<hash>/`.
+The hash is SHA-256 of the absolute, resolved project path. Reopening a
+moved project or switching state roots can make earlier notices invisible.
+Both stores can be on the same physical disk. Neither marker has an
+expiry. The band tries to remove both copies after storing the result or
+the separate warning. An interrupted or partial receipt may repeat it.
+
+The SessionStart hook and the next Stop also show a batch count without
+the mod. These messages do not acknowledge receipt. The count excludes
+the current Stop and may include successful audits whose display was
+never confirmed. When working without the band, use the same environment
+and project root as the hooks. From the project root, substitute the
+actual plugin path, list pending ids and confirm just the id reviewed.
+
+```sh
+export CLAUDE_PROJECT_DIR="$PWD"
+python3 -IB /path/to/claim-ledger/src/ledger/notices.py --list
+read -r id
+python3 -IB /path/to/claim-ledger/src/ledger/notices.py --ack "$id"
+```
+
+Enter one complete 32-digit hexadecimal id when `read` waits. List again to
+check for remaining markers. A receipt leaves audit logs untouched.
+No daemon runs and no background cleanup is needed for acknowledged ids.
+If both writes fail, Stop adds a delivery warning and tries a generic
+notification via a local Unix session bus. This requires an available
+desktop notification service. Without a marker or a working output
+channel, delivery cannot be guaranteed.
+
+After an interruption, leave the state directory intact. The next Stop
+finishes pending log writes before auditing. The next Stop **in that
+session** also reconciles the turn number. Repeating the interrupted
+request at that point gives UNKNOWN and skips a second extraction. A
+different request uses the next number. A gap can mean that the worker
+stopped before it published a capture or committed to any rows.
+
+- While a `.pending` file exists, raw log tails may contain partial or
+  unconfirmed rows. Wait for recovery before using offline tools. Keep
+  lock files in place. They hold no session content.
+- If the log or its tail conflicts with the journal, preserve both for
+  inspection. Automatic recovery stops. Deleting a marker or editing a row
+  can destroy the information needed to resolve it. A journal can contain
+  the same sensitive data as the log. Keep it private.
+- Look in `.claude/claim-ledger/errors.log` if available. An expired
+  deadline or storage failure can prevent logging.
+
+Common causes follow.
 
 - **The model call timed out or failed.** Nothing to do on the turn. It is
   most likely on a long report: at the 12 seconds the deadline was until 31

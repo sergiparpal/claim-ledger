@@ -17,8 +17,8 @@ sentence number the report does not have, or before 18 October 2026 a span
 the report did not contain, is part of the error rate phase 1 exists to
 measure, and a defect count with nowhere to live disappears.
 
-The same append discipline as the evidence log: one write() per row on an
-O_APPEND descriptor, no read-modify-write, no lock.
+Stop batches and annotations share an append lock and a recoverable journal.
+A reader never consumes a partially committed batch.
 """
 
 from __future__ import annotations
@@ -29,7 +29,7 @@ from collections.abc import Iterable, Sequence
 from datetime import datetime
 from pathlib import Path
 
-from ledger import evidence, join, record, schema
+from ledger import evidence, join, record, schema, transaction
 
 CLAIMS_LOG = evidence.STATE_DIR / "claims.jsonl"
 ROW_VERSION = 1
@@ -69,11 +69,10 @@ def rows(judged: Sequence[join.Judged], defects: Sequence[schema.Defect], *,
     return out
 
 
-def append(root: Path, entries: Iterable[dict]) -> None:
-    """Append rows to the calibration log, one write() each."""
-    log = claims_log(root)
-    for entry in entries:
-        evidence.append(log, entry)
+def append(root: Path, entries: Iterable[dict], *, clock=None) -> None:
+    """Journal the exact bytes before the first append."""
+    lines = [(json.dumps(entry, ensure_ascii=True) + "\n").encode("ascii") for entry in entries]
+    transaction.append(claims_log(root), lines, clock)
 
 
 def annotate(root: Path, claim: str, *, outcome: str, by: str,
@@ -83,7 +82,7 @@ def annotate(root: Path, claim: str, *, outcome: str, by: str,
              "annotates": claim, "outcome": outcome, "by": by}
     if note is not None:
         entry["note"] = note
-    evidence.append(claims_log(root), entry)
+    append(root, [entry])
     return entry
 
 
@@ -91,7 +90,8 @@ def read(root: Path) -> list[dict]:
     """Every row, in the order they were appended. Nothing is skipped or repaired."""
     log = claims_log(root)
     try:
-        raw = log.read_bytes()
+        with transaction.snapshot(log) as stream:
+            raw = stream.read()
     except FileNotFoundError:
         return []
     lines = raw.split(b"\n")

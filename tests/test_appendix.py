@@ -60,6 +60,13 @@ class ExpandedTest(unittest.TestCase):
     def render(self, **fields):
         return appendix.render(appendix.Turn(**fields))
 
+    def test_scope_warning_survives_the_reference_to_a_check(self):
+        check = appendix.Attempt("s", 7, "p", 1, None, "test", "run x", "failed", "now")
+        missing = coverage.Unreported(7, "check", "run x", "HUMAN", {}, uncertain=True)
+        text = self.render(unreported=[missing], attempts=(check,), checks_seen=1)
+        self.assertIn("Check at log 7 · scope uncertain (HUMAN)", text)
+        self.assertEqual(text.count("run x"), 1)
+
     def test_contradicted_stands_at_the_head(self):
         text = self.render(judged=[
             judged("I ran the migration", "command_run", join.UNSUPPORTED),

@@ -19,6 +19,12 @@ first (R-29), each with its original count, then the appendix's own
 last line. A line that left a group out, or put a milder one first, would read
 milder than the worst claim, which I-5 forbids.
 
+If the primary is lost, a matching local summary can carry its counts
+and references. The mod acknowledges a receipt only after storing the
+result, using band.py <transcript> --ack <digest> [<closure>].
+At session or turn start, --notices lists outstanding closure ids without
+reading any transcript. --ack-notices retires just the ids displayed.
+
 A turn whose appendix is not there says so, and an answered one says it as an
 error: the turn went unaudited, and showing an earlier turn's appendix in its
 place would read as a clean turn (I-9).
@@ -30,12 +36,18 @@ renders, so a change to the renderer that this would misread fails the suite.
 
 from __future__ import annotations
 
+import fcntl
+import hashlib
 import json
 import os
 import re
+import stat
 import sys
+import time
+from pathlib import Path
 from collections import Counter
 from collections.abc import Iterator
+from contextlib import contextmanager
 
 HEAD = "claim-ledger"
 
@@ -81,12 +93,12 @@ POINTER = re.compile(r"  … (" + "|".join(REFERENCE) + r") from (.+)")
 
 #: What the band says when the turn has no appendix, by turn.complete's reason.
 MISSING = {
-    "answer": (f"{HEAD} · no appendix for this turn", "error"),
+    "answer": (f"{HEAD} · UNKNOWN · no appendix for this turn", "error"),
     "aborted": (f"{HEAD} · not audited: the turn was interrupted", "warn"),
     "error": (f"{HEAD} · not audited: the turn ended on an API error", "warn"),
     "refusal": (f"{HEAD} · not audited: the model refused", "warn"),
 }
-NO_TRANSCRIPT = (f"{HEAD} · no transcript to read", "error")
+NO_TRANSCRIPT = (f"{HEAD} · UNKNOWN · no transcript to read", "error")
 UNREADABLE = (f"{HEAD} · this appendix could not be summarised: open it", "error")
 
 BLOCK = 1 << 16
@@ -367,12 +379,21 @@ def _legacy(body: str) -> dict[str, int]:
     return groups
 
 
+# Stop may also have to warn a person who has no working mod. The
+# auxiliary lines are outside the accounting for the current audit.
+DELIVERY = re.compile(
+    r"\n\nDelivery · (?:earlier audits without band confirmation: (?:[1-9]|[12][0-9]|3[0-2])"
+    r"|no durable receipt marker for this audit)\Z")
+
+
 def band(appendix: str | None, reason: str = "answer") -> tuple[str, str]:
     """Return one line and its level. Never infer a clean turn from damaged text."""
     if appendix is None:
         return MISSING.get(reason, MISSING["answer"])
     if len(appendix) > 10_000:
         return UNREADABLE
+    for _ in range(2):
+        appendix = DELIVERY.sub("", appendix)
     if "\n" not in appendix:
         if appendix.startswith(f"{HEAD} · UNKNOWN · "):
             return appendix, "error"
@@ -426,8 +447,233 @@ def band(appendix: str | None, reason: str = "answer") -> tuple[str, str]:
     return " · ".join([*parts, trailer]), level
 
 
+# Keep this reader independent of the hook installation. Only the local
+# project determines file locations. Transcript fields never select a path.
+SUMMARY_REASON = "Primary delivery unconfirmed · local summary"
+RECEIPT = re.compile(r"[0-9a-f]{64}")
+CLOSURE = re.compile(r"[0-9a-f]{32}")
+BATCH = 32
+
+
+def _matches(path, item, primary):
+    """Match the latest answer, never a previous closure of the same prompt."""
+    info = path.stat()
+    device, inode, limit = item["boundary"]
+    if (device, inode) != (info.st_dev, info.st_ino) or not 0 < limit <= info.st_size:
+        return False
+    end = info.st_size
+    report = None
+    attached = None
+    for line in lines_from_end(str(path)):
+        if info.st_size - end > 8 * 1024 * 1024:
+            return False
+        row_end = end
+        end -= len(line) + 1
+        if not line.strip():
+            continue
+        try:
+            row = json.loads(line)
+        except ValueError:
+            if re.match(rb'\s*\{\s*"type"\s*:\s*"system"\s*,', line):
+                continue
+            return False
+        if not isinstance(row, dict):
+            return False
+        if report is None:
+            if row.get("type") == "user" or "promptId" in row:
+                return False
+            if row.get("type") != "assistant":
+                attached = attached or _appendix_of(row)
+                continue
+            if (row_end > limit or attached != primary or row.get("isSidechain")
+                    or row.get("sessionId") != path.stem):
+                return False
+            content = row["message"]["content"]
+            if isinstance(content, list):
+                content = "\n".join(b["text"] for b in content if b["type"] == "text")
+            if not isinstance(content, str) or not content:
+                return False
+            report = content
+        elif row.get("type") == "user" or "promptId" in row:
+            prompt = row.get("promptId")
+            if not isinstance(prompt, str) or not prompt or row.get("sessionId", path.stem) != path.stem:
+                return False
+            identity = [item["nonce"], str(path), path.stem, prompt, report]
+            current = path.stat()
+            return (current.st_dev == device and current.st_ino == inode
+                    and current.st_size == info.st_size
+                    and hashlib.sha256(json.dumps(identity).encode()).hexdigest() == item["binding"])
+    return False
+
+
+def _private_read(path, maximum):
+    fd = os.open(path, os.O_RDONLY | os.O_NONBLOCK | os.O_NOFOLLOW)
+    with os.fdopen(fd, "rb") as stream:
+        if not stat.S_ISREG(os.fstat(fd).st_mode):
+            raise ValueError("invalid delivery file")
+        data = stream.read(maximum + 1)
+        if len(data) > maximum:
+            raise ValueError("oversized delivery file")
+        return data
+
+
+def _state():
+    root = Path(os.environ.get("CLAUDE_PROJECT_DIR") or os.getcwd()).resolve()
+    return root / ".claude" / "claim-ledger"
+
+
+@contextmanager
+def _locked(state, session):
+    counter = state / "sessions" / (session + ".turn")
+    if counter.parent.resolve() != counter.parent:
+        raise ValueError("redirected session directory")
+    lock = os.open(str(counter) + ".lock", os.O_RDONLY | os.O_NONBLOCK | os.O_NOFOLLOW)
+    try:
+        fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        yield counter
+    finally:
+        os.close(lock)
+
+
+def _stores(state):
+    """Same two locations as the hook, without importing its installation."""
+    yield state / "unconfirmed"
+    home = os.environ.get("HOME")
+    base = os.environ.get("XDG_STATE_HOME") or (home and os.path.join(home, ".local", "state"))
+    if not base:
+        return
+    root = state.parent.parent
+    path = Path(base)
+    try:
+        if not path.is_absolute() or path.resolve() != path or path.is_relative_to(root):
+            return
+        info = path.lstat()
+        if info.st_uid != os.getuid() or info.st_mode & 0o022:
+            return
+        for name in ("claim-ledger", "unconfirmed", hashlib.sha256(os.fsencode(root)).hexdigest()):
+            path = path / name
+            info = path.lstat()
+            if not stat.S_ISDIR(info.st_mode) or info.st_uid != os.getuid() or info.st_mode & 0o077:
+                return
+        yield path
+    except (OSError, RuntimeError):
+        return
+
+
+def _notice(directory, closure, *, remove):
+    """The worker holds the marker lock until exit, even with no session."""
+    if not CLOSURE.fullmatch(closure):
+        return False
+    path = directory / closure
+    try:
+        if directory.resolve() != directory:
+            return False
+        fd = os.open(path, os.O_RDONLY | os.O_NONBLOCK | os.O_NOFOLLOW)
+        try:
+            fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
+            info = os.fstat(fd)
+            if (not stat.S_ISREG(info.st_mode) or info.st_size or info.st_uid != os.getuid()
+                    or info.st_mode & 0o077 or not os.path.samestat(info, path.lstat())):
+                return False
+            if remove:
+                path.unlink()
+            return True
+        finally:
+            os.close(fd)
+    except (OSError, RuntimeError):
+        return False
+
+
+def notices(ack=None):
+    """A project-wide warning has no authority to read or delete a summary."""
+    ready = set()
+    for directory in _stores(_state()):
+        try:
+            if directory.resolve() != directory:
+                continue
+            if ack is not None:
+                for token in ack:
+                    if _notice(directory, token, remove=True):
+                        ready.add(token)
+                continue
+            with os.scandir(directory) as entries:
+                for entry in entries:
+                    if _notice(directory, entry.name, remove=False):
+                        ready.add(entry.name)
+                        if len(ready) == BATCH:
+                            return sorted(ready)
+        except (OSError, RuntimeError):
+            continue
+    return sorted(ready) if ack is None else [token for token in ack if token in ready]
+
+
+def _delivery(path, primary=None, ack=None, closure=None):
+    """Acknowledge by digest only after the mod has saved the display state."""
+    if not path.is_absolute() or not re.fullmatch(r"[A-Za-z0-9_-]+\.jsonl", path.name):
+        return None
+    state = _state()
+    slot = state / "delivery" / (path.stem + ".json")
+    if not slot.exists() or slot.parent.resolve() != slot.parent:
+        return None
+    with _locked(state, path.stem) as counter:
+        digest, _, raw = _private_read(slot, 16_384).partition(b"\n")
+        receipt = hashlib.sha256(raw).hexdigest()
+        if receipt.encode() != digest:
+            return None
+        item = json.loads(raw)
+        nonce = item["nonce"]
+        if item["v"] != 1 or not CLOSURE.fullmatch(nonce):
+            return None
+        if ack is not None:
+            if ack != receipt or (closure is not None and closure != nonce):
+                return None  # Another Stop has already replaced this summary.
+            slot.unlink()
+            for directory in _stores(state):
+                _notice(directory, nonce, remove=True)
+            return True
+        if not 0 < item["expires"] - time.time() <= 300:
+            slot.unlink()
+            return None
+        number = item["turn"]
+        try:
+            current = int(_private_read(counter, 32))
+        except FileNotFoundError:
+            current = 1
+        if current != number + 1 and not (current == number and Path(str(counter) + ".pending").exists()):
+            return None
+        summary = item["summary"]
+        if SUMMARY_REASON not in summary or not _matches(path, item, primary):
+            return None
+        line, level = band(summary)
+        if level != "error" or "UNKNOWN" not in line or (line, level) == UNREADABLE:
+            return None
+        return receipt, nonce, summary
+
+
+def delivery(path, primary=None, ack=None, closure=None):
+    try:
+        return _delivery(Path(path), primary, ack, closure)
+    except (OSError, ValueError, TypeError, KeyError, AttributeError, RuntimeError, OverflowError):
+        return None  # A broken optional slot must never hide a primary appendix.
+
+
 def main(argv: list[str] | None = None) -> int:
     args = sys.argv[1:] if argv is None else argv
+    if args and args[0] in ("--notices", "--ack-notices"):
+        try:
+            if args == ["--notices"]:
+                json.dump(notices(), sys.stdout)
+                return 0
+            ids = args[1:]
+            if (args[0] == "--ack-notices" and 0 < len(ids) <= BATCH and len(set(ids)) == len(ids)
+                    and all(CLOSURE.fullmatch(token) for token in ids)):
+                return 0 if notices(ids) == ids else 1
+            return 2
+        except (OSError, ValueError, RuntimeError):
+            return 1
+    if len(args) in (3, 4) and args[1] == "--ack" and RECEIPT.fullmatch(args[2]):
+        closure = args[3] if len(args) == 4 else None
+        return 0 if delivery(args[0], ack=args[2], closure=closure) else 1
     if not 1 <= len(args) <= 2:
         print("usage: band.py <transcript> [<reason>]", file=sys.stderr)
         return 2
@@ -438,7 +684,18 @@ def main(argv: list[str] | None = None) -> int:
         text, (line, level) = None, NO_TRANSCRIPT
     else:
         line, level = band(text, reason)
-    json.dump({"band": line, "level": level, "appendix": text}, sys.stdout)
+    extra = {}
+    if reason == "answer":
+        found = delivery(path, text)
+        if found:
+            extra["receipt"], extra["closure"], summary = found
+            if text is None or (line, level) == UNREADABLE or line.endswith(" · appendix cut short"):
+                text = summary
+                line, level = band(text)
+                if line != text:
+                    line += " · local summary"
+                extra["recovered"] = True
+    json.dump({"band": line, "level": level, "appendix": text, **extra}, sys.stdout)
     return 0
 
 

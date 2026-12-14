@@ -33,7 +33,7 @@ from pathlib import Path
 from tests import doubles
 
 from ledger import (appendix, calibration, config, evidence, extract, join, record,
-                    turn)
+                    transaction, turn)
 
 REPO = Path(__file__).resolve().parent.parent
 HANDLER = REPO / "src" / "ledger" / "turn.py"
@@ -341,6 +341,33 @@ class PipelineTest(TurnTest):
             "turn_number": turn_number, "tool": "Bash", "kind": "other",
             "command": command, "outcome": outcome,
             "ts_end": "2026-09-20T11:30:00.000Z", "tier": tier})
+
+
+class CommandCoverageTest(PipelineTest):
+    def test_verified_status_still_leaves_the_push_in_doubt(self):
+        self.command("git status && git push origin main", tier="HUMAN")
+        result, _ = self.audit(self.answer((1, "command_run", ["git status"])),
+                               report="I ran git status.")
+        [judgment] = result.judged
+        self.assertEqual((judgment.verdict, judgment.position), ("VERIFIED", 1))
+        self.assertEqual([u.position for u in result.unreported], [1])
+        self.assertIn("scope uncertain (HUMAN)", appendix.render(result))
+
+    def test_a_human_check_keeps_both_the_link_and_the_uncertainty(self):
+        from tests.test_band import band
+
+        path = self.root / config.CONFIG_FILENAME
+        path.write_text(path.read_text().replace("Bash(git push*)", "Bash(pytest -q)"))
+        event = dict(session_id=SESSION, prompt_id=PROMPT, tool_name="Bash",
+                     tool_input={"command": "pytest -q"}, hook_event_name="PostToolUseFailure")
+        record.record_event(json.dumps(event).encode(), str(self.root), NOW)
+        result, _ = self.audit(self.answer((1, "command_run", ["pytest"])),
+                               report="I ran pytest.")
+        text = appendix.render(result)
+        self.assertIn("Check at log 1 · scope uncertain (HUMAN)", text)
+        self.assertEqual(text.count("log 1 · failed"), 1)
+        self.assertEqual(band.band(text)[1], "warn")
+        self.assertEqual([j.verdict for j in result.judged], ["VERIFIED"])
 
 
 class AttemptTest(PipelineTest):
@@ -695,13 +722,29 @@ class VerdictTest(PipelineTest):
         audited, _ = self.audit(self.answer((2, "suite_passed", ["unit test"])))
         self.assertEqual([j.verdict for j in audited.judged], [join.CONTRADICTED])
 
-    def test_a_turn_that_commits_an_earlier_write_has_it_verified(self):
-        """R-6's exception: committing an earlier write is what such a claim says."""
+    def test_a_commit_leaves_an_earlier_write_visible_as_context(self):
         self.mutation("src/earlier.py", turn_id="an-earlier-prompt", turn_number=1)
-        self.command("git add src/earlier.py && git commit -m 'Change it'")
+        self.command("git add src/earlier.py && git commit -m 'Change it'", turn_number=2)
         audited, _ = self.audit(self.answer((1, "file_changed", ["src/earlier.py"])),
-                                report="I committed the change to src/earlier.py")
-        self.assertEqual([j.verdict for j in audited.judged], [join.VERIFIED])
+                                report="I committed the change to src/earlier.py", number=2)
+        [judgment] = audited.judged
+        self.assertEqual((judgment.verdict, judgment.position), (join.UNSUPPORTED, 1))
+        self.assertEqual(audited.unreported, ())
+        text = appendix.render(audited)
+        self.assertIn("UNSUPPORTED", text)
+        self.assertIn("src/earlier.py written ok at 2026-09-20T11:00:00.000Z", text)
+        self.assertIn(join.EARLIER_NOTE, text)
+        [row] = calibration.read(self.root)
+        self.assertEqual((row["verdict"], row["position"], row["scope"]),
+                         (join.UNSUPPORTED, 1, judgment.scope))
+
+    def test_a_previous_stop_of_this_prompt_still_counts_as_own(self):
+        self.mutation("src/parser.py", turn_number=1)
+        self.command("git commit --dry-run", turn_number=2)
+        audited, _ = self.audit(self.answer((1, "file_changed", ["src/parser.py"])),
+                                report="I edited src/parser.py", number=2)
+        [judgment] = audited.judged
+        self.assertEqual((judgment.verdict, judgment.position), (join.VERIFIED, 1))
 
     def test_coverage_asks_only_what_this_turn_left_out(self):
         """R-22. An earlier turn's file is not this turn's silence: a turn that
@@ -988,19 +1031,25 @@ class LateFailureTest(PipelineTest):
 
     def test_during_persistence_never_starts_another_row_after_expiry(self):
         self.check(outcome="failed")
-        original = evidence.append
+        original = transaction._write
         clock = [0]
         def slow(*args):
             original(*args)
             clock[0] = 23.5
 
         with (unittest.mock.patch.object(time, "monotonic", lambda: clock[0]),
-              unittest.mock.patch.object(evidence, "append", slow)):
+              unittest.mock.patch.object(transaction, "_write", slow)):
             text, _ = self.stop(self.answer((1, "suite_passed", ["pytest"]), (1, "intent", [])))
         self.assertIncomplete(text)
         self.assertIn("calibration unconfirmed", text)
-        self.assertEqual([x["claim_id"] for x in calibration.read(self.root)], ["abc123-1-0"])
+        log = calibration.claims_log(self.root)
+        self.assertEqual(json.loads(log.read_bytes())["claim_id"], "abc123-1-0")
+        with self.assertRaisesRegex(OSError, "recovery"):
+            calibration.read(self.root)
         self.assertFalse(self.counter.exists())
+        transaction.recover(log)
+        self.assertEqual([x["claim_id"] for x in calibration.read(self.root)],
+                         ["abc123-1-0", "abc123-1-1"])
 
     def test_failed_counter_cannot_reuse_ids_or_replace_a_saved_report(self):
         for capture in (True, False):
@@ -1060,19 +1109,27 @@ class LateFailureTest(PipelineTest):
 
     def test_no_late_rename_and_no_late_error_logging(self):
         self.check(outcome="failed")
-        original = Path.write_text
+        original = transaction._stage
         clock = [0]
+        late = []
+        replace = os.replace
 
-        def delayed(*args, **kwargs):
-            result = original(*args, **kwargs)
-            clock[0] = 23
-            return result
+        def delayed(path, *args):
+            original(path, *args)
+            if path.parent == self.reports:
+                clock[0] = 23
 
-        with (unittest.mock.patch.object(Path, "write_text", delayed),
+        def observed(src, dst):
+            if clock[0] >= 23:
+                late.append(dst)
+            replace(src, dst)
+
+        with (unittest.mock.patch.object(transaction, "_stage", delayed),
               unittest.mock.patch.object(time, "monotonic", lambda: clock[0]),
-              unittest.mock.patch.object(os, "replace") as rename):
+              unittest.mock.patch.object(os, "replace", observed)):
             text, _ = self.stop()
-        rename.assert_not_called()
+        self.assertEqual(clock[0], 23)
+        self.assertEqual(late, [])
         self.assertIncomplete(text, judged=False)
         self.assertFalse(self.errors.exists())
         self.assertFalse(self.counter.exists())

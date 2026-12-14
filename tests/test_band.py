@@ -466,7 +466,7 @@ class AccountingTest(unittest.TestCase):
 class MissingTest(unittest.TestCase):
     def test_an_answered_turn_without_an_appendix_reads_as_an_error(self):
         self.assertEqual(band.band(None, "answer"),
-                         ("claim-ledger · no appendix for this turn", "error"))
+                         ("claim-ledger · UNKNOWN · no appendix for this turn", "error"))
 
     def test_a_turn_with_no_stop_says_it_was_not_audited(self):
         for reason, why in (("aborted", "the turn was interrupted"),
@@ -646,7 +646,7 @@ class MainTest(unittest.TestCase):
                 done = self.run_band(path)
                 self.assertEqual(done.returncode, 0, done.stderr)
                 self.assertEqual(json.loads(done.stdout), {
-                    "band": "claim-ledger · no transcript to read", "level": "error",
+                    "band": "claim-ledger · UNKNOWN · no transcript to read", "level": "error",
                     "appendix": None})
 
     def test_it_needs_a_transcript_and_at_most_a_reason(self):

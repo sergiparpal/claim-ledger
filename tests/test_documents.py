@@ -121,5 +121,17 @@ class BudgetTest(unittest.TestCase):
         self.assertEqual(appendix.LISTED, appendix.SEVERITY[:4])
 
 
+class CoverageWordsTest(unittest.TestCase):
+    def test_scope_warning_is_explained_where_the_reader_sees_it(self):
+        for path in ("README.md", "docs/OPERATING.md", "docs/SPEC.md"):
+            with self.subTest(path=path):
+                text = (REPO / path).read_text(encoding="utf-8")
+                self.assertIn("`scope uncertain`", text)
+                self.assertIn("git status && git push", text)
+        coverage = SPEC.split("**Coverage.**", 1)[1].split("\n## ", 1)[0]
+        for kind in ("file_changed", "command_run", "suite_passed"):
+            self.assertIn(f"`{kind}`", coverage)
+
+
 if __name__ == "__main__":
     unittest.main()
