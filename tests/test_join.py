@@ -277,8 +277,8 @@ class FreshnessTest(JoinTest):
         return Path(other.name).resolve()
 
     def test_later_mutation_and_mtime_matrix_as_recorded_today(self):
-        """Characterisation only. Whether failed alone should stale a check
-        remains open under R-18 and R-22. A newer mtime suffices on its own."""
+        """Characterisation only: a later mutation record, whatever its
+        outcome, or a newer mtime on its own makes the check stale."""
         claim = self.claim("the tests pass", "suite_passed", "pytest")
         for changed in (False, True):
             for outcome in (None, "ok", "failed", "unknown"):

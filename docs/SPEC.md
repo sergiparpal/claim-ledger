@@ -483,8 +483,8 @@ An older clipping notice lacks source totals, so the band signals an error
 even if its final line survived. LOW alone remains quiet. A normal collapsed
 line, with the session counter even at zero, is unchanged.
 
-These are display rules. The open questions about individual scope and
-listing under I-4, I-5, R-20, R-29 and A-6 remain in DECISIONS.
+These are display rules. They do not settle what I-4, I-5, R-20, R-29
+and A-6 ask of individual detail.
 
 ## Corpus capture
 
