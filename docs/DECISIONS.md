@@ -11521,7 +11521,12 @@ SPEC § Counts and clipping records the format.
 
 ### Keep operational outcomes separate from verdicts — 14 December 2026
 
-The user approved the narrower clean line in R-29 and A-11. Before this
+The user approved the narrower clean line in R-29 and A-11, with the rest
+of the configuration put to them for this change: "apruebo esta
+configuración, prepara el prompt definitivo". They accepted the result
+the same morning: "Acepto los resultados de F2 […] Acepto la limitación
+residual de E/S bloqueante, manteniendo R-43 parcialmente verificado y
+pendiente de una eventual revisión arquitectónica independiente." Before this
 change a failed run followed by a pass could look identical to two passes.
 Keep the original protected checks before extraction and show their log
 positions once per prompt closure. Count events by session and position.
@@ -11540,5 +11545,21 @@ but a blocked system call still puts R-43 at risk.
 
 Only R-29 and A-11 changed. R-17, freshness versus coverage, individual
 listing under I-4, I-5, R-20 and A-6, LOW, the commit exception and the
-evaluation thresholds retain the decisions above. The observer never
+evaluation thresholds stay as they were. The observer never
 blocks. No extractor, verdict or persistence format changed.
+
+### The band keeps the reason a turn failed — 18 December 2026
+
+Since the entry above, a turn whose audit fails after checks ran, or after
+some results, expands instead of taking the one-line form, and the band said
+`turn UNKNOWN` and nothing else: the reason was left behind Open. The
+commonest case is the extractor's own failure. One that comes after two
+passing `make verify` runs gave `claim-ledger · turn UNKNOWN · PASSED 2 ·
+0 verified, 0 unchecked · 5 checks seen`. The one-line form says why, and the
+line now does too: `turn UNKNOWN` is followed by the TURN UNKNOWN block's line
+as the appendix wrote it. The example approved on 14 December,
+`claim-ledger · CONTRADICTED 1 · turn UNKNOWN · 2 failed checks`, was put
+forward as a presentation whose syntax could change while its meaning,
+levels, counts and references stayed; all four stay. The lost reason was put
+to the user as something to fix before the check history reached main, and
+they answered "Sí, F2".

@@ -367,6 +367,17 @@ def _legacy(body: str) -> dict[str, int]:
     return groups
 
 
+def _turn_failure(body: str) -> str:
+    """The TURN UNKNOWN block's one line, as the appendix wrote it."""
+    marker = f"\n\n{TURN_ERROR}\n  "
+    start = body.find(marker)
+    if start < 0:
+        return ""
+    start += len(marker)
+    end = body.find("\n", start)
+    return (body[start:] if end < 0 else body[start:end]).strip()
+
+
 def band(appendix: str | None, reason: str = "answer") -> tuple[str, str]:
     """Return one line and its level. Never infer a clean turn from damaged text."""
     if appendix is None:
@@ -416,7 +427,13 @@ def band(appendix: str | None, reason: str = "answer") -> tuple[str, str]:
 
     parts = [HEAD]
     for name, count in groups.items():
-        parts.append("turn UNKNOWN" if name == TURN_ERROR else f"{name} {count}")
+        if name == TURN_ERROR:
+            # Why the audit failed is what the line is for; keep it next to the
+            # signal, as the one-line form does, not only behind Open.
+            failure = _turn_failure(body)
+            parts.append(f"turn UNKNOWN · {failure}" if failure else "turn UNKNOWN")
+        else:
+            parts.append(f"{name} {count}")
     if any(name in groups for name in SEVERE):
         level = "error"
     elif any(name in groups for name in WARNING):
