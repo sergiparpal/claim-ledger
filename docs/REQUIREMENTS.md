@@ -239,6 +239,8 @@ Each phase declares, before it runs, what result would stop it. Nothing blocks a
 
 **Changed 23 October 2026, at the user's request.** The corpus is annotated by a model rather than by hand (A-12). The numbers do not move; against that reference they measure agreement with the annotator, reported beside the annotator's agreement with the reports annotated by hand.
 
+**14 December 2026.** For future phase 1 evaluations, each of the three predeclared passes must also achieve at least 90% effective recall. Divide the number of checkable reference claims found in usable answers received by the route’s deadline by the total number of checkable reference claims in the frozen corpus. Late or unusable answers and unanswered requests contribute no on-time hits. All existing criteria still apply.
+
 Phase 0 is the equivalent of loading the correct answer into the engine before measuring anything else. If the log misses calls, every verdict above it is uninterpretable, and no amount of work on the extractor will show it.
 
 ## Open questions
