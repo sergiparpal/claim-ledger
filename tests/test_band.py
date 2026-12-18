@@ -407,12 +407,31 @@ class AccountingTest(unittest.TestCase):
         t = appendix.Turn([judged("old", join.STALE)], unknown="counter unavailable")
         text = appendix.render(t)
         line, level = band.band(text)
-        self.assertTrue(line.startswith("claim-ledger · turn UNKNOWN · STALE 1"))
+        self.assertTrue(line.startswith(
+            "claim-ledger · turn UNKNOWN · counter unavailable · STALE 1"))
         self.assertEqual(level, "error")
         self.assertLess(text.index("UNKNOWN"), text.index("STALE"))
         damaged = text.replace("TURN UNKNOWN\n  counter unavailable\n\n", "")
         self.assertNotEqual(damaged, text)
         self.assertEqual(band.band(damaged), band.UNREADABLE)
+
+    def test_a_failed_audit_keeps_its_reason_in_the_line_beside_passed_checks(self):
+        """An extractor that fails after two passing runs leaves an expanded
+        appendix. The line still says why, as the one-line form would."""
+        runs = tuple(appendix.Attempt("s", position, "p", 7, f"t{position}", "verify",
+                                      "make verify", "ok", f"2026-12-01T10:0{position}:00.000Z")
+                     for position in (4, 9))
+        reason = ("Audit incomplete · extraction · "
+                  "ExtractError: the model call returned HTTP 401")
+        text = appendix.render(appendix.Turn(unknown=reason, checks_seen=5, session="s",
+                                             turn_number=7, attempts=runs,
+                                             calibration="not saved"))
+        self.assertIn("\n\nTURN UNKNOWN\n  " + reason, text)
+        line, level = band.band(text)
+        self.assertEqual(line, (
+            f"claim-ledger · turn UNKNOWN · {reason} · calibration not saved "
+            "(indices in memory only) · PASSED 2 · 0 verified, 0 unchecked · 5 checks seen"))
+        self.assertEqual(level, "error")
 
     def test_no_proper_prefix_of_a_capped_ordinary_message_is_accepted(self):
         text = appendix.render(appendix.Turn(unreported=[unreported("x" * 12000)]))

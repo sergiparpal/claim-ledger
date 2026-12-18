@@ -216,8 +216,9 @@ Open the pane or read the Stop message directly. A line such as
 missing entries. `… REVIEW from log 102` points to the first one.
 The next omitted action of that tier can be several records later.
 HUMAN details precede REVIEW. LOW actions count separately as usual.
-If a late failure and judgments reach the renderer together, the band also
-says `turn UNKNOWN`.
+If a failure reaches the renderer together with judgments or check attempts,
+the band says `turn UNKNOWN` followed by the failure's line, as the
+TURN UNKNOWN block gives it.
 
 Under `.claude/claim-ledger/`, use the session and turn on the `Local` line.
 The examples below use `session abc123 · turn 7`.
