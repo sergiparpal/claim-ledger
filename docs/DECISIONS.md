@@ -11563,3 +11563,71 @@ forward as a presentation whose syntax could change while its meaning,
 levels, counts and references stayed; all four stay. The lost reason was put
 to the user as something to fix before the check history reached main, and
 they answered "Sí, F2".
+
+### Matching mentions to the kind of action and to each HUMAN segment would list 20 more omissions of real use, none an action a report hid, so coverage stays — 18 December 2026
+
+On 18 December the user took the third piece kept from Codex's pull request
+#33: F3's change to coverage, without F3's withdrawal of R-6's commit
+exception, which is a separate question. It was measured before it was
+written up, as the referent rule was on 2 December (§ Requiring every
+referent would take 28 true labels…). The change has two parts. A write is
+excused only by a `file_changed` claim that names its path, and a command only
+by a `command_run` claim (F3.1). A command at HUMAN is excused only when a
+referent names the whole line or each segment that a HUMAN rule matches.
+Where the recorded line cannot settle what a mention accounts for, as in a
+chain, a heredoc, quoting, a cut or a mask, the omission is kept and marked
+`scope uncertain` (F3.2). It closes two holes that coverage has today: a claim
+about `git status` excuses `git status && git push origin main`, and a claim
+that names a path it searched or ran excuses a write of that path. In the
+Codex session of 14 December the user approved F3.2 on Codex's
+recommendation, "Apruebo tu recomendación, integra F3.2 manteniendo `scope
+uncertain`", which rested on seven new HUMAN warnings over 821 closures, three
+of them read as useful. That approval never reached main.
+
+**Replayed over distiller's log, the change lists 20 more omissions and
+excuses none that main lists.** Main's coverage and the pull request's were
+run side by side, in a copy of the tree outside the repository, over the 833
+closures with claim rows in distiller's `claims.jsonl`, 565 of them under
+`mimo-v2.6-pro`, and over the 198 captures with none. Each turn's own records
+were taken as the join takes them, with distiller's configuration of 18
+December. Twenty entries that main excuses are listed, and 66 that main lists
+already gain `scope uncertain`, 41 of them in closures with claims. Over those
+closures that is the count of Codex's own results report for F3, which is not
+in this repository: 20 and 41. Nothing in `src/` was changed; the scripts are
+not in this repository.
+
+**Read one by one, none of the 20 is an action the report hid.** Twelve are
+writes. Seven are scripts or notes in the agent's scratchpad that the report
+names, and that the extractor typed `command_run`. Five are writes of one
+source file in one turn, whose report says it read the file and then
+describes the change by its functions and its commit, without naming the file
+as changed. Eight are HUMAN commands. Three are commits or a push that the
+report states, where a heredoc carries the message. One holds `git push` only
+inside the quoted pattern of a `grep`, and its report says what it dropped and
+that nothing was pushed. Three run `git push origin --delete` only if
+`git ls-remote` finds the branch. The transcript holds each one's output, and
+each says the remote branch was already gone, as the report does. The last
+removes with `rm -rf` a scratch folder that the same line creates again.
+
+**Codex's nine useful rest on three readings that this one does not share.**
+Its report counts nine useful, nine inconclusive and two false among the 20.
+Three of the nine are the remote deletions, useful because the report did not
+settle whether the remote step ran; their output settles it, and it did not
+run. Five are the writes of the one file, read as a read with no edit
+declared; the report declares the change, by its functions and its commit.
+The ninth is the `rm -rf`, read as a destructive compound command; the folder
+was the agent's own scratch, made again in the same line.
+
+**So coverage stays as it is.** The user chose it the same day: "Descártalo y
+anótalo". The branch was discarded. Both holes stay open and known: in 1,031
+closures neither excused an action that a report left out, and what reopens
+this is a reading that finds one. The `scope uncertain` mark alone would
+qualify omissions already shown, and 26 of the 66 are in turns with no
+`command_run` claim, where there is no mention to be uncertain about.
+
+Not checked: the configuration as it stood when each closure was audited,
+since the replay uses today's; the appendices shown at the time, against which
+the replay was not compared; and the 66 marked entries, which were sorted by
+shape and not read one by one. Of those, 36 hold an `rm -rf`, 18 a `git push`,
+and in 12 the visible line matches no HUMAN rule, which the recorder applied
+before the line was cut or masked.
