@@ -11632,13 +11632,50 @@ shape and not read one by one. Of those, 36 hold an `rm -rf`, 18 a `git push`,
 and in 12 the visible line matches no HUMAN rule, which the recorder applied
 before the line was cut or masked.
 
-### Require effective recall on every future pass — 14 December 2026
+### Each future phase-1 pass must also find 0.90 of the references in time — 18 December 2026
 
-**14 December 2026.** For future phase 1 evaluations, each of the three predeclared passes must also achieve at least 90% effective recall. Divide the number of checkable reference claims found in usable answers received by the route’s deadline by the total number of checkable reference claims in the frozen corpus. Late or unusable answers and unanswered requests contribute no on-time hits. All existing criteria still apply.
+REQUIREMENTS § Rollout phases gains a paragraph, the first change to the
+phase-1 condition since 23 October. It came with F4 of pull request #33,
+which adds the scoring that measures it (`measure_recall.py recall --json`,
+and `--strict --plan`):
 
-The user approved option A. One timely correct answer among 81 requests
-can give perfect recall on the answers received. Keeping every reference
-in the denominator makes the other 80 visible. A recorded failure costs
-its on-time hits. A missing record also leaves the evidence incomplete.
-Keep the historical series and decisions intact. This is a measurement
-rule only. Phase 1 continues to observe.
+> **14 December 2026.** For future phase 1 evaluations, each of the three predeclared passes must also achieve at least 90% effective recall. Divide the number of checkable reference claims found in usable answers received by the route’s deadline by the total number of checkable reference claims in the frozen corpus. Late or unusable answers and unanswered requests contribute no on-time hits. All existing criteria still apply.
+
+**Recall as measured since September counts what real use never sees.**
+H/U counts as found a claim in an answer that came after the route's
+deadline, but in use the extractor abandons the call at that deadline and
+the turn is shown `UNKNOWN`. H/U also leaves out of its denominator the
+reports that got no answer: a copy of a stored run cut to one answer
+scores 0.86 on that answer's 7 references, and 6 of 1,019 as effective
+recall. Effective recall, Ht/G, counts only hits in usable answers received
+by the deadline, over every checkable reference in the frozen corpus. On
+the route's first stored run,
+`corpus/runs/mimo-v2.6-pro-extract-6c+bf5a552b.jsonl`, the answers found
+824 of the 1,019 references, but only 357 in time: 28 of the 81 came after
+20 seconds.
+
+**The user chose it, and confirmed it before the frozen section was
+edited.** In the Codex session of 14 December that prepared F4, the user
+asked for options on this condition. Codex gave four: A, 0.90 on each of
+the three passes; B, report it without requiring it; C, 0.85 beside the
+0.90 of H/U; D, 0.90 and every report answered in time. It recommended A,
+and the user answered "apruebo A". That approval was given in another
+session, so on 18 December, before the paragraph was added, they were
+asked again, and answered "Sí, añádelo".
+
+**What it does not change.** The 0.90 declared on 20 September does not
+move: this adds a condition beside it, and H/U, the spurious ceiling,
+verbatim spans and A-12 all stay. CLAUDE.md's row for the threshold is
+unchanged. Only evaluations declared from now on are held to it:
+`recall --plan` applies it to a plan of scope `future`, or `simulation` in
+tests. Without a plan the scoring is the historical one. Its text output
+was the same on main and with F4 over the 77 stored runs it can score,
+with and without `--spans`, but for the path of the folder each copy ran
+from. No current decision changes, since no stored pass on the frozen
+corpus meets either condition: the best H is 860 of 1,019 and the best Ht
+851, against a minimum of 918. Phase 1 keeps observing, and nothing
+blocks.
+
+Not checked: `--strict --plan` on the plan of a real evaluation, which
+only F4's tests exercise, with synthetic files; and `tools/recall_audit.py`,
+which was not read line by line.
