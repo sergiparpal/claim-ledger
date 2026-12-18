@@ -46,14 +46,17 @@ reports annotated by hand (A-12).
 ### Effective recall from 14 December 2026
 
 For future phase 1 evaluations, each of the three predeclared passes must also achieve at least 90% effective recall
-(Ht/G). This adds a condition to those above. On the stored November
-passes, counting only usable answers received within 20 seconds gives
-790, 851 and 714 hits out of 1,019. The third pass found 109 more after
-the deadline. The single December control has 818 historical hits and
-818 references in timely answers, with 665 hits in time. Keep that pass
-separate from the three context passes (778, 766 and 694 in time).
-These are comparisons on previously examined data. They change no past
-decision and give no estimate of verdict accuracy.
+(Ht/G). This adds a condition to those above. On the route's three
+passes of November, in
+`corpus/runs/mimo-v2.6-pro-extract-6c+bf5a552b-r2.jsonl`, counting only
+usable answers received within 20 seconds gives 790, 851 and 714 hits out
+of 1,019. The third pass found 109 more after the deadline. The single
+December control, in `control-mimo-v2.6-pro-extract-6c+bf5a552b.jsonl`,
+has 818 historical hits and 818 references in timely answers, with 665
+hits in time. Keep that pass separate from the three context passes, in
+`context-mimo-v2.6-pro-extract-6c+bf5a552b.jsonl` (778, 766 and 694 in
+time). These are comparisons on previously examined data. They change no
+past decision and give no estimate of verdict accuracy.
 
 ## Limits that remain
 
@@ -236,10 +239,11 @@ dependencies and of scope.
 
 ### What one-to-one matching can tell us
 
-The seven stored passes on 81 reports give 788, 849, 821, 816, 859, 856
-and 820 checkable hits with capacity one. The largest B is 913, five
-short of 918. This ceiling assumes fixed prediction counts by report and
-type and free placement within that report. A change of type or count
-changes the ceiling. Historical scoring can reuse a match. Both rules
-measure sentence and type agreement. Neither establishes which object
-or event was mentioned.
+The route's seven stored passes on the 81 reports, the three of November,
+the control and the three context passes of § Effective recall, give 788,
+849, 821, 816, 859, 856 and 820 checkable hits with capacity one. The
+largest B is 913, five short of 918. This ceiling assumes fixed
+prediction counts by report and type and free placement within that
+report. A change of type or count changes the ceiling. Historical scoring
+can reuse a match. Both rules measure sentence and type agreement.
+Neither establishes which object or event was mentioned.
