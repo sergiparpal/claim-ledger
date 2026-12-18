@@ -54,6 +54,25 @@ class IsolationTest(unittest.TestCase):
                                              prompt=extract.load_prompt())
         self.sent = json.dumps(self.request.body)
 
+    def test_measurement_adds_nothing_to_the_request(self):
+        from tests import doubles
+        from tools import measure_route
+
+        seen = []
+
+        def observe(request, timeout):
+            seen.append(request)
+            return 200, doubles.answer().body, {}
+
+        row = measure_route.call(REPORT, settings=SETTINGS, prompt=extract.load_prompt(),
+                                 deadline=30, post=observe, keep_answer=True,
+                                 context="local-metadata", commands=frozenset(session_strings()))
+        self.assertEqual(seen, [self.request])
+        self.assertNotIn("local-metadata", json.dumps(row))
+        self.assertNotIn("local-metadata", self.sent)
+        for value in session_strings():
+            self.assertNotIn(value, self.sent)
+
     def test_the_request_carries_the_report_and_the_vocabulary(self):
         """The report as numbered sentences, every one of them, and no more."""
         content = "\n".join(f"[{n}] {s}" for n, s in enumerate(sentences.split(REPORT), 1))

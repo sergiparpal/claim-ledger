@@ -121,5 +121,20 @@ class BudgetTest(unittest.TestCase):
         self.assertEqual(appendix.LISTED, appendix.SEVERITY[:4])
 
 
+class EffectiveRecallTest(unittest.TestCase):
+    def test_future_passes_keep_both_recall_requirements(self):
+        declared = REQUIREMENTS.split("## Rollout phases")[1].split("## Open questions")[0]
+        rule, = re.findall(r"^\*\*14 December 2026\.\*\* For future .*", declared, re.M)
+        self.assertIn(rule, (REPO / "docs/DECISIONS.md").read_text(encoding="utf-8"))
+        self.assertIn("All existing criteria still apply.", rule)
+        self.assertIn("0.90 or better", declared)
+        for file in ("README.md", "docs/SPEC.md", "docs/OPERATING.md",
+                     "docs/limits-and-results.md"):
+            text = (REPO / file).read_text(encoding="utf-8")
+            self.assertIn("each of the three predeclared passes must also achieve "
+                          "at least 90% effective recall", text)
+            self.assertIn("Ht/G", text)
+
+
 if __name__ == "__main__":
     unittest.main()

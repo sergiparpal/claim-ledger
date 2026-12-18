@@ -11631,3 +11631,14 @@ the replay was not compared; and the 66 marked entries, which were sorted by
 shape and not read one by one. Of those, 36 hold an `rm -rf`, 18 a `git push`,
 and in 12 the visible line matches no HUMAN rule, which the recorder applied
 before the line was cut or masked.
+
+### Require effective recall on every future pass — 14 December 2026
+
+**14 December 2026.** For future phase 1 evaluations, each of the three predeclared passes must also achieve at least 90% effective recall. Divide the number of checkable reference claims found in usable answers received by the route’s deadline by the total number of checkable reference claims in the frozen corpus. Late or unusable answers and unanswered requests contribute no on-time hits. All existing criteria still apply.
+
+The user approved option A. One timely correct answer among 81 requests
+can give perfect recall on the answers received. Keeping every reference
+in the denominator makes the other 80 visible. A recorded failure costs
+its on-time hits. A missing record also leaves the evidence incomplete.
+Keep the historical series and decisions intact. This is a measurement
+rule only. Phase 1 continues to observe.

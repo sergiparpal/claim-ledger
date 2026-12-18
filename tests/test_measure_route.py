@@ -10,6 +10,9 @@ every POST here is a double.
 """
 
 import contextlib
+import dataclasses
+import math
+import threading
 import io
 import json
 import os
@@ -670,6 +673,112 @@ class SummaryTest(unittest.TestCase):
         self.assertIn("referents the join could match: 2 of 4 checkable claims (50%); "
                       "command_run 0 of 1, file_changed 1 of 2, suite_passed 1 of 1",
                       shown.getvalue())
+
+
+class ObservationTest(unittest.TestCase):
+    text = "Ran it. Ran it."
+
+    def measured(self, *answers, text=None, settings=SETTINGS, prompt=PROMPT, **kwargs):
+        return measure_route.call(text or self.text, settings=settings, prompt=prompt,
+                                  post=post(*answers), keep_answer=True, deadline=25, **kwargs)
+
+    def test_positions_survive_defects_prefill_retry_and_repeated_text(self):
+        items = ((99, "intent", []), (2, "command_run", ["private"]),
+                 (1, "command_run", ["other"]), (2, "command_run", ["private"]))
+        for shape in ("prefill", "json_schema"):
+            response = doubles.reply(doubles.claims(*items)[int(shape == "prefill"):])
+            row = self.measured(doubles.reply("{}", status=503), response,
+                                settings=dataclasses.replace(SETTINGS, answer_shape=shape))
+            self.assertEqual(row["answer"], [[2, "command_run"], [1, "command_run"],
+                                             [2, "command_run"]])
+            self.assertEqual((row["defects"], row["attempts"]), (1, 2))
+            self.assertEqual([x["status"] for x in row["trace"]], [503, 200])
+            self.assertEqual(len({x["wire"] for x in row["trace"]}), 1)
+            self.assertNotEqual(row["trace"][0]["id"], row["trace"][1]["id"])
+            written = json.dumps(row)
+            for value in ("private", self.text, SETTINGS.key_env, PROMPT.text):
+                self.assertNotIn(value, written)
+        bad = self.measured(doubles.reply('{"claims":[{"private":42}]}'))
+        self.assertNotIn("private", json.dumps(bad))
+        self.assertNotIn("answer", bad)
+        error = self.measured(extract.ExtractError("private"), answer())
+        self.assertEqual([x["result"] for x in error["trace"]], ["error", "response"])
+        self.assertNotIn("private", json.dumps(error))
+
+    def test_mismatched_validated_claim_never_gets_a_guessed_position(self):
+        given = answer((2, "command_run", ["a"]))
+        real = extract.extract
+
+        def changed(*args, **kwargs):
+            result = real(*args, **kwargs)
+            wrong = dataclasses.replace(result.claims[0], referents=("b",))
+            return dataclasses.replace(result, claims=(wrong,))
+
+        with unittest.mock.patch.object(extract, "extract", changed):
+            with self.assertRaisesRegex(ValueError, "unconfirmed positions"):
+                self.measured(given)
+
+    def test_abandoned_reply_cannot_mutate_an_observation(self):
+        entered, release, finished = (threading.Event() for _ in range(3))
+
+        def slow(request, seconds):
+            entered.set()
+            release.wait(5)
+            finished.set()
+            return 200, answer((2, "intent", [])).body, STAGES
+
+        def abandon(seconds, invoke):
+            worker = threading.Thread(target=invoke)
+            worker.start()
+            self.addCleanup(worker.join)
+            self.assertTrue(entered.wait(5))
+            raise measure_route.budget.Overrun("late")
+
+        with (unittest.mock.patch.object(measure_route.budget, "run_within", abandon),
+              unittest.mock.patch.object(extract, "time") as timer):
+            timer.monotonic.side_effect = [0., 0., 1.]
+            row = measure_route.call(self.text, settings=SETTINGS, prompt=PROMPT, post=slow,
+                                     keep_answer=True, deadline=0.0001)
+            before = json.dumps(row)
+            release.set()
+            self.assertTrue(finished.wait(5))
+        self.assertEqual(row["trace"][0]["result"], "abandoned")
+        self.assertNotIn("answer", row)
+        self.assertNotIn("status", row)
+        self.assertEqual(before, json.dumps(row))
+
+    def test_precision_and_independent_replicas(self):
+        after = math.nextafter(20., math.inf)
+        first = self.measured(answer(), clock=iter([0., 1., 2., after]).__next__)
+        self.assertEqual(first["wall"], after)
+        other = self.measured(answer())
+        for field in ("candidate", "request", "wire"):
+            self.assertEqual(first["observation"][field], other["observation"][field])
+        self.assertNotEqual(first["observation"]["replica"], other["observation"]["replica"])
+        self.assertNotEqual(first["id"], other["id"])
+
+    def test_request_changes_even_when_route_label_or_sentence_count_does_not(self):
+        row = self.measured(answer())
+        obs = row["observation"]
+        for overrides in (dict(text="Did it. Ran it."), dict(text="Ran it.  Ran it."),
+                          dict(prompt=extract.Prompt(PROMPT.version, "Another guide.")),
+                          dict(context="changed")):
+            new = self.measured(answer(), **overrides)
+            self.assertEqual(new["route"], row["route"])
+            self.assertNotEqual(new["observation"]["request"], obs["request"])
+        for field, value in (("parameters", {"temperature": .5}), ("answer_shape", "prefill"),
+                             ("base_url", "https://example.invalid"), ("timeout_s", 11),
+                             ("model", "different"), ("provider", "different")):
+            new = self.measured(answer(), settings=dataclasses.replace(SETTINGS, **{field: value}))
+            self.assertNotEqual(new["observation"]["candidate"], obs["candidate"])
+            self.assertNotEqual(new["observation"]["request"], obs["request"])
+        for module, field, value in ((extract, "MAX_TOKENS", 10),
+                                     (schema, "CLAIM_TYPES", tuple(reversed(schema.CLAIM_TYPES)))):
+            with unittest.mock.patch.object(module, field, value):
+                self.assertNotEqual(self.measured(answer())["observation"]["candidate"],
+                                    obs["candidate"])
+        with unittest.mock.patch.object(sentences, "split", return_value=["Ran", "it."]):
+            self.assertNotEqual(self.measured(answer())["observation"]["cut"], obs["cut"])
 
 
 if __name__ == "__main__":

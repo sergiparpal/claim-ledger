@@ -54,7 +54,7 @@ from pathlib import Path
 from typing import TextIO
 
 REPO = Path(__file__).resolve().parents[1]
-sys.path[:0] = [str(REPO / "src"), str(REPO / "tools")]
+sys.path[:0] = [str(REPO / "src"), str(REPO / "tools"), str(REPO)]
 
 import annotate  # noqa: E402
 from ledger import schema, sentences  # noqa: E402
@@ -482,7 +482,13 @@ def main(argv: list[str], *, out: TextIO | None = None) -> int:
     common(runs)
     runs.add_argument("runs", type=Path, nargs="+",
                       help="files of measure_route.py run --corpus, one to a candidate")
+    runs.add_argument("--json", action="store_true", help="aggregate versioned JSON")
+    runs.add_argument("--strict", action="store_true", help="JSON with decision exit codes")
+    runs.add_argument("--plan", type=Path, help="frozen evaluation plan (implies JSON)")
     args = parser.parse_args(argv[1:])
+    if args.command == "recall" and (args.json or args.strict or args.plan):
+        from recall_audit import audit
+        return audit(args, out)
     try:
         return {"agreement": agreement, "recall": recall}[args.command](args, out)
     except (MeasureError, annotate.AnnotateError, OSError) as e:

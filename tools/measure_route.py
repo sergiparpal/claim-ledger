@@ -107,6 +107,7 @@ import json
 import os
 import random
 import re
+import secrets
 import shutil
 import socket
 import ssl
@@ -124,6 +125,7 @@ sys.path[:0] = [str(REPO / "src"), str(REPO / "tools"), str(REPO)]
 
 import annotate  # noqa: E402
 import contrast  # noqa: E402
+import measurement  # noqa: E402
 from ledger import budget, config, evidence, extract, join, schema, sentences, turn  # noqa: E402
 from tests.test_extract import CAPTURED_REPORT  # noqa: E402  the fixed report
 
@@ -184,7 +186,8 @@ def staged_post(request: extract.Request, timeout_s: float) -> tuple[int, bytes,
 def call(text: str, *, settings, prompt: extract.Prompt, deadline: float,
          post: Post = staged_post, cfg: config.Config | None = None,
          root: Path = Path("."), commands: frozenset[str] = frozenset(),
-         keep_answer: bool = False, keep_claims: bool = False) -> dict:
+         keep_answer: bool = False, keep_claims: bool = False,
+         context="plain", slot=None, clock=time.monotonic) -> dict:
     """One extraction, made as the hook makes it but under `deadline`, and what it cost.
 
     The row holds no span: a digest of the answer stands in for it, so that two
@@ -199,16 +202,30 @@ def call(text: str, *, settings, prompt: extract.Prompt, deadline: float,
     nothing else, holds each claim whole, its span, type and referents, and each
     defect with its reason.
     """
-    tries, replies = [], []
+    # A worker may outlive its budget. Replace immutable snapshots in sequence
+    # order so a late worker cannot append to the row or supply a retry's answer.
+    attempts = []
+    replica = secrets.token_hex(32)
 
     def transport(request: extract.Request, timeout_s: float) -> extract.Response:
-        tries.append(1)
-        status, body, stages = post(request, timeout_s)
-        replies.append((status, body, stages))
-        return extract.Response(status, body)
+        index = len(attempts)
+        attempt = dict(attempt=index + 1, id=measurement.digest([replica, index + 1]),
+                       wire=measurement.wire_digest(request), budget_s=timeout_s)
+        attempts.append((dict(attempt, result="abandoned"), None))
+        mark = clock()
+        try:
+            status, body, stages = post(request, timeout_s)
+        except extract.ExtractError:
+            attempts[index] = (dict(attempt, result="error", wall=clock() - mark), None)
+            raise
+        response = extract.Response(status, body)
+        trace = dict(attempt, result="response", wall=clock() - mark, status=status,
+                     response=hashlib.sha256(body).hexdigest(), stages=stages)
+        attempts[index] = (trace, (response, request.prefilled))
+        return response
 
-    row: dict = {"chars": len(text), "started": _now()}
-    started = time.monotonic()
+    row: dict = {"chars": len(text), "started": _now(), **(slot or {})}
+    started = clock()
     result = None
     try:
         result = extract.extract(text, prompt=prompt, transport=transport,
@@ -216,14 +233,24 @@ def call(text: str, *, settings, prompt: extract.Prompt, deadline: float,
         row["outcome"] = "usable"
     except extract.ExtractError as e:
         row["outcome"] = "over_deadline" if isinstance(e.__cause__, budget.Overrun) else "failed"
-        row["error"] = str(e)[:200]
-    except schema.SchemaError as e:
-        row.update(outcome="unusable", error=str(e)[:200])
-    row["wall"] = round(time.monotonic() - started, 3)
-    row["attempts"] = len(tries)
-    if replies:              # the thread an overrun abandons may still add one later
-        status, body, stages = replies[-1]
-        row.update(status=status, stages=stages, **_envelope(body))
+        row["error"] = "transport_or_envelope"
+    except schema.SchemaError:
+        row.update(outcome="unusable", error="invalid_extraction")
+    row["wall"] = clock() - started
+    snapshot = attempts.copy()
+    row["attempts"] = len(snapshot)
+    row["trace"] = [trace for trace, _ in snapshot]
+    selected = snapshot[-1][1] if snapshot else None
+    if row["outcome"] == "over_deadline":
+        selected = None
+        if snapshot:
+            last = row["trace"][-1]
+            row["trace"][-1] = {k: last[k] for k in ("attempt", "id", "wire", "budget_s")}
+            row["trace"][-1]["result"] = "abandoned"
+    if selected:
+        response, prefilled = selected
+        row.update(status=response.status, stages=row["trace"][-1]["stages"],
+                   **_envelope(response.body))
     if result is not None:
         answer = [[c.span, c.type, list(c.referents)] for c in result.claims]
         answer += [[d.span, d.reason] for d in result.defects]
@@ -233,14 +260,19 @@ def call(text: str, *, settings, prompt: extract.Prompt, deadline: float,
         if cfg is not None:
             row["usable"] = referent_counts(result.claims, cfg, root, commands)
         if keep_answer:
-            cut = sentences.split(text)
-            first = {sentence: n for n, sentence in reversed(list(enumerate(cut, 1)))}
-            row["sentences"] = len(cut)
-            row["answer"] = [[first[claim.span], claim.type] for claim in result.claims]
+            if not selected:
+                raise ValueError("no response for extraction")
+            row["sentences"] = len(sentences.split(text))
+            row["answer"] = measurement.positions(response, prefilled, text, result)
         if keep_claims:
             row["typed"] = [[claim.span, claim.type, list(claim.referents)]
                             for claim in result.claims]
             row["defects_kept"] = [[defect.span, defect.reason] for defect in result.defects]
+    if slot is not None or keep_answer:
+        row.setdefault("route", route_of(settings, prompt))
+        wire = row["trace"][0]["wire"] if snapshot else None
+        measurement.bind(row, text, measurement.variant(settings, prompt, deadline, context),
+                         wire, replica, "live" if post is staged_post else "simulation")
     return row
 
 
@@ -252,11 +284,14 @@ def _envelope(body: bytes) -> dict:
         return {}
     if not isinstance(envelope, dict):
         return {}
-    blocks = [b for b in envelope.get("content") or [] if isinstance(b, dict)]
+    content = envelope.get("content")
+    blocks = [b for b in content if isinstance(b, dict)] if isinstance(content, list) else []
     usage = envelope.get("usage") if isinstance(envelope.get("usage"), dict) else {}
-    return {"provider": envelope.get("provider"), "stop_reason": envelope.get("stop_reason"),
+    details = usage.get("output_tokens_details")
+    return {"provider": envelope.get("provider"), "effective_model": envelope.get("model"),
+            "stop_reason": envelope.get("stop_reason"),
             "usage": {k: v for k, v in usage.items() if isinstance(v, (int, float))},
-            "thinking_tokens": (usage.get("output_tokens_details") or {}).get("thinking_tokens"),
+            "thinking_tokens": details.get("thinking_tokens") if isinstance(details, dict) else None,
             "blocks": [b.get("type") for b in blocks],
             "text_chars": sum(len(b.get("text") or "") for b in blocks
                               if b.get("type") == "text")}
@@ -386,23 +421,28 @@ def route_of(settings, prompt: extract.Prompt) -> dict:
 def measure(out: Path, reports: Mapping[str, str], *, passes: int, seed: int,
             settings, prompt: extract.Prompt, deadline: float, post: Post = staged_post,
             cfg: config.Config | None = None, root: Path = Path("."),
-            commands: frozenset[str] = frozenset(), keep_answers: bool = False) -> None:
+            commands: frozenset[str] = frozenset(), keep_answers: bool = False,
+            context="plain", plan_digest=None) -> None:
     """Make a run's calls one at a time, appending a row for each as it comes."""
     calls = plan(list(reports), passes=passes, seed=seed)
     route = route_of(settings, prompt)
-    with out.open("a", encoding="utf-8") as rows:
+    series = secrets.token_hex(32)
+    with open(out, "a", encoding="utf-8",
+              opener=lambda path, flags: os.open(path, flags, 0o600)) as rows:
         for number, (pass_number, report) in enumerate(calls, 1):
             text = CAPTURED_REPORT if report == FIXED else reports[report]
-            row = {"pass": pass_number, "report": report, "route": route,
-                   **call(text, settings=settings, prompt=prompt, deadline=deadline, post=post,
-                          cfg=cfg, root=root, commands=commands, keep_answer=keep_answers)}
+            slot = {"pass": pass_number, "report": report, "route": route,
+                    "series": series, "planned_passes": passes, "plan": plan_digest}
+            row = call(text, settings=settings, prompt=prompt, deadline=deadline, post=post,
+                       cfg=cfg, root=root, commands=commands, keep_answer=keep_answers,
+                       context=context, slot=slot)
             rows.write(json.dumps(row) + "\n")
             rows.flush()
             print(f"{_now()[:19]} {number:3}/{len(calls)} {_line(row)}", flush=True)
             time.sleep(PAUSE_S)
 
 
-def run(args) -> int:
+def run(args, *, post: Post = staged_post) -> int:
     settings, prompt = _route(_config_path(args), args.prompt)
     only = reports_of(args.same_reports) if args.same_reports else None
     if args.corpus:
@@ -419,7 +459,25 @@ def run(args) -> int:
         return 2
     print(f"{len(reports)} reports, {args.passes} passes, deadline {args.deadline:g}s, "
           f"prompt {prompt.version}, {settings.model} via {settings.provider}", flush=True)
+    plan_digest = None
+    if getattr(args, "plan", None):
+        try:
+            declared = json.loads(args.plan.read_bytes())
+            if (not args.corpus or args.passes != 3 or declared["passes"] != [1, 2, 3]
+                    or type(declared["version"]) is not int or declared["version"] != 1
+                    or declared["scope"] != ("future" if post is staged_post else "simulation")
+                    or declared["corpus"] != measurement.file_digest(args.corpus)
+                    or declared["candidate"] != measurement.digest(
+                        measurement.variant(settings, prompt, args.deadline))
+                    or declared["requests"] != measurement.expected_requests(
+                        reports, settings, prompt, declared["candidate"])):
+                raise ValueError
+            plan_digest = measurement.digest(declared)
+        except (KeyError, ValueError, TypeError):
+            print("invalid or incompatible evaluation plan", file=sys.stderr)
+            return 2
     measure(args.out, reports, passes=args.passes, seed=args.seed, settings=settings,
+            post=post, plan_digest=plan_digest,
             prompt=prompt, deadline=args.deadline, keep_answers=bool(args.corpus),
             **_project(args.root, _config_path(args)))
     return 0
@@ -889,7 +947,7 @@ def _now() -> str:
     return datetime.now(timezone.utc).isoformat(timespec="milliseconds")
 
 
-def main(argv: list[str]) -> int:
+def main(argv: list[str], *, post: Post = staged_post) -> int:
     parser = argparse.ArgumentParser(description="Measure the extraction route.")
     commands = parser.add_subparsers(dest="command", required=True)
 
@@ -913,6 +971,7 @@ def main(argv: list[str]) -> int:
 
     measure_one = commands.add_parser("run", help="ask about every captured report")
     common(measure_one)
+    measure_one.add_argument("--plan", type=Path, help="private predeclaration for this run")
     measure_one.add_argument("--corpus", type=Path,
                              help="ask only about the reports this corpus annotates, and keep "
                                   "each answer as sentence numbers and types, for recall")
@@ -953,7 +1012,9 @@ def main(argv: list[str]) -> int:
 
     args = parser.parse_args(argv[1:])
     try:
-        return {"run": run, "watch": watch, "summary": summary,
+        if args.command == "run":
+            return run(args, post=post)
+        return {"watch": watch, "summary": summary,
                 "fixture": fixture, "contrast": contrast_run}[args.command](args)
     except (config.ConfigError, annotate.AnnotateError, OSError) as e:
         print(e, file=sys.stderr)
