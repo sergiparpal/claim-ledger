@@ -667,6 +667,7 @@ class EarlierTurnTest(JoinTest):
                                  ("git log --grep '; git commit -m x' -1", "ok"),
                                  ("git -C commit status", "ok"),
                                  ("git status && echo git commit", "ok"),
+                                 ("git --version && echo commit", "ok"),
                                  ("git add -u && git commit --dry-run", "ok"),
                                  ("cd src && git commit -m x", "ok"),
                                  ("git commit -m x && git push", "failed"),
