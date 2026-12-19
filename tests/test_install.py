@@ -243,14 +243,15 @@ class ClosingHintTest(ProjectTest):
 
 class HookRegistrationTest(unittest.TestCase):
     def test_the_registration_parses_and_its_paths_resolve(self):
-        script = {"PostToolUse": "record.py", "PostToolUseFailure": "record.py",
-                  "Stop": "turn.py"}
+        script = {"SessionStart": "record.py", "PostToolUse": "record.py",
+                  "PostToolUseFailure": "record.py", "Stop": "turn.py"}
         hooks = json.loads(HOOKS.read_text())
         self.assertEqual(sorted(hooks["hooks"]), sorted(script))
         for event, groups in hooks["hooks"].items():
             for group in groups:
-                if event == "Stop":
-                    self.assertNotIn("matcher", group)  # Stop matches on nothing
+                if event in ("SessionStart", "Stop"):
+                    # Stop matches on nothing, and every opening counts.
+                    self.assertNotIn("matcher", group)
                 else:
                     # Letters and '|' only: Claude Code reads it as exact tool names,
                     # not as an unanchored regular expression.

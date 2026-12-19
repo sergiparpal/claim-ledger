@@ -11744,3 +11744,110 @@ The suite gives 717 OK on each of 3.11 to 3.14.
 
 Not checked: the 32 labels of the 65 that nobody has read; and a session
 under the new join, which no release holds yet.
+
+### R-17 judges what a report asserts, the requirements list where v1 falls short, and the configuration is hashed as the session opens — 19 December 2026
+
+The review of pull request #33 left R-17 open, with the other places where
+REQUIREMENTS and the code say different things. The user asked for all of them:
+"hazlo ahora". Every requirement was read against the code on main, and each
+doubtful one was run through that code on made-up turns. In each, the side that
+was wrong gave way.
+
+**The text gave way** where the code was right, or had been made so by a later
+decision:
+
+- R-17 said that failed evidence contradicts a claim, "whatever the report
+  says". The verdict table does that to `suite_passed` alone. Whether that was a
+  disagreement was left to the user on 14 November, and put off with phase 2 on
+  3 December.
+- `UNKNOWN` was defined as a failed component, when a run that may not have
+  finished gives it too. `UNSUPPORTED` did not mention the records that stopped
+  counting for a claim on 28 November and 10 December. `STALE` spoke of a
+  referent, where R-18 speaks of the files a check covers.
+- `behaviour_checked` was called the only type that could give a false
+  `VERIFIED`. A false "the tests fail" over a run that passed gives one.
+- R-20 and A-6 said that the appendix lists unchecked claims, and R-22 that it
+  lists every unmentioned action. It only counts the claims, and the actions of
+  `LOW` tier.
+- R-22 said that a failed write changed nothing, while R-18 counts it against a
+  check. What such a write did is not known, and both rules now say so.
+
+**The code gave way** on R-27 and I-8, which hash the configuration when the
+session opens. The recorder took the hash at the first recorded call, once the
+call had returned, so a first call that changed `claim-ledger.toml` had its own
+change taken for the original, and nothing said so. A `SessionStart` hook now
+takes the hash and records nothing. None of distiller's 116 sessions names that
+file in its first record, so the gap has cost nothing there.
+
+**Neither gave way** where closing the gap is work of its own. REQUIREMENTS
+§ Where v1 falls short lists those: the result a sentence asserts, failures that
+are not checks, the claims behind the counts, what the log does not hold, and a
+system call that blocks.
+
+**R-17 gave way rather than the table** because its letter would have been wrong
+every time. Distiller's 13,418 claims were judged again with main's join, the
+disk half of freshness left out, and 30 `command_run` claims rest on a failed
+run. Read one by one, none passes the failure off as a success, so the letter
+would have made 30 `CONTRADICTED` and none of them right. Where the table does
+contradict, it has done no better: the 4 `CONTRADICTED` that distiller has had,
+three on 28 October and one on 17 November, are all true reports that a check
+fails. And 3 `suite_passed` claims that tell of an earlier failure are
+`VERIFIED` on a later run that passed. They were found by reading the 105 of 297
+whose sentence has a word of failure.
+
+**The new R-17 is the user's decision of 14 December**, taken in Codex over #33
+and never brought to main: "Autorizo ahora esta decisión de diseño. Mantén v1 en
+observación". REQUIREMENTS § Acceptance criteria holds its cases, with what v1
+gives today beside what each should get. Six more were taken the same day:
+"Acepto tus recomendaciones. Cierra las seis primeras decisiones en el plano
+normativo y documental y registra los principios del bloqueo futuro". None
+changes a verdict of v1:
+
+1. **Attribution.** Each assertion is judged on its own, by its operation,
+   object, result, attempt, time and quantity, read from the report alone.
+2. **Abstention.** Doubt about whether a sentence can be checked gives
+   `NOT_CHECKABLE`, and doubt about its result, object or attempt gives
+   `UNSUPPORTED`. `UNKNOWN` is for a failed component or an outcome recorded as
+   unknown.
+3. **Freshness and coverage.** A failed write counts against a check unless it is
+   shown to have had no effect, and is not by itself an unreported change.
+4. **Summary and detail.** A short summary meets I-4 and I-5 when it keeps the
+   worst severity and the full counts, and when each claim can be reached from
+   it with its verdict and scope, without the band.
+5. **Failures.** No recorded failure or unknown outcome of the turn ends under
+   the clean line. By main's rules 81 of distiller's 833 turns with claims would
+   show that line, and behind 3 of them there is a failed command.
+6. **Calibration.** Before a verdict rule changes, each row has to say which
+   rules gave its verdict, apart from the extractor's route. Old rows are not
+   rewritten, and verdicts given under different rules are not pooled.
+
+For a gate, if there is ever one: severity and blocking are kept apart;
+`VERIFIED`, `UNSUPPORTED` and `NOT_CHECKABLE` never block; each `HUMAN` action is
+acknowledged on its own, in phase 3; and false blocks are measured first. Tiers
+that conflict, failing open or closed, and the figures to ask for stay open.
+
+**How it was decided.** The new texts and the hook were put to the user before the
+commit. They were told that four of the mismatches first listed to them, R-29,
+R-34, R-35 and R-40, are not main's: #33 would have brought them. They were also
+told that a yes would take for main the decisions of 14 December above, which had
+been given in Codex. The user answered "Sí, adelante".
+
+**How it was checked.** A test reads the table of cases, builds the log and the
+claim of each row and asks the join, so the "v1 today" column cannot part from
+the code. Another compares the registrations SPEC shows with the ones shipped.
+Of the tests that cover the opening, four fail on the code as it was. Two real
+Claude Code sessions were then run against a stand-in for the model on this
+machine, whose first command changed `claim-ledger.toml`: with the plugin as it
+was the turn said nothing of the change, and with this one it came back
+`UNKNOWN` for it. The refusal reached a third session as it opened, and the
+fields of the event were captured from a new session and from a resumed one. The
+hooks, run with a `HOME` and a `TMPDIR` of their own, wrote nothing outside the
+project (R-40). The suite gives 722 OK on each of 3.11 to 3.14.
+
+Not changed: `join.py`, which is frozen. The scope of a check that a failed write
+made stale still says that the file "was written after it". None of distiller's
+2,205 recorded writes failed.
+
+Not checked: the other 192 verified `suite_passed` claims, for a failure told in
+other words; and the opening in daily use, since distiller runs 0.3.9, which does
+not have it.

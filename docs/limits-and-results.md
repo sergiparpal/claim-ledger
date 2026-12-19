@@ -32,7 +32,7 @@ the extractor or the join.
 
 | Declared | Measured | Result |
 | --- | --- | --- |
-| Phase 0: the log captures every call that changes something, and every check | 48 distiller sessions checked by `tools/daily_use.py recording`, 0 holes | met |
+| Phase 0: the log captures every call that changes something, and every check | 48 distiller sessions checked by `tools/daily_use.py recording`, 0 holes among the calls of the four tools it records; a call to any other tool leaves no record | met for those four |
 | Recall of 0.90 or better on checkable claims, declared on 20 September 2026, before the extractor existed | 0.78 on the frozen corpus of 81 reports, 790 of 1,019, by the worst of three passes | not met |
 | A spurious share of at most 0.10 of everything extracted | 0.44 on the same corpus | not met |
 | No span that is not verbatim | none, by design since 18 October: the extractor names sentences, and the span is copied from the report | met |
@@ -199,11 +199,12 @@ dependencies and of scope.
   since the agent runs none there as a plain command (DECISIONS, 8 November).
 - **Decisions left to a plan for phase 2.** Since 3 December 2026 they wait on
   such a plan rather than on an extractor nearing the threshold
-  (DECISIONS, 3 December). Whether R-17 and SPEC's verdict table disagree on a
-  failed run is still the user's to say: as R-17 reads, a true sentence that a
-  check fails comes back `CONTRADICTED`. Whether the pipeline fails open or
-  closed, and whether a `HUMAN`-tier action is acknowledged per action or per
-  turn, are open (REQUIREMENTS § Open questions). No sample size is declared
+  (DECISIONS, 3 December). R-17 and SPEC's verdict table agree since 19
+  December: a true sentence that a check fails should be `VERIFIED`, and v1,
+  which cannot tell it from a false one, still gives `CONTRADICTED`. A
+  `HUMAN`-tier action is to be acknowledged on its own, not once per turn.
+  Whether the pipeline fails open or closed is open (REQUIREMENTS § Open
+  questions). No sample size is declared
   for the calibration log, which phase 4 needs declared in phase 1; it is to
   be declared when phase 2 is planned.
 

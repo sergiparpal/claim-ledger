@@ -11,6 +11,7 @@ that a label means one thing, and that a number written in prose is the number
 the code uses.
 """
 
+import json
 import re
 import unittest
 from pathlib import Path
@@ -119,6 +120,14 @@ class BudgetTest(unittest.TestCase):
         self.assertEqual(appendix.SPAN_LIMIT, 120)
         self.assertIn(f"{appendix.SPAN_LIMIT} characters", SPEC)
         self.assertEqual(appendix.LISTED, appendix.SEVERITY[:4])
+
+
+class HookWiringTest(unittest.TestCase):
+    def test_the_spec_shows_the_registrations_the_plugin_ships(self):
+        section = SPEC.split("## Hook wiring", 1)[1]
+        shown = json.loads(section.split("```json\n", 1)[1].split("```", 1)[0])
+        shipped = json.loads((REPO / "hooks" / "hooks.json").read_text(encoding="utf-8"))
+        self.assertEqual(shown["hooks"], shipped["hooks"])
 
 
 class EffectiveRecallTest(unittest.TestCase):

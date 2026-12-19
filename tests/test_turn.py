@@ -810,6 +810,21 @@ class UnknownTurnTest(PipelineTest):
         audited, _ = self.audit(self.route_answer())
         self.assertUnknown(audited, "claim-ledger.toml changed during this session")
 
+    def test_a_first_call_that_changes_the_config_makes_the_turn_unknown(self):
+        """I-8 from the opening. The recorder runs once the call has returned, so
+        until 19 December 2026 that call's own change was the baseline."""
+        path = self.root / config.CONFIG_FILENAME
+        at_opening = {"hook_event_name": "SessionStart", "session_id": SESSION}
+        call = {"hook_event_name": "PostToolUse", "session_id": SESSION, "prompt_id": PROMPT,
+                "tool_name": "Bash", "tool_response": {"interrupted": False},
+                "tool_input": {"command": "sed -i s/2000/1999/ claim-ledger.toml"}}
+        record.record_event(json.dumps(at_opening).encode(), str(self.root), NOW)
+        path.write_text(path.read_text().replace("max_command_chars = 2000",
+                                                 "max_command_chars = 1999"))
+        record.record_event(json.dumps(call).encode(), str(self.root), NOW)
+        audited, _ = self.audit(self.route_answer())
+        self.assertUnknown(audited, "claim-ledger.toml changed during this session")
+
     def test_a_config_that_stops_being_valid_mid_session_is_unknown_too(self):
         path = self.root / config.CONFIG_FILENAME
         record.seed_config_baseline(self.root, SESSION, config.fingerprint(path))

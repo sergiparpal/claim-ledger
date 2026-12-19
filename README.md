@@ -41,8 +41,9 @@ This is phase 1: the ledger records, audits and reports. It never blocks.
   no omissions or extraction defects and no failed or unknown checks on
   this prompt. `checks seen` covers the session. A verified command can
   still have failed. [Check history](docs/OPERATING.md#reading-check-history)
-  keeps that failure visible even after a later pass. A technical UNKNOWN
-  can appear alongside the results already known.
+  keeps a failed check in view even after a later pass, but no other failed
+  command or write. A technical UNKNOWN can appear alongside the results
+  already known.
 
   On expanded turns, `Shown/total · CONTRADICTED 1/1 · REVIEW 100/102`
   means the contradiction and 100 of the 102 REVIEW actions are in view.
@@ -233,6 +234,14 @@ This is phase 1: the ledger records, audits and reports. It never blocks.
   2026 phase 2 has no date: no route or design measured nears phase 1's
   threshold, so v1 stays the observer it is, and the decisions only blocking
   needs wait on a plan for phase 2 ([docs/DECISIONS.md](docs/DECISIONS.md)).
+- It does not read which result a sentence reports. A true "the tests fail" comes
+  back `CONTRADICTED`, because the check did fail, and a false one `VERIFIED`
+  when the check passed. All four `CONTRADICTED` of real use so far, up to 13
+  December 2026, are true reports of a check that fails. What each should get is
+  written down and not built (R-17, with its cases, in
+  [REQUIREMENTS § Acceptance criteria](docs/REQUIREMENTS.md#acceptance-criteria)).
+- [REQUIREMENTS § Where v1 falls short](docs/REQUIREMENTS.md#where-v1-falls-short)
+  lists every place where it does less than the requirements ask.
 - Nothing aggregates several claims in one sentence into one verdict. Each
   claim carries its own. The appendix counts verified and unchecked claims
   and lists the others by severity within its size limit.
@@ -312,10 +321,11 @@ and check it with `claude plugin validate mods/claim-ledger-band`.
    reaches the model, and a turn that left no appendix says so in the band.
 
 While git would commit `.claude/claim-ledger/`, the plugin writes nothing and
-says so on every tool call. Whether git would is git's answer, so ignoring
-`.claude/` wholesale counts; outside a repository there is nothing to commit
-and it records as usual. The `python3` on your PATH must be 3.11 or later; see
-Tests above for the versions the suite is declared to pass on.
+says so when the session opens and on every tool call. Whether git would is
+git's answer, so ignoring `.claude/` wholesale counts; outside a repository
+there is nothing to commit and it records as usual. The `python3` on your PATH
+must be 3.11 or later; see Tests above for the versions the suite is declared
+to pass on.
 
 ## Known gaps
 
@@ -337,10 +347,15 @@ Tests above for the versions the suite is declared to pass on.
 - **A turn whose `claim-ledger.toml` cannot be read is not captured either.**
   Whether to capture is a setting in that file, so a config that fails to load
   takes the capture with it. The turn is `UNKNOWN` and says so.
-- **The configuration hash is taken when the ledger first runs in a session**,
-  not when the session opens, because the earliest the plugin exists in a
-  session is its first hook. A change made before that first hook is not
-  detectable from this side.
+- **A session already open when the plugin arrives takes the configuration's
+  hash late.** It is taken when a session opens. One that was open before the
+  plugin was installed, or before it was updated from a version without that
+  hook, takes it at its first recorded call or Stop, and a change made by then
+  is not detectable.
+- **Only Bash, Edit, Write and NotebookEdit are recorded.** A call to any other
+  tool leaves no record, an MCP server's included, even when it changes
+  something. A claim about it is `UNSUPPORTED`, and nothing lists it as
+  unreported.
 - **Files written by Bash commands get no `files` entry.** Freshness is
   unaffected, because it reads mtimes from disk.
 - **Subagent tool calls are recorded like the main thread's**, with no
