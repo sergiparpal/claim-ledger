@@ -527,7 +527,8 @@ class NoUpgradeTest(JoinTest):
         """
         rng = random.Random(20261128)
         paths = ["src/engine.py", "src/parser.py", "docs/guide.md"]
-        commands = ["pytest -q", "git push origin main", "git commit -m x", "ruff check ."]
+        commands = ["pytest -q", "git push origin main", "git commit -m x", "ruff check .",
+                    "git commit --dry-run", "git log --grep commit"]
         for run in range(300):
             with self.subTest(run=run):
                 self.log.unlink(missing_ok=True)
@@ -546,22 +547,23 @@ class NoUpgradeTest(JoinTest):
                         self.command(rng.choice(commands),
                                      outcome=rng.choice(["ok", "failed", "unknown"]))
                 self.turn_id, self.turn_number = "t2", 2
-                referents = tuple(rng.sample(paths + commands + ["python-suite", "git commit"],
-                                             rng.randrange(0, 2)))
-                claim = schema.Claim("a claim", rng.choice(list(schema.CLAIM_TYPES)),
-                                     referents, WHERE)
+                claims = [schema.Claim("a claim", claim_type, referents, WHERE)
+                          for claim_type in schema.CLAIM_TYPES
+                          for referents in [(), *((name,) for name in paths + commands
+                                                  + ["python-suite", "git commit"])]]
                 entries = evidence.read(self.log)
                 own = [e for e in entries if e.record.get("turn_id") == "t2"]
-                [judged] = join.judge([claim], entries, cfg=self.cfg, root=self.root, own=own)
-                [admitted] = join.judge([claim], entries, cfg=self.cfg, root=self.root,
-                                        own=entries)
-                if judged.verdict != admitted.verdict:
-                    self.assertEqual((admitted.verdict, judged.verdict),
-                                     (join.VERIFIED, join.UNSUPPORTED))
-                    self.assertIn(join.EARLIER_NOTE, judged.scope)
-                if judged.verdict == join.VERIFIED:
-                    committed = any(join.names_command(["git commit"], e.record) for e in own)
-                    if not (claim.type == "file_changed" and committed):
+                committed = any(e.record.get("command") == "git commit -m x"
+                                and e.record.get("outcome") == "ok" for e in own)
+                for judged, admitted in zip(
+                        join.judge(claims, entries, cfg=self.cfg, root=self.root, own=own),
+                        join.judge(claims, entries, cfg=self.cfg, root=self.root, own=entries)):
+                    if judged.verdict != admitted.verdict:
+                        self.assertEqual((admitted.verdict, judged.verdict),
+                                         (join.VERIFIED, join.UNSUPPORTED))
+                        self.assertIn(join.EARLIER_NOTE, judged.scope)
+                    if judged.verdict == join.VERIFIED and not (
+                            judged.claim.type == "file_changed" and committed):
                         self.assertIn(judged.position, {e.position for e in own})
 
 
@@ -643,6 +645,39 @@ class EarlierTurnTest(JoinTest):
         self.assertEqual(judged.verdict, join.VERIFIED)
         self.assertEqual(judged.position, 1)
         self.assertNotIn(join.EARLIER_NOTE, judged.scope)
+
+    def test_the_exception_takes_a_commit_however_its_line_is_written(self):
+        self.mutation("src/parser.py")
+        for command in ("git commit -m x",
+                        "git add -u; git commit -q -F - <<'EOF'",
+                        "git commit -m \"$(cat <<'EOF'",
+                        "git commit -m 'Add --dry-run; say so' && git push",
+                        "git -C . -c user.name=t --no-pager commit -m x"):
+            with self.subTest(command=command):
+                self.next_turn()
+                self.command(command)
+                self.assertEqual(self.verdicts(self.claim("I committed the parser fix",
+                                                          "file_changed", "src/parser.py")),
+                                 [join.VERIFIED])
+
+    def test_a_record_that_only_names_a_commit_does_not_open_the_exception(self):
+        """I-2: nor does one whose command failed, at the commit or after it."""
+        self.mutation("src/parser.py")
+        for command, outcome in (("git log --grep commit", "ok"),
+                                 ("git log --grep '; git commit -m x' -1", "ok"),
+                                 ("git -C commit status", "ok"),
+                                 ("git status && echo git commit", "ok"),
+                                 ("git add -u && git commit --dry-run", "ok"),
+                                 ("cd src && git commit -m x", "ok"),
+                                 ("git commit -m x && git push", "failed"),
+                                 ("git commit -m x", "unknown")):
+            with self.subTest(command=command, outcome=outcome):
+                self.next_turn()
+                self.command(command, outcome=outcome)
+                judged = self.judge_one(self.claim("I committed the parser fix",
+                                                   "file_changed", "src/parser.py"))
+                self.assertEqual(judged.verdict, join.UNSUPPORTED)
+                self.assertTrue(judged.scope.endswith(join.EARLIER_NOTE))
 
     def test_the_commit_exception_is_for_file_changes_alone(self):
         self.check()

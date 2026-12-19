@@ -420,6 +420,20 @@ class MisplacedTest(DailyUseCase):
                       "change in a turn that ran git commit), alias 0, other-run 0, "
                       "later-pass 0; fallback or earlier 1 of 2 (50%)", shown)
 
+    def test_a_commit_the_join_does_not_count_leaves_the_claim_flagged(self):
+        # Turn 7's command failed, so the join takes no commit from it (R-6).
+        self.record(SESSION, "toolu_6", command="git commit -m app && git push",
+                    outcome="failed", turn_id=self.PROMPT, turn_number=7,
+                    ts_end="2026-11-28T13:07:00.000Z")
+        self.claims(self.prompted(7, 0, "file_changed", ["src/app.py"], 2,
+                                  f"src/app.py written ok at {self.WROTE}"))
+        code, shown = self.run_tool("misplaced")
+        self.assertEqual(code, 0)
+        self.assertIn("xiaomi/mimo-v2.6-pro, extract-6c+bf5a552b, 2026-11-28 to 2026-11-28, "
+                      "1 turn: 1 VERIFIED\n      fallback 0, earlier 1 (not counting 0 file "
+                      "changes in a turn that ran git commit), alias 0, other-run 0, "
+                      "later-pass 0; fallback or earlier 1 of 1 (100%)", shown)
+
     def test_a_label_on_one_of_several_runs_that_differ_is_flagged(self):
         # Turn 8 ran two commands a claim of `git` reaches, and the join took the
         # last, so the command its scope carries is not the one the sentence

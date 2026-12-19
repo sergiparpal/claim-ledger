@@ -151,7 +151,8 @@ verify one. Such a claim is usually a recap of earlier work, a step still to
 come, or a run of this turn that the recorder filed under another first word.
 To get it verified, run the step again in this turn or reword the claim. A file
 change in a turn that runs `git commit` is the exception, and may rest on an
-earlier write.
+earlier write, as long as the whole command succeeds: a commit chained to a push
+that fails does not count.
 
 An `UNSUPPORTED` whose line ends "the session's only check, not named by the
 claim, which counts against it, never for it" is a claim that a suite passed

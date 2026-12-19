@@ -11679,3 +11679,68 @@ blocks.
 Not checked: `--strict --plan` on the plan of a real evaluation, which
 only F4's tests exercise, with synthetic files; and `tools/recall_audit.py`,
 which was not read line by line.
+
+### Only a `git commit` in a command that succeeded now opens R-6's exception, and of the 65 labels that rest on it one goes — 19 December 2026
+
+R-6 lets a `file_changed` claim rest on an earlier turn's write when the
+turn's own records hold a `git commit`. Since 28 November a record held one
+when its first word was `git` and `commit` was among the rest, so a commit
+that failed, a `git commit --dry-run` and a `git log --grep commit` would
+all do. The review of pull request #33 found this. #33 itself drops the
+exception, which would take 22 labels known to hold. At the user's word
+("Sí, mide R-6"), narrower rules were measured over distiller's ledger as it
+stood on 19 December, whose last claims are of the 13th.
+
+**The rule taken.** A record holds a `git commit` when its line starts with
+`git`, one of the commands the line chains is `git commit` without
+`--dry-run`, and its outcome is `ok`. Every record that counts now counted
+before, so no verdict can become milder. The ledger's 13,418 claims were
+judged again with both joins, the disk half of freshness left out of each,
+and one verdict changes. Of the 65 `VERIFIED` labels that rest on the
+exception, 42 of them mimo's, one of medium 3.1's becomes `UNSUPPORTED`. It
+does not hold: its sentence describes what a file says.
+
+**That label goes for a reason that has nothing to do with it.** Its turn's
+command is recorded as failed, but the commit was made. What failed was a
+`git push` after the heredoc, which the log does not show, since it keeps a
+command's first line alone. What became of all 287 recorded commands that
+run `git commit` was then read from distiller's reflogs and commits, matched
+by time, and for seven of them from the transcripts. 283 commits were made
+and 4 were not, each stopped by a pre-commit hook that could not run. Those
+4 are recorded as `ok`, because their commands went on to a `git log` that
+succeeded. So of the five times that a commit or its command failed, the
+outcome was wrong about the commit in all five.
+
+**The outcome is asked for all the same.** A command that failed leaves open
+whether its commit was made, and I-2 takes the weaker verdict, as the table
+does for a write that failed. The price is a true claim read as
+`UNSUPPORTED` when only a later step fails. A failed commit whose command
+goes on still counts, and telling it apart would need the recorder to keep
+what came of the commit. That hole has cost nothing so far: each of the 65
+labels is in a turn that did make a commit.
+
+**A stricter rule was left out.** Asking also that the commit take in the
+claim's file takes 11 labels: 9 descriptions of one file, all medium 3.1's
+of 15 and 16 November, and 2 of mimo's that hold, an account of a commit
+made two turns before and a change whose own sentence says git ignores the
+file. On mimo, the route in use, it catches nothing. Of the 33 labels read,
+22 hold and 11 describe a file. Those 11 are sentences the extractor typed
+as changes, and no rule about commits tells them apart.
+
+**How it was decided.** Asked whether to change `src/ledger/join.py`, which
+is frozen, the user answered "Sí, aplica A". The question had said that the
+one label goes because its turn's commit failed, which is wrong, as above.
+Told so before this was committed, and offered the rule without the
+condition on the outcome, the user answered "Sí, adelante".
+
+`join.commits` holds the rule. It reads the line with the tokenizer that
+masks secrets, through `record.simple_commands`, so that nothing inside a
+quoted message is taken for a command. `tools/daily_use.py misplaced` asks
+the same function, and moves that one label to `earlier`. SPEC and OPERATING
+say what counts as a commit, and REQUIREMENTS does not change. Three tests
+are new. The property test over generated logs of two turns had never
+reached the exception; it now judges every type and referent on each log.
+The suite gives 717 OK on each of 3.11 to 3.14.
+
+Not checked: the 32 labels of the 65 that nobody has read; and a session
+under the new join, which no release holds yet.
