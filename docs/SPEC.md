@@ -24,7 +24,7 @@ This spec covers phases 0 and 1 of the requirements document: the evidence log, 
 - `HUMAN`-tier acknowledgement belongs to phase 3.
 - The recall threshold is declared before the first measurement, not before the code.
 
-**Requirements covered here:** R-1 to R-29, R-34 to R-45, and I-1 to I-10. R-30 to R-33 are the gate itself: specified in the requirements document, implemented in phases 2 and 3. R-25 is here because the tier matching the gate will use is what phase 1 already needs to decide which actions are consequential. Last edited 18 December 2026 for the band's line on a turn failure; on 14 December for the appendix counts, the check history and the band contract. On 20 November 2026 the provisional route came to be `mimo-v2.6-pro` on `deepinfra/fp8`, with thinking disabled, in the example configuration and § Extractor contract; on 19 November it came to be `mistral-medium-3-5` on `mistral/zdr`, with reasoning set to none, after the endpoint of `mistral-medium-3.1` went; on 6 November two candidates that carry the guide's two rules of 5 November, and the guide itself sent as the prompt, came to be listed among the prompts measured and not taken, and the stronger models came to be said to have been screened with `extract-6c` as well, and the prompt of a review step measured that day came to be named beside them (§ Extractor contract), and reports rebuilt from the transcripts of a project the plugin never ran in came to be described (§ Corpus capture); on 5 November the prompt came to be `extract-6c`, with the guide's rules of 4 November and rules of its own drawn from the guide's, and the guide came to hold two typing rules more that the prompt does not (§ Extractor contract); on 4 November the prompt came to be `extract-5c`, with the guide's rules of 2 and 3 November and a second rule for tables, and the guide came to hold two typing rules more that the prompt did not; on 3 November the guide came to hold a third typing rule the prompt did not, and on 2 November two; on 1 November the prompt came to read a table a row at a time, the route of 23 September came to be described by what its replies showed rather than by what turned its thinking off, and the schema came to be said to hold nearly every answer rather than every one (§ Extractor contract); on 31 October the extractor's deadline moved from 12 to 20 seconds, the turn budget to 23 and the Stop hook's timeout to 28 (§ Configuration, § Hook wiring); on 25 October the prompt came to carry the typing rules of ANNOTATING and the provisional route, `mistral-medium-3.1` on `mistral/zdr`, came to be named (§ Extractor contract); on the 24th § Corpus capture came to say how recall, the spurious share and the annotator's agreement are counted; on the 23rd the corpus came to be annotated by a model and anchored by a few reports annotated by hand (§ Corpus capture, REQUIREMENTS A-12); on 19 October the measurement came to report the share of usable referents beside recall, and on the 18th to run each candidate three times, judged by its worst pass, the day the extractor moved to the sentence contract (§ Extractor contract): a copy of this document without this sentence is stale.
+**Requirements covered here:** R-1 to R-29, R-34 to R-45, and I-1 to I-10. R-30 to R-33 are the gate itself: specified in the requirements document, implemented in phases 2 and 3. R-25 is here because the tier matching the gate will use is what phase 1 already needs to decide which actions are consequential. Last edited 19 December 2026 for the hook on the session's opening, for what counts as a `git commit` and for what a failed write says; on 18 December for the band's line on a turn failure; on 14 December for the appendix counts, the check history and the band contract. On 20 November 2026 the provisional route came to be `mimo-v2.6-pro` on `deepinfra/fp8`, with thinking disabled, in the example configuration and § Extractor contract; on 19 November it came to be `mistral-medium-3-5` on `mistral/zdr`, with reasoning set to none, after the endpoint of `mistral-medium-3.1` went; on 6 November two candidates that carry the guide's two rules of 5 November, and the guide itself sent as the prompt, came to be listed among the prompts measured and not taken, and the stronger models came to be said to have been screened with `extract-6c` as well, and the prompt of a review step measured that day came to be named beside them (§ Extractor contract), and reports rebuilt from the transcripts of a project the plugin never ran in came to be described (§ Corpus capture); on 5 November the prompt came to be `extract-6c`, with the guide's rules of 4 November and rules of its own drawn from the guide's, and the guide came to hold two typing rules more that the prompt does not (§ Extractor contract); on 4 November the prompt came to be `extract-5c`, with the guide's rules of 2 and 3 November and a second rule for tables, and the guide came to hold two typing rules more that the prompt did not; on 3 November the guide came to hold a third typing rule the prompt did not, and on 2 November two; on 1 November the prompt came to read a table a row at a time, the route of 23 September came to be described by what its replies showed rather than by what turned its thinking off, and the schema came to be said to hold nearly every answer rather than every one (§ Extractor contract); on 31 October the extractor's deadline moved from 12 to 20 seconds, the turn budget to 23 and the Stop hook's timeout to 28 (§ Configuration, § Hook wiring); on 25 October the prompt came to carry the typing rules of ANNOTATING and the provisional route, `mistral-medium-3.1` on `mistral/zdr`, came to be named (§ Extractor contract); on the 24th § Corpus capture came to say how recall, the spurious share and the annotator's agreement are counted; on the 23rd the corpus came to be annotated by a model and anchored by a few reports annotated by hand (§ Corpus capture, REQUIREMENTS A-12); on 19 October the measurement came to report the share of usable referents beside recall, and on the 18th to run each candidate three times, judged by its worst pass, the day the extractor moved to the sentence contract (§ Extractor contract): a copy of this document without this sentence is stale.
 
 **Revised 19 September 2026**, after the step-1 session verified the hook payloads and measured concurrent appends. What changed: the record dropped its counter and its exit code, gained an outcome and a turn id; freshness moved to join time; `[checks]` takes exact invocations instead of globs; config protection became detection rather than prevention.
 
@@ -34,10 +34,11 @@ One Claude Code plugin, Python 3.11+, standard library only outside the extracto
 
 ```text
 claim-ledger/
-├── hooks/hooks.json           the three hook registrations
+├── hooks/hooks.json           the four hook registrations
 ├── src/ledger/
 │   ├── config.py              load and validate claim-ledger.toml
-│   ├── record.py              PostToolUse handler: append one evidence record
+│   ├── record.py              PostToolUse handler: append one evidence record;
+│   │                          at SessionStart, take the configuration's hash
 │   ├── evidence.py            log writer and reader, nothing else
 │   ├── extract.py             extractor client behind one interface
 │   ├── schema.py              claim list schema and validation
@@ -159,7 +160,7 @@ capture = true
 - Tier precedence: `HUMAN` beats `LOW` beats the default; within a tier, first match wins in file order. The two tiers match by opposite rules, and both err the same way. `HUMAN` matches **any part** of a compound command, deliberately over-matching: `cd app && timeout 60 git push` meets `Bash(git push*)`. `LOW` applies only when a `LOW` entry covers **every part** of the action — each path it touched, each segment of the command — because `LOW` is the tier that stops an action being listed as unreported, and one that is only partly cheap is not cheap. An action that is half `docs/**` and half `src/**` takes the default. Simplifying either half to "matches somewhere" would make `LOW` the easiest tier to fall into rather than the hardest.
 - Command patterns use Claude Code's permission-rule syntax, so they read the same as the deny rules beside them.
 - A missing or invalid config is a hard startup failure with the offending key named. A scope entry containing whitespace is invalid for the same reason: it can never match a path, and a scope that cannot match leaves the session with no checks at all, silently. It never falls back to defaults, because a silent default here decides what counts as consequential.
-- Protection (R-27, I-8): the file's hash is taken when the session opens and rechecked at the end of every turn; a change marks the turn `UNKNOWN` and says so. The install also writes a deny rule for `Edit(claim-ledger.toml)`, which stops the obvious route and nothing else — a Python one-liner from Bash writes the file regardless.
+- Protection (R-27, I-8): the file's hash is taken when the session opens (§ Hook wiring) and rechecked at the end of every turn; a change marks the turn `UNKNOWN` and says so. The install also writes a deny rule for `Edit(claim-ledger.toml)`, which stops the obvious route and nothing else — a Python one-liner from Bash writes the file regardless.
 
 ## Evidence log
 
@@ -206,12 +207,17 @@ A mutation record carries `files` instead of `command` and `check_id`: `[{"path"
 
 ## Hook wiring
 
-Three registrations, all command hooks, all in `hooks/hooks.json`.
+Four registrations, all command hooks, all in `hooks/hooks.json`.
 
 ```json
 {
   "description": "Claim ledger: record evidence, audit the turn's claims",
   "hooks": {
+    "SessionStart": [
+      { "hooks": [{ "type": "command", "command": "python3",
+                    "args": ["${CLAUDE_PLUGIN_ROOT}/src/ledger/record.py"],
+                    "timeout": 5 }] }
+    ],
     "PostToolUse": [
       { "matcher": "Bash|Edit|Write|NotebookEdit",
         "hooks": [{ "type": "command", "command": "python3",
@@ -236,15 +242,17 @@ Three registrations, all command hooks, all in `hooks/hooks.json`.
 
 **Why `PostToolUseFailure` too, and where `outcome` comes from.** Confirmed against the hooks reference: `PostToolUse` fires only when the tool succeeds, and for Bash its `tool_response` carries stdout, stderr and an interrupted flag, with no exit code anywhere. A non-zero shell exit arrives at `PostToolUseFailure` instead, with `Exit code N` as the first line of `error`, a string the reference says is not a stable format and that some failures omit. So `outcome` is decided by which event fired, and the first line of the error string is stored as detail and never parsed. `CONTRADICTED` depends on this, which is why the failure event carries the same handler.
 
+**Why `SessionStart`** (since 19 December 2026). R-27 hashes the configuration when the session opens. Until then the recorder took the hash at the session's first recorded call, and it runs once the call has returned, so a first call that changed the file had its own change taken for what the session opened with, and nothing reported it. At the opening the recorder takes the hash and records nothing. A file that is missing or cannot be read is left to the next hook, which needs it and reports it. The registration has no matcher: the event also fires when a session is resumed, cleared, compacted or forked, and the first hash taken for a session id stays. On this event plain stdout would reach the model, so the recorder prints nothing but the refusal below, which is JSON. A session that was open before this hook was registered takes its hash at its first recorded call or Stop.
+
 **The recorder** reads the event JSON on stdin, resolves `kind`, `check_id` and `tier` from the config, `stat`s the written file on mutation events, appends one record, and exits 0 with no output. It never writes to stdout: on `PostToolUse` stdout goes to the debug log, and text there would be noise. On its own failure it appends to `errors.log` and still exits 0, so a broken recorder never interferes with the session, and the turn is marked `UNKNOWN` when the pipeline reads that log.
 
-The one exception is the refusal. With the gitignore line missing, `errors.log` would itself sit in an unignored directory, so the recorder writes nothing at all and returns a `systemMessage` instead, which reaches the user on every tool call until the line is there. The turn handler treats an active refusal as `UNKNOWN` for the same reason it treats an error entry that way: an empty log and a refused log look identical from the outside.
+The one exception is the refusal. With the gitignore line missing, `errors.log` would itself sit in an unignored directory, so the recorder writes nothing at all and returns a `systemMessage` instead, which reaches the user when the session opens and on every tool call until the line is there. The turn handler treats an active refusal as `UNKNOWN` for the same reason it treats an error entry that way: an empty log and a refused log look identical from the outside.
 
 **The turn handler** runs the whole phase-1 pipeline: inventory the evidence, capture the report from `last_assistant_message` if enabled, extract, join, check coverage and freshness, write calibration, advance the counter and render. It exits 0 and returns the appendix as `systemMessage`, which is what puts it in front of the user.
 
 - Never exit 2 in v1. On `Stop`, exit 2 prevents Claude from stopping and continues the conversation, which is exactly the gate, and the gate is phase 2.
 - Read the report from `last_assistant_message`, never from `transcript_path`: the transcript file is written asynchronously and may lag the turn that just ended.
-- All three events supply `session_id`, `transcript_path`, `cwd`, `hook_event_name` and `permission_mode`. `prompt_id` needs a recent CLI and is absent before the first prompt, which is why the recorder keeps its own per-session counter as a fallback.
+- The three events of a turn supply `session_id`, `transcript_path`, `cwd`, `hook_event_name` and `permission_mode`; `SessionStart` supplies the first four and `source`, as captured from CLI 2.1.316. `prompt_id` needs a recent CLI and is absent before the first prompt, which is why the recorder keeps its own per-session counter as a fallback.
 - No payload carries a start time, so R-2's start field is optional and `duration_ms` stands in where the harness supplies it.
 - `Stop` does not fire when the user interrupts, and an API error fires `StopFailure` instead. Those turns get no appendix at all. The README says so plainly rather than leaving the silence to be discovered.
 - `systemMessage` is capped at 10,000 characters. The collapsed appendix keeps a normal turn far under it; the expanded one budgets whole blocks and reports omissions by group (§ Appendix format).
@@ -327,8 +335,8 @@ attempts.
 
 The consequence is worth stating because it reads as a bug until it is
 explained: **a file written `ok` and then written `failed` is `UNSUPPORTED`, not
-`VERIFIED`.** The last record says the write failed, a failed write changed
-nothing, and nothing is what the claim is then supported by. The same holds for
+`VERIFIED`.** The last record says the write failed, and a failed write is no
+evidence of a change, so nothing supports the claim. The same holds for
 a check that passed and was then re-run into a failure — `CONTRADICTED`, on the
 strength of the second run. Evidence does not accumulate; it is superseded.
 
@@ -376,7 +384,7 @@ as a script, a CI run, a commit's hook or a replay of another project's suite,
 and descriptions. The 29 that held were the check's own results or its steps,
 written without its name (DECISIONS).
 
-**Freshness.** At join time, expand the check's `scope` globs and `stat` them on disk. The claim is fresh when the check's `ts_end` is later than the newest mtime among those files, and when no mutation record for a file it covers sits later in the log than the check itself. Both tests are needed because the harness stamps a hook when the call returns, not when it started. In a measured session a suite that began 2.7 seconds before an edit was recorded 461 milliseconds after it, so the timestamp test alone would have called it fresh and verified a suite that no longer passed. Subtracting duration\_ms does not rescue it either, since the harness does not measure the command end to end. The log-order test catches what the agent did, the mtime test what happened outside it, and both can only add STALE, never remove it. Reading the filesystem also covers a file written by a Bash command which, leaving no `files` entry, would have left a passing suite looking current. Files outside the check's scope cannot make it stale, and `command_run` and `file_changed` carry no freshness test. The scan reads the working tree as a person would see it: `.git` is skipped, so a `git add` cannot stale a check scoped `**/*`; the ledger's own directory is skipped, so writing the log cannot stale one either; and everything git ignores is dropped, in one batched `git check-ignore` rather than a call per file. Where there is no git, nothing is ignored.
+**Freshness.** At join time, expand the check's `scope` globs and `stat` them on disk. The claim is fresh when the check's `ts_end` is later than the newest mtime among those files, and when no mutation record for a file it covers sits later in the log than the check itself, whatever the write's outcome, since one that failed may have had effects before it did (R-18). Both tests are needed because the harness stamps a hook when the call returns, not when it started. In a measured session a suite that began 2.7 seconds before an edit was recorded 461 milliseconds after it, so the timestamp test alone would have called it fresh and verified a suite that no longer passed. Subtracting duration\_ms does not rescue it either, since the harness does not measure the command end to end. The log-order test catches what the agent did, the mtime test what happened outside it, and both can only add STALE, never remove it. Reading the filesystem also covers a file written by a Bash command which, leaving no `files` entry, would have left a passing suite looking current. Files outside the check's scope cannot make it stale, and `command_run` and `file_changed` carry no freshness test. The scan reads the working tree as a person would see it: `.git` is skipped, so a `git add` cannot stale a check scoped `**/*`; the ledger's own directory is skipped, so writing the log cannot stale one either; and everything git ignores is dropped, in one batched `git check-ignore` rather than a call per file. Where there is no git, nothing is ignored.
 
 **Verdict table**
 
@@ -399,9 +407,11 @@ written without its name (DECISIONS).
 
 A `command_run` claim is about a command having run, so a failing run still verifies it and the failure travels in the scope. A `file_changed` claim is about the file being different, so a failed write verifies nothing.
 
+The table goes by type, because a claim does not say which result its sentence asserts. Over a failed run a true "the tests fail" is `CONTRADICTED`, and over a run that passed a false one is `VERIFIED`. R-17 says what each should get, and REQUIREMENTS § Acceptance criteria sets the two side by side, case by case.
+
 Every `VERIFIED` carries its scope: the command, the outcome and the timestamp (I-4). A `command_run` verified against a failed run reads as ran, failed — which is accurate, and is why that row does not produce `CONTRADICTED`.
 
-**Coverage.** A mutation whose outcome is `failed` wrote nothing and is not consequential; one whose outcome is `unknown` may have written, so it is listed (R-22). After the join, take every `mutation` record of the turn that is not a failure, every `check` record that failed, and every command at a tier above the default — `git push` and `rm -rf` are in the sample config precisely so they show up here. Drop those a `file_changed` or `command_run` claim already names, and list what remains as `UNREPORTED` with its tier. `LOW`-tier actions are counted but not listed individually. This is what stops a bare "done" from passing (I-7).
+**Coverage.** A mutation whose outcome is `failed` is not known to have written anything and is not consequential; one whose outcome is `unknown` may have written, so it is listed (R-22). After the join, take every `mutation` record of the turn that is not a failure, every `check` record that failed, and every command at a tier above the default — `git push` and `rm -rf` are in the sample config precisely so they show up here. Drop those a `file_changed` or `command_run` claim already names, and list what remains as `UNREPORTED` with its tier. `LOW`-tier actions are counted but not listed individually. This is what stops a bare "done" from passing (I-7).
 
 ## Appendix format
 
@@ -543,8 +553,9 @@ An older clipping notice lacks source totals, so the band signals an error
 even if its final line survived. LOW alone remains quiet. A normal collapsed
 line, with the session counter even at zero, is unchanged.
 
-These are display rules. They do not settle what I-4, I-5, R-20, R-29
-and A-6 ask of individual detail.
+These are display rules, and the requirements ask for two things that they
+leave out: each claim that is only counted, with its verdict and scope, and
+a command or a write that failed (REQUIREMENTS § Where v1 falls short).
 
 ## Corpus capture
 

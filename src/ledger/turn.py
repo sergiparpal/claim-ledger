@@ -396,11 +396,11 @@ def _stopped(root: Path, session: str, cfg: config.Config,
              unreadable: str | None, clock: budget.Deadline) -> list[str]:
     """Everything that makes this turn UNKNOWN before a verdict is even sought.
 
-    The configuration hash is I-8: taken when the ledger first ran in this
-    session and rechecked here, because the consequence table is the user's and
-    a change to it is worth reporting whoever made it. A missing baseline is
-    written rather than treated as a change: a session whose first tool call is
-    this Stop has nothing to have changed from.
+    The configuration hash is I-8: taken when the session opened and rechecked
+    here, because the consequence table is the user's and a change to it is
+    worth reporting whoever made it. A missing baseline is written rather than
+    treated as a change: a session that was open before the ledger was has
+    nothing to have changed from.
 
     A recorder failure is checked separately after inventory. A hole
     invalidates coverage and judgment but intact events can still be shown.

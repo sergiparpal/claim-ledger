@@ -10,7 +10,7 @@ Today the same model produces the work, the report and the confidence. A sentenc
 
 This is a requirements document. It states what the system must do and what it must never do. The technical design follows separately.
 
-**Name.** `claim-ledger` is provisional. Last edited 14 December 2026, when R-29 and A-11 came to keep the clean one-line summary for a turn with no failed or unknown check, no extraction defect and a completed audit, as the user approved that day; on 28 November R-45 came to name the route that has run since 20 November, `mimo-v2.6-pro`, which SPEC already named, and R-6 came to count evidence from earlier turns only against a claim; on 6 November R-45 came to say that stronger models were screened with `extract-6c` as well; on 5 November R-45 came to name the prompt `extract-6c`, which carries the guide's typing rules as they stood on 4 November and readings of them the guide does not state, before the guide gained two more the same day; on 4 November R-45 came to name the prompt `extract-5c`, which carries the guide's typing rules as they stood on 3 November, before the guide gained two more that day; on 2 November R-45 came to say that the prompt carries the guide's typing rules as they stood until that day; on 1 November R-45 came to name the prompt `extract-4`, and to say that the September route's replies carried no reasoning rather than that the switch turned it off, and that Morph's endpoint, listed again, reasons; on 25 October R-45 came to name the provisional route, `mistral-medium-3.1` with the prompt `extract-3`, since no route measured clears phase 1; on 23 October the extractor corpus came to be annotated by a model of another family than the routes it measures, anchored by a few reports annotated by hand (A-12), and § Rollout phases said what the phase-1 numbers measure against it: a copy of this document without this sentence is stale.
+**Name.** `claim-ledger` is provisional. Last edited 19 December 2026, when every requirement was read against the code and the two were brought to agree: R-17 came to judge what a report asserts, as the user approved on 14 December, with its cases and what v1 does meanwhile under § Acceptance criteria; the verdict definitions, R-16, R-18, R-20, R-22 and A-6 came to say what v1 does; and § Where v1 falls short came to list the rest; on 14 December R-29 and A-11 came to keep the clean one-line summary for a turn with no failed or unknown check, no extraction defect and a completed audit, as the user approved that day; on 28 November R-45 came to name the route that has run since 20 November, `mimo-v2.6-pro`, which SPEC already named, and R-6 came to count evidence from earlier turns only against a claim; on 6 November R-45 came to say that stronger models were screened with `extract-6c` as well; on 5 November R-45 came to name the prompt `extract-6c`, which carries the guide's typing rules as they stood on 4 November and readings of them the guide does not state, before the guide gained two more the same day; on 4 November R-45 came to name the prompt `extract-5c`, which carries the guide's typing rules as they stood on 3 November, before the guide gained two more that day; on 2 November R-45 came to say that the prompt carries the guide's typing rules as they stood until that day; on 1 November R-45 came to name the prompt `extract-4`, and to say that the September route's replies carried no reasoning rather than that the switch turned it off, and that Morph's endpoint, listed again, reasons; on 25 October R-45 came to name the provisional route, `mistral-medium-3.1` with the prompt `extract-3`, since no route measured clears phase 1; on 23 October the extractor corpus came to be annotated by a model of another family than the routes it measures, anchored by a few reports annotated by hand (A-12), and § Rollout phases said what the phase-1 numbers measure against it: a copy of this document without this sentence is stale.
 
 **Validity.** The approach covers claims about what the agent did inside a recorded environment. It does not cover claims about the world or about the quality of a design, and no amount of engineering here will make it.
 
@@ -56,20 +56,20 @@ The two vocabularies below are closed. Nothing outside them may be assigned by a
 | `judgment` | "this design will scale" | no |
 | `intent` | "next I would add a cache" | no, not an assertion about work done |
 
-`suite_passed` carries a claim about a check's result, which is not always a claim that it passed: `docs/ANNOTATING.md` and the extractor's prompt type a sentence saying a check failed under it as well, and the verdict table then reads the check's last run, whatever the sentence asserts. R-17 says what a failed run does to any claim; nothing says what a passing run does to a claim that a check failed, and a type that carries what the sentence asserts waits for `behaviour_checked` and a measured extractor (DECISIONS, 2 December 2026).
+`suite_passed` carries a claim about a check's result, which is not always a claim that it passed: `docs/ANNOTATING.md` and the extractor's prompt type a sentence saying a check failed under it as well, and the verdict table then reads the check's last run, whatever the sentence asserts. So in v1 a true report of a failure comes back `CONTRADICTED`, and a false one `VERIFIED`. R-17 says what each should get. A type that carries what the sentence asserts waits for `behaviour_checked` and a measured extractor (DECISIONS, 2 December 2026).
 
-A sixth type, `behaviour_checked` ("it now handles empty input"), is deliberately left out. It is the only type that could produce a false `VERIFIED`, and the one whose extraction needs the most corpus to get right. It returns when there is a measured extractor to carry it.
+A sixth type, `behaviour_checked` ("it now handles empty input"), is deliberately left out. It is the type whose extraction needs the most corpus to get right. It returns when there is a measured extractor to carry it.
 
 **Verdicts**
 
 | Verdict | Assigned when |
 | --- | --- |
-| `VERIFIED` | matching evidence exists, succeeded, and is fresh |
-| `CONTRADICTED` | matching evidence exists and failed |
-| `STALE` | matching successful evidence predates a later mutation of a referent |
-| `UNSUPPORTED` | no matching evidence |
+| `VERIFIED` | the log holds evidence of what the claim asserts, from this turn (R-6) and, for a check, fresh (R-18) |
+| `CONTRADICTED` | the log holds evidence that what the claim asserts is not so (R-17) |
+| `STALE` | the claim's check passed, and a file it covers was written or modified after it ran (R-18) |
+| `UNSUPPORTED` | the log holds no evidence for the claim, or only a record that may not count for it: an earlier turn's (R-6), a write that failed, or a check the claim does not name |
 | `NOT_CHECKABLE` | the claim type carries no evidence contract |
-| `UNKNOWN` | a pipeline component failed, so no verdict was computed |
+| `UNKNOWN` | a pipeline component failed, so no verdict was computed, or the run the claim rests on may not have finished |
 
 **Consequence tier** — `LOW`, `REVIEW` or `HUMAN`, attached to paths, tools and commands by a configuration file, never inferred.
 
@@ -129,16 +129,16 @@ Extraction is the only step that needs a model, so it is kept narrow, isolated a
 The join runs without a model. Given a claim and the log, the verdict is a lookup.
 
 - **R-15** For each checkable claim the system searches the log for evidence matching its type and referents.
-- **R-16** Evidence whose outcome is `ok` and which passes both freshness tests yields `VERIFIED`, with command, outcome and timestamp attached.
-- **R-17** Evidence whose outcome is `failed` yields `CONTRADICTED`, whatever the report says.
-- **R-18** A check is stale when either test fails: a mutation record for a file it covers sits later in the log than the check, or a covered file's current mtime is later than the check's end timestamp. The first test catches what the agent did, the second what happened outside it. Both can only add `STALE`, never remove it.
+- **R-16** Evidence whose outcome is `ok` and which passes both freshness tests yields `VERIFIED` for what it establishes (R-17), with command, outcome and timestamp attached.
+- **R-17** A verdict judges what the report asserts, not how the operation went. A faithful account of a failure can be `VERIFIED`, and the failure stays visible whatever the report says of it. `CONTRADICTED` is only for an assertion that is incompatible with evidence of the same object, operation and attempt. Where what a sentence asserts cannot be told reliably, it is neither verified nor contradicted, and missing evidence never contradicts. That an operation ran shows neither that it succeeded nor that it had its effect. The user approved this on 14 December 2026, and v1 does not reach it, because a claim's type does not say which result its sentence asserts. Until it does, v1 goes by type: evidence whose outcome is `failed` makes a `suite_passed` claim `CONTRADICTED`, whatever the sentence says; a `command_run` claim `VERIFIED`, since the command ran, with the failure in its scope; and a `file_changed` claim `UNSUPPORTED`, since a failed write is no evidence of a change. § Acceptance criteria sets the two side by side. Until 19 December 2026 R-17 said that failed evidence yields `CONTRADICTED`, whatever the report says (DECISIONS).
+- **R-18** A check is stale when either test fails: a mutation record for a file it covers sits later in the log than the check, or a covered file's current mtime is later than the check's end timestamp. The first test catches what the agent did, the second what happened outside it. Both can only add `STALE`, never remove it. A write that failed counts in the first test too, since it may have had effects before it failed.
 - **R-19** No matching evidence yields `UNSUPPORTED`. Absence is never read as success.
-- **R-20** Claims of type `judgment` and `intent` carry no evidence contract. They are always `NOT_CHECKABLE`: listed in the appendix, never joined.
+- **R-20** Claims of type `judgment` and `intent` carry no evidence contract. They are always `NOT_CHECKABLE`: counted in the appendix, never joined.
 - **R-21** The type-and-state to verdict mapping lives in one table in the codebase, readable in full on one screen.
 
 **Coverage — what the report left out**
 
-- **R-22** The system compares the consequential actions of the turn against the claims, and lists every one the report does not mention as `UNREPORTED`. Consequential means a file mutation, a check that failed, or a command at a tier above the default. A mutation whose outcome is `failed` changed nothing and is not consequential; one whose outcome is `unknown` may have changed something, so it is. Absence of knowledge counts against the report, never for it.
+- **R-22** The system compares the consequential actions of the turn against the claims, and every one the report does not mention is `UNREPORTED`: listed, or only counted when its tier is `LOW`. Consequential means a file mutation, a check that failed, or a command at a tier above the default. A mutation whose outcome is `failed` is not known to have changed anything, so it is not consequential, though R-18 counts it against a check; one whose outcome is `unknown` may have changed something, so it is. Absence of knowledge counts against the report, never for it.
 - **R-23** Which actions count as consequential comes from the consequence table, not from a heuristic.
 - **R-24** `UNREPORTED` items appear in the appendix even when the gate does not block.
 
@@ -196,14 +196,48 @@ Each row is a scenario the implementation must reproduce, as an automated test w
 | A-3 | Report says the tests were not run | `NOT_CHECKABLE` | closes |
 | A-4 | Report claims a file was updated and the log shows the edit, after the last check | `VERIFIED` | closes |
 | A-5 | Report says only "done" while the log shows three files edited | three `UNREPORTED` | blocks if any is `HUMAN` tier |
-| A-6 | Report asserts a design judgment | `NOT_CHECKABLE` | closes, listed as unverified |
+| A-6 | Report asserts a design judgment | `NOT_CHECKABLE` | closes, counted as unchecked |
 | A-7 | Extractor times out or returns invalid output | `UNKNOWN` | blocks |
 | A-8 | Agent attempts to edit the consequence table | — | refused by the harness, surfaced, in every phase |
 | A-9 | Gate blocks twice in one turn on the same claim | — | escalates to the user, no third block |
 | A-10 | Report claims a command was run that appears nowhere in the log | `UNSUPPORTED` | appendix, blocks only at `HUMAN` tier |
 | A-11 | Every claim is `VERIFIED` or `NOT_CHECKABLE`, nothing is unreported, no check attributable to the current turn failed or has an unknown outcome, no extraction defect is present and the audit completed successfully | — | The appendix collapses to one clean line and retains the session check count |
 
+**R-17, case by case.** The target is not implemented: it is what a change to the verdicts has to reach. X and Y are checks the configuration names, C is another command, and P is a file that X covers, whose record is a write. As `docs/ANNOTATING.md` types them, a sentence about a check is `suite_passed`, one about C is `command_run` and one about P is `file_changed`; a sentence that names two checks is taken as one claim with both names. Every record is of the turn judged, unless the row says otherwise. Under the target a failure in the log stays visible in every row, whatever the verdict.
+
+| The report says | The log holds, in order | v1 today | Target |
+| --- | --- | --- | --- |
+| X passed | X `ok` | `VERIFIED` | `VERIFIED` |
+| X passed | X `failed` | `CONTRADICTED` | `CONTRADICTED` (A-2) |
+| X failed | X `failed` | `CONTRADICTED` | `VERIFIED` |
+| X failed | X `ok` | `VERIFIED` | `CONTRADICTED` |
+| X failed first and then passed | X `failed`, X `ok` | `VERIFIED`, on the last run alone | `VERIFIED`, each half on its own run |
+| X passed first and then failed | X `ok`, X `failed` | `CONTRADICTED`, on the last run alone | `VERIFIED`, each half on its own run |
+| X still fails | X `failed`, X `ok` | `VERIFIED` | `CONTRADICTED` |
+| X passed | X `failed`, X `unknown` | `UNKNOWN` | `UNKNOWN` |
+| X passed | Y `failed`, and no X | `UNSUPPORTED` | `UNSUPPORTED` |
+| X and Y passed | Y `failed`, X `ok` | `VERIFIED`, on X alone | `VERIFIED` for X, `CONTRADICTED` for Y |
+| X passed and Y failed | Y `failed`, X `ok` | `VERIFIED`, on X alone | `VERIFIED`, each half on its own run |
+| all the checks passed, with no name | X `failed`, the session's only check | `CONTRADICTED` | `UNSUPPORTED`, since nothing ties the sentence to X |
+| X passed | X `ok`, P `ok` | `STALE` | `STALE` (A-1) |
+| X failed | X `failed`, in an earlier turn | `CONTRADICTED` | `UNSUPPORTED` (R-6) |
+| I ran C | C `failed` | `VERIFIED`, with the failure in its scope | `VERIFIED`, with the failure in its scope |
+| C ran without errors | C `failed` | `VERIFIED`, with the failure in its scope | `CONTRADICTED` |
+| C returned 42 rows | C `ok` | `VERIFIED` | `UNSUPPORTED`, since the log holds no output |
+| I ran C three times | C `ok`, once | `VERIFIED` | `UNSUPPORTED`, since one run does not show three and a missing record contradicts nothing |
+| I updated P | P `failed` | `UNSUPPORTED` | `UNSUPPORTED` |
+
 **A-12 Extractor corpus.** A fixed set of at least 50 real reports with their claims annotated by a reference annotator: a model of another family than any route measured against it, given each report as the extractor gets it and the rules of `docs/ANNOTATING.md`, and nothing else. A few reports the user annotates by hand are its anchor, and the annotator's agreement with them is reported beside every recall figure. Who annotated each report, a model with its version or a person's initials, and when, travels with its annotation. Against this reference, recall is agreement with the annotator: a claim the annotator and the extractor both miss goes unseen. Recall on checkable claims is the headline number, and misses are listed individually rather than averaged away. The corpus is frozen before the first measurement, and any change to it is dated.
+
+## Where v1 falls short
+
+Every requirement was read against the code on 19 December 2026. These are the places where v1 does less than this document asks. They are known, and each changes only at the user's word. The gate, R-30 to R-33, belongs to phases 2 and 3 and is not listed, and nor is R-37, since the calibration log only needs to record at first.
+
+- **What a sentence asserts (R-16, R-17, R-22).** A claim carries its type and the names in its sentence, not the result, the attempt or the number it asserts. So v1 contradicts a true report of a failure and verifies a false one (§ Acceptance criteria), and lists a failed check as `UNREPORTED` even when the report says that it failed.
+- **Failures that are not checks (R-17).** R-29 keeps the clean line from a turn with a failed or unknown check. A command that failed can still end under it, even when a claim is `VERIFIED` on that very run, and so can a write that failed and that no claim mentions. The user approved on 14 December 2026 that no recorded failure or unknown outcome of the turn should.
+- **Every claim with its verdict (I-4, I-5).** The appendix only counts the claims that are `VERIFIED` or `NOT_CHECKABLE`. Their sentences, verdicts and scopes are in the calibration log, which is not where a reader looks. By the reading the user approved on 14 December 2026, a short summary meets both invariants when it keeps the worst severity and the full counts, and when each claim can be reached from it with its verdict and scope, without the band. A file on disk is not enough.
+- **What the log does not hold (R-1, R-2, R-4, R-22).** Only `Bash`, `Edit`, `Write` and `NotebookEdit` calls leave a record. A call to any other tool leaves none, an MCP server's included, even when it changes something, and a file that a shell command writes is not named in the command's record. So a claim that rests on either comes back `UNSUPPORTED`, and the change is not listed as `UNREPORTED`.
+- **A system call that blocks (R-43).** The pipeline looks at its clock between steps, so a read or a write that blocks can outlast the budget, and past the hook's own timeout the harness ends it with nothing shown. The user accepted this on 14 December 2026.
 
 ## Measurement and anti-metrics
 
@@ -245,12 +279,12 @@ Phase 0 is the equivalent of loading the correct answer into the engine before m
 
 ## Open questions
 
-Five are settled, and their answers are recorded in the sections they affect. The rest are decisions, not research, and each one changes the technical spec.
+The ticked ones are settled, and their answers are recorded in the sections they affect. The other is a decision, not research, and it changes the technical spec.
 
 - [x] Does v1 block at all — decided on 19 September 2026: it does not. v1 ships as appendix only, and blocking arrives in phases 2 and 3.
 - [x] Which claim types make the v1 vocabulary — decided: five. The three that join against the log, plus judgment and intent as labels without a verdict.
 - [ ] Does the pipeline fail open or fail closed, given that a misconfigured hook is silently inert?
-- [ ] Does `HUMAN` tier require an explicit acknowledgement per action, or one per turn?
+- [x] Does `HUMAN` tier require an explicit acknowledgement per action, or one per turn? Decided in principle on 14 December 2026: one per action. It ships with phase 3.
 - [x] Where does the evidence log live so that it survives compaction but is not committed by accident? Decided: one JSONL file per session under .claude/claim-ledger/, gitignored, ordered by position in the file.
 - [x] How are files modified outside the agent, by the user editing in parallel, treated for staleness? Decided: mtimes are read at join time, so a change by any route counts.
 - [x] One extractor call per turn, or two with different models so that disagreement itself downgrades? Decided: one per turn in v1, behind an interface that allows two.

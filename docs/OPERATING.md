@@ -122,7 +122,8 @@ clear the warning. A write record can explain a change between runs.
 It does not prove that the change fixed anything. Read `Check at log 17`
 and a scope marked `log 17` as references to the same event. A report that
 accurately says a suite failed may still be typed as `suite_passed` and
-contradicted. Read the report alongside the recorded outcome.
+contradicted, and one that wrongly says so is verified when the last run
+passed (R-17). Read the report alongside the recorded outcome.
 
 The expanded message uses the following groups.
 
@@ -134,7 +135,7 @@ The expanded message uses the following groups.
 | `CHECK HISTORY` | check results in log order, including earlier failures |
 | `STALE` | it passed, then something it covers changed. Re-run, or reword |
 | `UNSUPPORTED` | nothing in the log matches, or only an earlier turn's record or a check the claim does not name does, which its line names |
-| `UNREPORTED` | the turn did this and the report never said so. Tier in brackets; `LOW` counted, not listed |
+| `UNREPORTED` | the turn did this and no claim that a command ran or a file changed names it; for a failed check, even when the report gives its result. Tier in brackets; `LOW` counted, not listed |
 | `EXTRACTION DEFECTS` | the extractor named a sentence outside the report |
 
 `UNSUPPORTED` on something you watched succeed is usually the alias table. "the

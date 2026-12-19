@@ -537,8 +537,29 @@ class ConcurrencyTest(RecorderTest):
 
 
 class ConfigBaselineTest(RecorderTest):
-    def test_the_first_hook_of_a_session_seeds_the_config_baseline(self):
-        """I-8's "when the session opens": the earliest the ledger exists."""
+    def test_the_session_opening_takes_the_hash_and_records_nothing(self):
+        """I-8, R-27."""
+        self.run_recorder(self.payload("session_start"))
+        self.assertEqual(record.read_config_baseline(self.root, SESSION),
+                         config.fingerprint(self.root / config.CONFIG_FILENAME))
+        self.assertFalse(self.log.exists())
+        self.assertEqual(self.error_entries(), [])
+
+    def test_a_config_not_there_at_the_opening_is_left_to_the_next_hook(self):
+        """No record was lost, so nothing may mark the session's turns."""
+        path = self.root / config.CONFIG_FILENAME
+        held = path.read_bytes()
+        path.unlink()
+        self.run_recorder(self.payload("session_start"))
+        self.assertIsNone(record.read_config_baseline(self.root, SESSION))
+        self.assertEqual(self.error_entries(), [])
+        path.write_bytes(held)
+        self.run_recorder(self.payload("post_tool_use_bash"))
+        self.assertEqual(record.read_config_baseline(self.root, SESSION),
+                         config.fingerprint(path))
+
+    def test_a_session_already_open_takes_it_at_its_first_recorded_call(self):
+        """Such as one open while the plugin was installed."""
         self.assertIsNone(record.read_config_baseline(self.root, SESSION))
         self.run_recorder(self.payload("post_tool_use_bash"))
         self.assertEqual(record.read_config_baseline(self.root, SESSION),
@@ -552,8 +573,9 @@ class ConfigBaselineTest(RecorderTest):
         path = self.root / config.CONFIG_FILENAME
         path.write_text(path.read_text().replace("max_command_chars = 2000",
                                                  "max_command_chars = 1999"))
-        self.run_recorder(self.payload("post_tool_use_bash"))
-        self.assertEqual(record.read_config_baseline(self.root, SESSION), opened_with)
+        for later in ("post_tool_use_bash", "session_start"):  # resuming opens it again
+            self.run_recorder(self.payload(later))
+            self.assertEqual(record.read_config_baseline(self.root, SESSION), opened_with)
         self.assertNotEqual(record.read_config_baseline(self.root, SESSION),
                             config.fingerprint(path))
 

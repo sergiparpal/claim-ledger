@@ -1,5 +1,8 @@
 """PostToolUse and PostToolUseFailure handler: append one evidence record.
 
+On SessionStart there is no call to record, and it takes the hash of
+claim-ledger.toml that every Stop of the session is checked against (I-8).
+
 Reads the hook event JSON on stdin, resolves kind, check_id and tier from
 claim-ledger.toml, stats the written file on mutation events, appends one
 record to the session's evidence log and exits 0 with no output. On any
@@ -110,14 +113,20 @@ def main() -> int:
     return 0
 
 
-def record_event(raw: bytes, project_dir: str | None, now: datetime) -> dict:
-    """Append the record for one hook event and return it. Raises on any failure."""
+def record_event(raw: bytes, project_dir: str | None, now: datetime) -> dict | None:
+    """Append the record for one hook event and return it. Raises on any failure.
+
+    A session that opens has no call to record, and None is returned.
+    """
     if not project_dir:
         raise RecordError("CLAUDE_PROJECT_DIR is not set")
     root = Path(project_dir)
     payload = json.loads(raw)
     if not isinstance(payload, dict):
         raise RecordError("hook input is not a JSON object")
+    if payload.get("hook_event_name") == "SessionStart":
+        open_session(root, payload.get("session_id"))
+        return None
     log = evidence.session_log(root, payload.get("session_id"))
     cfg = config.load(root / config.CONFIG_FILENAME)
     turn_id, turn_number = turn_ids(payload, root)
@@ -204,13 +213,28 @@ def config_baseline(root: Path, session: object) -> Path:
     return evidence.session_log(root, session).with_suffix(".confighash")
 
 
+def open_session(root: Path, session: object) -> None:
+    """Take the config's hash as the session opens (R-27, I-8).
+
+    The first tool call is too late: the recorder runs once the call has
+    returned, so a first call that changed the file had its own change taken for
+    what the session opened with. A file that cannot be read yet is left to the
+    next hook, which needs it and reports it: an error logged here would mark
+    every turn of the session as if a record had been lost.
+    """
+    try:
+        digest = config.fingerprint(root / config.CONFIG_FILENAME)
+    except OSError:
+        return
+    seed_config_baseline(root, session, digest)
+
+
 def seed_config_baseline(root: Path, session: object, digest: str) -> None:
     """Record the config hash for this session, once. The first hook wins.
 
-    I-8 says "when the session opens", and the earliest the ledger exists in a
-    session is its first hook, so that is what opening means here. A change made
-    before the ledger has run once is not detectable by anything on this side,
-    and saying so is better than implying a window that does not exist.
+    That hook is SessionStart, so what is kept is what the session opened with.
+    A session already open when the plugin was installed, or updated from a
+    version without that hook, takes it at its first tool call or Stop.
 
     O_EXCL rather than a read-then-write: concurrent recorders race for this,
     and the create either wins or finds the answer already there.

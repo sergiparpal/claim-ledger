@@ -11,6 +11,7 @@ reader, so a record's position is the reader's, not the test's.
 
 import os
 import random
+import re
 import shutil
 import subprocess
 import tempfile
@@ -124,6 +125,45 @@ class AcceptanceTest(JoinTest):
                                        self.claim("the tests pass", "suite_passed", "pytest"),
                                        self.claim("this will scale", "judgment")),
                          [join.VERIFIED, join.VERIFIED, join.NOT_CHECKABLE])
+
+
+class ReportedResultTest(JoinTest):
+    """R-17's cases: the requirements set what v1 gives beside what it should.
+
+    The table is read, not copied. A row's first column makes the claim, its
+    second the log, and the join has to give the verdict the third names.
+    """
+
+    NAMES = {"X": "pytest -q", "Y": "ruff check .", "C": "make migrate", "P": "src/engine.py"}
+
+    def ran(self, letter, outcome):
+        if letter == "P":
+            self.mutation(self.NAMES["P"], outcome=outcome)
+        elif letter == "C":
+            self.command(self.NAMES["C"], outcome=outcome)
+        else:
+            self.check(check_id=self.cfg.check_for(self.NAMES[letter]),
+                       command=self.NAMES[letter], outcome=outcome)
+
+    def test_v1_gives_today_what_the_requirements_say_it_gives(self):
+        text = (REPO / "docs" / "REQUIREMENTS.md").read_text(encoding="utf-8")
+        table = text.split("| The report says | The log holds, in order |", 1)[1]
+        rows = [[cell.strip() for cell in line.strip("|").split("|")]
+                for line in table.split("\n\n", 1)[0].splitlines()[2:]]
+        self.assertGreater(len(rows), 15)
+        for number, (report, log, today, _target) in enumerate(rows):
+            with self.subTest(report=report, log=log):
+                self.log = evidence.session_log(self.root, f"case{number}")
+                for letter, outcome in re.findall(r"\b([XYCP]) `(\w+)`", log):
+                    self.ran(letter, outcome)
+                if "in an earlier turn" in log:
+                    self.next_turn()
+                named = re.findall(r"\b[XYCP]\b", report)
+                kind = {"C": "command_run", "P": "file_changed"}.get(
+                    named[0] if named else "X", "suite_passed")
+                claim = self.claim(report, kind, *(self.NAMES[letter] for letter in named))
+                self.assertEqual(self.judge_one(claim).verdict,
+                                 re.match(r"`(\w+)`", today).group(1))
 
 
 class ReferentTest(JoinTest):

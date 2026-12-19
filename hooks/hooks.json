@@ -1,6 +1,11 @@
 {
   "description": "Claim ledger: record evidence for each tool call, audit the turn's claims",
   "hooks": {
+    "SessionStart": [
+      { "hooks": [{ "type": "command", "command": "python3",
+                    "args": ["${CLAUDE_PLUGIN_ROOT}/src/ledger/record.py"],
+                    "timeout": 5 }] }
+    ],
     "PostToolUse": [
       { "matcher": "Bash|Edit|Write|NotebookEdit",
         "hooks": [{ "type": "command", "command": "python3",
