@@ -58,7 +58,7 @@ ran; since 0.3.9, of 10 December 2026, that check counts against such a claim,
 never for it, so `fallback` finds only claims an older join recorded. `earlier`: decided by a record of an earlier turn, which is how a plan's
 steps read as verified. R-6 admitted such a record until 0.3.7, of 28 November
 2026; since then the join makes such a claim `UNSUPPORTED`, so `earlier` finds
-only claims an older join recorded, and on those, the labels 0.3.7 takes away.
+only claims an older join recorded, and on those, the labels it now takes away.
 A turn's own records are those the join takes for it: of the log as it stood
 when the turn ended, those of the prompt the turn answers. A file change in a
 turn whose own records hold a `git commit` is left out, as the join leaves it
@@ -597,7 +597,7 @@ def _patterns(row: Mapping, decided: evidence.Entry, cfg: config.Config,
     if decided.position not in mine:
         # A file change in a turn that committed says what the commit took in,
         # and an earlier write is what it took in: the exception R-6 keeps.
-        committed = any(join.names_command(["git commit"], entry.record) for entry in own)
+        committed = any(join.commits(entry.record) for entry in own)
         found.add("committed" if row.get("type") == "file_changed" and committed
                   else "earlier")
     if row.get("type") in ("command_run", "suite_passed"):

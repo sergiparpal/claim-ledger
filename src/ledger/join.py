@@ -124,7 +124,7 @@ def judge(claims: Iterable[schema.Claim], entries: Sequence[evidence.Entry], *,
     """
     tree = _Tree(root)
     turn = _Turn(positions=frozenset(entry.position for entry in own),
-                 committed=any(names_command(["git commit"], entry.record) for entry in own))
+                 committed=any(commits(entry.record) for entry in own))
     return tuple(_judge(claim, entries, cfg, tree, turn) for claim in claims)
 
 
@@ -133,7 +133,7 @@ class _Turn:
     """What the join needs to know of the turn whose report it judges."""
 
     positions: frozenset[int]    # where the turn's own records sit in the log
-    committed: bool              # whether one of them runs `git commit`
+    committed: bool              # whether one of them holds a `git commit`
 
 
 class _Tree:
@@ -268,6 +268,32 @@ def names_command(referents: Sequence[str], written: Mapping) -> bool:
         named = referent.split()
         if named and tokens and named[0] == tokens[0] and set(named[1:]) <= set(tokens[1:]):
             return True
+    return False
+
+
+def commits(written: Mapping) -> bool:
+    """Whether a record holds a `git commit` for R-6's exception to rest on.
+
+    The word is not enough: `git log --grep commit` has it, and a `--dry-run`
+    commits nothing. The outcome is the whole command's, and the log keeps only
+    its first line, so a command that failed leaves open whether the commit was
+    made, and that goes to the weaker verdict (I-2).
+    """
+    if written.get("outcome") != "ok" or not names_command(["git commit"], written):
+        return False
+    return any(_is_commit(words) for words in record.simple_commands(written["command"]))
+
+
+def _is_commit(words: Sequence[str]) -> bool:
+    """`git commit`, past git's own options, of which -C and -c take the next word."""
+    if words[:1] != ["git"] or "--dry-run" in words:
+        return False
+    rest = iter(words[1:])
+    for word in rest:
+        if word in ("-C", "-c"):
+            next(rest, None)
+        elif not word.startswith("-"):
+            return word == "commit"
     return False
 
 

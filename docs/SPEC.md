@@ -343,14 +343,19 @@ appendix never says that nothing was found when something was. What an earlier
 record says against a claim stands: a check that later writes have staled, a run
 that failed, a run that may not have finished. There is one exception. A
 `file_changed` claim in a turn whose own records hold a `git commit` may rest on
-an earlier write, since committing that write is what such a claim says. A
-record holds a `git commit` when its first word is `git` and `commit` is among
-its words, the same rule by which the join matches any command. Before the rule
-was taken, distiller's log up to 28 November was replayed under it. It turned
-112 of 1,050 `VERIFIED` labels into `UNSUPPORTED`, and made no verdict milder.
-102 of the 112 were read by hand, and 96 of those did not hold: steps still to
-come, runs recorded under another first word, checks the claim did not
+an earlier write, since committing that write is what such a claim says. Before
+the rule was taken, distiller's log up to 28 November was replayed under it. It
+turned 112 of 1,050 `VERIFIED` labels into `UNSUPPORTED`, and made no verdict
+milder. 102 of the 112 were read by hand, and 96 of those did not hold: steps
+still to come, runs recorded under another first word, checks the claim did not
 describe, and descriptions (DECISIONS).
+
+**What counts as a `git commit` there** (since 19 December 2026). The record's
+line starts with `git`, one of the commands it chains is `git commit` without
+`--dry-run`, and its outcome is `ok`. Until then `commit` anywhere among the
+words was enough. The outcome is the whole command's and not the commit's, so a
+commit that was made does not count when a later step fails, and one that failed
+still counts when a later step succeeds (DECISIONS).
 
 **A check the claim does not name counts against it, never for it** (since 10
 December 2026). A `suite_passed` claim that names no suite at all is read
@@ -388,7 +393,7 @@ written without its name (DECISIONS).
 | `file_changed` | found | `ok` | — | `VERIFIED` |
 | `file_changed` | found | `failed` or `unknown` | — | `UNSUPPORTED` |
 | `file_changed` | none | — | — | `UNSUPPORTED` |
-| any checkable | found only in an earlier turn | one that would verify it | — | `UNSUPPORTED`, with that record and the reason in its scope (R-6); a `file_changed` in a turn that runs `git commit` is judged as if the write were its own |
+| any checkable | found only in an earlier turn | one that would verify it | — | `UNSUPPORTED`, with that record and the reason in its scope (R-6); a `file_changed` in a turn whose records hold a `git commit` is judged as if the write were its own |
 | `suite_passed` naming no suite | the session's only check | `ok` | yes | `UNSUPPORTED`, with that check and the reason in its scope; any other outcome, or a stale run, as in the rows above |
 | any | — | — | — | `UNKNOWN` when the pipeline failed, the config changed, or `errors.log` has an entry for this session |
 

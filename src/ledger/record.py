@@ -339,6 +339,21 @@ def _tokens(command: str) -> Iterator[tuple[int, int, str | None]]:
             i = end
 
 
+def simple_commands(command: str) -> list[list[str]]:
+    """The words of each simple command on the first line, as _tokens reads them.
+
+    A quoted text stays one word, quotes and all, so an operator or an option
+    inside it is none.
+    """
+    commands: list[list[str]] = [[]]
+    for start, end, operator in _tokens(command):
+        if operator is None:
+            commands[-1].append(command[start:end])
+        elif operator in _CONTROL:
+            commands.append([])
+    return commands
+
+
 def _word_end(text: str, i: int) -> int:
     """Index just past the shell word starting at i, quotes and $( ) included."""
     if text.startswith("(", i):  # NAME=(array values)
