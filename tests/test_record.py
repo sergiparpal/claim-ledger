@@ -585,14 +585,16 @@ class ConfigBaselineTest(RecorderTest):
                        timeout=60, env={"PATH": os.environ.get("PATH", ""),
                                         "GIT_CONFIG_GLOBAL": os.devnull,
                                         "GIT_CONFIG_SYSTEM": os.devnull})
-        result = subprocess.run([sys.executable, str(RECORDER)],
-                                input=json.dumps(self.payload("post_tool_use_bash")).encode(),
-                                env={"PATH": os.environ.get("PATH", ""),
-                                     "CLAUDE_PROJECT_DIR": str(self.root)},
-                                cwd=self.root, capture_output=True, timeout=60)
-        self.assertEqual(result.returncode, 0)
-        self.assertIn("not recording", json.loads(result.stdout)["systemMessage"])
-        self.assertFalse((self.root / ".claude").exists())
+        for event in ("session_start", "post_tool_use_bash"):
+            with self.subTest(event=event):
+                result = subprocess.run([sys.executable, str(RECORDER)],
+                                        input=json.dumps(self.payload(event)).encode(),
+                                        env={"PATH": os.environ.get("PATH", ""),
+                                             "CLAUDE_PROJECT_DIR": str(self.root)},
+                                        cwd=self.root, capture_output=True, timeout=60)
+                self.assertEqual(result.returncode, 0)
+                self.assertIn("not recording", json.loads(result.stdout)["systemMessage"])
+                self.assertFalse((self.root / ".claude").exists())
 
 
 class EvidenceReaderTest(unittest.TestCase):
