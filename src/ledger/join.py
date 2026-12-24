@@ -23,8 +23,11 @@ Four rules keep the join from manufacturing a verification:
   runs the recorder kept under another first word, and checks the claim did
   not describe. One exception stands: a file change, in a turn whose own
   records hold a `git commit`, may rest on an earlier write, since committing
-  that write is what such a claim says. The rule is a state of the evidence,
-  EARLIER, so the table below still decides every verdict.
+  that write is what such a claim says. It does not stand once a `git commit`
+  of another turn has run since that write: that commit may have taken the
+  write in, and what the turn commits is then a later change, which a command
+  may have made without leaving a write in the log. The rule is a state of
+  the evidence, EARLIER, so the table below still decides every verdict.
 - A check the claim does not name counts against it, never for it. A
   `suite_passed` claim that names no check at all is read against the
   session's only check, when the session used exactly one, and that check can
@@ -47,6 +50,7 @@ virtual environment sits in the project, and it runs inside the turn budget.
 from __future__ import annotations
 
 import os
+import re
 import subprocess
 from collections.abc import Iterable, Mapping, Sequence
 from dataclasses import dataclass
@@ -102,6 +106,9 @@ EARLIER_NOTE = "from an earlier turn, which counts against a claim, never for it
 UNNAMED_NOTE = ("the session's only check, not named by the claim, "
                 "which counts against it, never for it")
 
+#: A shell assignment, as one may lead a command: `SKIP=gitleaks git commit`.
+_ASSIGNMENT = re.compile(r"[A-Za-z_][A-Za-z0-9_]*\+?=")
+
 
 @dataclass(frozen=True)
 class Judged:
@@ -123,8 +130,12 @@ def judge(claims: Iterable[schema.Claim], entries: Sequence[evidence.Entry], *,
     `own`: without it the join cannot tell an earlier turn's record (R-6).
     """
     tree = _Tree(root)
-    turn = _Turn(positions=frozenset(entry.position for entry in own),
-                 committed=any(commits(entry.record) for entry in own))
+    positions = frozenset(entry.position for entry in own)
+    committed = any(commits(entry.record) for entry in own)
+    turn = _Turn(positions=positions, committed=committed,
+                 commits_elsewhere=tuple(entry.position for entry in entries
+                                         if committed and entry.position not in positions
+                                         and runs_commit(entry.record)))
     return tuple(_judge(claim, entries, cfg, tree, turn) for claim in claims)
 
 
@@ -134,6 +145,8 @@ class _Turn:
 
     positions: frozenset[int]    # where the turn's own records sit in the log
     committed: bool              # whether one of them holds a `git commit`
+    commits_elsewhere: tuple[int, ...]   # where other turns' records may have committed,
+                                         # looked for only when the turn commits
 
 
 class _Tree:
@@ -192,13 +205,16 @@ def _only_earlier(claim: schema.Claim, entry: evidence.Entry | None, state: str,
     Only a state the table would verify is moved: what an earlier record says
     against a claim, stale, failed or unclear, stands. The record found is the
     last that matches, so it is an earlier turn's only when the turn itself
-    holds none.
+    holds none. A file change in a turn that commits may rest on that record,
+    unless a commit of another turn may have taken it in since.
     """
     if entry is None or entry.position in turn.positions:
         return False
     if VERDICT_TABLE[(claim.type, state)] != VERIFIED:
         return False
-    return not (claim.type == "file_changed" and turn.committed)
+    if claim.type != "file_changed" or not turn.committed:
+        return True
+    return any(position > entry.position for position in turn.commits_elsewhere)
 
 
 def check_ids_for(referents: Sequence[str], cfg: config.Config) -> tuple[set[str], bool]:
@@ -282,6 +298,30 @@ def commits(written: Mapping) -> bool:
     if written.get("outcome") != "ok" or not names_command(["git commit"], written):
         return False
     return any(_is_commit(words) for words in record.simple_commands(written["command"]))
+
+
+def runs_commit(written: Mapping) -> bool:
+    """Whether a record may have made a commit that closes R-6's exception.
+
+    It asks less than `commits`, which opens the exception: any command the
+    line chains, whatever the line's first word, past the assignments and the
+    `env` before it, and whatever came of it, since a command that failed may
+    still have made its commit, and where a commit may have taken an earlier
+    write in, the weaker verdict follows (I-2).
+    """
+    command = written.get("command")
+    if not isinstance(command, str) or "commit" not in command:
+        return False
+    return any(_is_commit(_past_assignments(words))
+               for words in record.simple_commands(command))
+
+
+def _past_assignments(words: Sequence[str]) -> Sequence[str]:
+    """A command's words past the assignments and the `env` that may lead it."""
+    rest = list(words)
+    while rest and (rest[0] == "env" or _ASSIGNMENT.match(rest[0])):
+        rest.pop(0)
+    return rest
 
 
 def _is_commit(words: Sequence[str]) -> bool:

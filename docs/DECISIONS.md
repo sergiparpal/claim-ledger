@@ -11851,3 +11851,78 @@ made stale still says that the file "was written after it". None of distiller's
 Not checked: the other 192 verified `suite_passed` claims, for a failure told in
 other words; and the opening in daily use, since distiller runs 0.3.9, which does
 not have it.
+
+### A `git commit` of another turn since the write now closes R-6's exception, and of the 64 labels that rest on it 20 go — 24 December 2026
+
+R-6 lets a `file_changed` claim rest on an earlier turn's write when the
+turn's own records hold a `git commit`, since committing that write is what
+such a claim says. That reading takes for granted that the turn's commit took
+the write in. At the user's word ("mide la excepción de R-6 sobre sus 65
+etiquetas"), this was measured on 24 December over the 65 `VERIFIED` labels
+of distiller's ledger that rested on the exception: the 64 that rest on it
+under the join of 19 December, and the one that join took.
+
+**What was measured.** For each label, whether a commit made by one of the
+turn's `git commit` records took in the file of the write, and whether a
+commit of the session between that write and the turn had taken it in
+already. Commits were read from the project's commits and reflogs, and
+matched to a record by committer time within its run, as `tools/daily_use.py
+happened` matches them. The premise holds for 43 labels, one of them by
+inference: its commit was amended two turns later and is gone from the
+reflog, but its command added the file, and nothing had committed it before.
+It fails for 22:
+
+- 11, all mimo's, whose file had been committed before, was changed again
+  where the log holds no write, as when a shell command changes it, and was
+  committed in the turn. So each label rests on a write that an earlier
+  commit had taken in. All 11 are true claims on the wrong record.
+- 10 whose turn's commits did not take the file in, because an earlier
+  commit had: 9 of medium 3.1's descriptions of one file, which do not hold,
+  and 1 of mimo's, not read.
+- 1 whose file no commit took in, before the turn or in it.
+
+By route the premise holds for mimo in 29 of 42, for medium 3.1 in 3 of 12,
+for medium 3.5 in 9 of 9 and for deepseek in 2 of 2.
+
+**The rule taken.** The exception does not stand when a record of another
+turn, after the write the claim rests on, may have made a commit: one of the
+commands its line chains is `git commit` without `--dry-run`, wherever it
+stands in the line, past any assignments before it, and whatever came of it.
+A command that failed may still have made its commit (19 December), and where
+a commit may have taken the write in, I-2 takes the weaker verdict. The rule
+reads the log alone, as I-3 asks. Of the 22 labels whose premise fails, it
+takes the 21 that an earlier commit had taken in, and none of the 43.
+Counting only commands that succeeded, it would take 18. The label whose
+file no commit took in stays: nothing in the log tells it apart.
+
+**Replayed.** Distiller's 13,656 claims, the last of 24 December, were judged
+again with both joins, the disk half of freshness left out of each. Twenty
+verdicts change, all from `VERIFIED` to `UNSUPPORTED` on the same record, and
+no other verdict moves. They are the 21 but the one the join of 19 December
+had already taken: 12 of mimo's, the 11 true claims and the one not read,
+and 8 of medium 3.1's descriptions.
+
+**What it costs.** On mimo, the route in use, the rule takes 11 true claims
+and no claim known not to hold. Each of the 11 was verified on a write an
+earlier commit had already taken in, so its scope named a record that does
+not show the change the claim is about (I-4). A change made with an edit in
+the turn that commits it is still verified on that edit.
+
+**How it was decided.** The measurement and the rule were put to the user,
+who was asked whether to prepare the change to `src/ledger/join.py`, which is
+frozen; the user answered "Sí, prepáralo". R-6 in REQUIREMENTS stated the
+exception without this condition, and now states it: asked whether to commit
+the change, push it and open a pull request, R-6's new text included, the user
+answered "Sí, con ese R-6".
+
+`join.runs_commit` holds the rule, and the join looks for such records only
+in a turn that commits. `tools/daily_use.py misplaced` asks the same
+function, and moves the 20 labels from its count of file changes in a turn
+that ran `git commit` to `earlier`. SPEC and OPERATING say so. Eight tests
+are new. Four older ones now start each case from a log of its own, or rest
+on a later write, since a commit of an earlier case or turn would now close
+the exception they test. The suite gives 730 OK on each of 3.11 to 3.14.
+
+Not checked: whether mimo's label that was not read holds; a `git commit` on
+a later line of a command, which the log does not keep, so it closes
+nothing; and a session under the new join, which no release holds yet.

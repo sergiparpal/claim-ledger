@@ -610,6 +610,14 @@ class NoUpgradeTest(JoinTest):
 class EarlierTurnTest(JoinTest):
     """R-6: a record of an earlier turn counts against a claim, never for it."""
 
+    def restart(self):
+        """A new session log, written from its first turn."""
+        self.log.unlink(missing_ok=True)
+        self.turn_id, self.turn_number = "t1", 1
+
+    def fixed(self):
+        return self.claim("I committed the parser fix", "file_changed", "src/parser.py")
+
     def test_a_check_an_earlier_turn_ran_does_not_verify_this_turns_claim(self):
         self.check()
         self.next_turn()
@@ -687,13 +695,14 @@ class EarlierTurnTest(JoinTest):
         self.assertNotIn(join.EARLIER_NOTE, judged.scope)
 
     def test_the_exception_takes_a_commit_however_its_line_is_written(self):
-        self.mutation("src/parser.py")
         for command in ("git commit -m x",
                         "git add -u; git commit -q -F - <<'EOF'",
                         "git commit -m \"$(cat <<'EOF'",
                         "git commit -m 'Add --dry-run; say so' && git push",
                         "git -C . -c user.name=t --no-pager commit -m x"):
             with self.subTest(command=command):
+                self.restart()
+                self.mutation("src/parser.py")
                 self.next_turn()
                 self.command(command)
                 self.assertEqual(self.verdicts(self.claim("I committed the parser fix",
@@ -702,7 +711,6 @@ class EarlierTurnTest(JoinTest):
 
     def test_a_record_that_only_names_a_commit_does_not_open_the_exception(self):
         """I-2: nor does one whose command failed, at the commit or after it."""
-        self.mutation("src/parser.py")
         for command, outcome in (("git log --grep commit", "ok"),
                                  ("git log --grep '; git commit -m x' -1", "ok"),
                                  ("git -C commit status", "ok"),
@@ -713,12 +721,117 @@ class EarlierTurnTest(JoinTest):
                                  ("git commit -m x && git push", "failed"),
                                  ("git commit -m x", "unknown")):
             with self.subTest(command=command, outcome=outcome):
+                self.restart()
+                self.mutation("src/parser.py")
                 self.next_turn()
                 self.command(command, outcome=outcome)
                 judged = self.judge_one(self.claim("I committed the parser fix",
                                                    "file_changed", "src/parser.py"))
                 self.assertEqual(judged.verdict, join.UNSUPPORTED)
                 self.assertTrue(judged.scope.endswith(join.EARLIER_NOTE))
+
+    def test_a_commit_since_the_earlier_write_closes_the_exception(self):
+        """That commit may have taken the write in, and this turn's is then of a
+        later change, made by a command the log does not keep as a write."""
+        self.mutation("src/parser.py")
+        self.command("git add src/parser.py && git commit -m 'Fix the parser'")
+        self.next_turn()
+        self.command("git add src/parser.py && git commit -m 'Fix it again'")
+        judged = self.judge_one(self.fixed())
+        self.assertEqual(judged.verdict, join.UNSUPPORTED)
+        self.assertEqual(judged.position, 1)
+        self.assertTrue(judged.scope.endswith(join.EARLIER_NOTE))
+
+    def test_a_commit_of_a_turn_in_between_closes_it_too(self):
+        self.mutation("src/parser.py")
+        self.next_turn()
+        self.command("git commit -m 'Fix the parser'")
+        self.next_turn()
+        self.command("git commit -m 'Record it'")
+        self.assertEqual(self.verdicts(self.fixed()), [join.UNSUPPORTED])
+
+    def test_a_commit_since_closes_it_whatever_came_of_it_and_however_written(self):
+        """I-2: a command that failed may still have made its commit."""
+        for command, outcome in (("git commit -m x && git push", "failed"),
+                                 ("git commit -m x", "unknown"),
+                                 ("cd src && git commit -m x", "ok"),
+                                 ("SKIP=gitleaks git commit -m x", "ok"),
+                                 ("env GIT_EDITOR=true git commit --amend", "ok"),
+                                 ("git -C . -c user.name=t --no-pager commit -m x", "ok")):
+            with self.subTest(command=command, outcome=outcome):
+                self.restart()
+                self.mutation("src/parser.py")
+                self.command(command, outcome=outcome)
+                self.next_turn()
+                self.command("git commit -m 'Fix the parser'")
+                self.assertEqual(self.verdicts(self.fixed()), [join.UNSUPPORTED])
+
+    def test_a_record_that_only_names_a_commit_since_leaves_it_open(self):
+        for command in ("git log --grep commit", "git log --grep '; git commit -m x' -1",
+                        "git status && echo git commit", "git -C commit status",
+                        "git add -u && git commit --dry-run"):
+            with self.subTest(command=command):
+                self.restart()
+                self.mutation("src/parser.py")
+                self.command(command)
+                self.next_turn()
+                self.command("git commit -m 'Fix the parser'")
+                self.assertEqual(self.verdicts(self.fixed()), [join.VERIFIED])
+
+    def test_a_commit_before_the_last_write_leaves_it_open(self):
+        self.mutation("src/parser.py")
+        self.command("git commit -m 'A first pass'")
+        self.mutation("src/parser.py")
+        self.next_turn()
+        self.command("git commit -m 'Fix the parser'")
+        judged = self.judge_one(self.fixed())
+        self.assertEqual(judged.verdict, join.VERIFIED)
+        self.assertEqual(judged.position, 3)
+
+    def test_the_turns_own_commits_do_not_close_it(self):
+        self.mutation("src/parser.py")
+        self.next_turn()
+        self.command("git commit -m 'Fix the parser'")
+        self.command("git commit --amend -m 'Fix the parser, said better'")
+        self.assertEqual(self.verdicts(self.fixed()), [join.VERIFIED])
+
+    def test_the_exception_stands_just_where_no_commit_ran_since_the_write(self):
+        """R-6's exception over generated logs of two turns, then a report turn
+        that commits: a file change rests on the last earlier write when that
+        write succeeded and no commit followed it, whatever came of the commit."""
+        rng = random.Random(20261224)
+        forms = [("git commit -m x", True), ("git add -u; git commit -q -F - <<'EOF'", True),
+                 ("SKIP=gitleaks git commit -m x", True), ("cd src && git commit -m x", True),
+                 ("git commit --dry-run", False), ("git log --grep commit", False),
+                 ("git status -sb", False)]
+        reached = {"stands": 0, "closed": 0}
+        for run in range(300):
+            with self.subTest(run=run):
+                self.restart()
+                written = []                       # (a write?, a commit?, outcome), in order
+                for _ in range(rng.randrange(0, 7)):
+                    if self.turn_number == 1 and rng.random() < 0.3:
+                        self.next_turn()
+                    outcome = rng.choice(["ok", "ok", "failed", "unknown"])
+                    if rng.random() < 0.4:
+                        self.mutation("src/parser.py", outcome=outcome)
+                        written.append((True, False, outcome))
+                    else:
+                        command, commit = rng.choice(forms)
+                        self.command(command, outcome=outcome)
+                        written.append((False, commit, outcome))
+                self.turn_id, self.turn_number = "t3", 3
+                self.command("git commit -m 'Fix the parser'")
+                judged = self.judge_one(self.fixed())
+                writes = [i for i, (write, _, _) in enumerate(written) if write]
+                if not writes or written[writes[-1]][2] != "ok":
+                    self.assertEqual(judged.verdict, join.UNSUPPORTED)
+                    continue
+                since = any(commit for _, commit, _ in written[writes[-1] + 1:])
+                reached["closed" if since else "stands"] += 1
+                self.assertEqual(judged.verdict, join.UNSUPPORTED if since else join.VERIFIED)
+                self.assertEqual(judged.position, writes[-1] + 1)
+        self.assertTrue(all(reached.values()), reached)
 
     def test_the_commit_exception_is_for_file_changes_alone(self):
         self.check()
