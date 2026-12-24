@@ -153,7 +153,11 @@ come, or a run of this turn that the recorder filed under another first word.
 To get it verified, run the step again in this turn or reword the claim. A file
 change in a turn that runs `git commit` is the exception, and may rest on an
 earlier write, as long as the whole command succeeds: a commit chained to a push
-that fails does not count.
+that fails does not count. Nor may it rest on a write that a `git commit` of
+another turn may have taken in since, whatever came of that commit: what this
+turn commits is then a later change, and a change made through a shell command
+leaves no write in the log. To get such a claim verified, make the change with
+an edit in this turn, or reword the claim.
 
 An `UNSUPPORTED` whose line ends "the session's only check, not named by the
 claim, which counts against it, never for it" is a claim that a suite passed
