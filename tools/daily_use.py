@@ -62,7 +62,9 @@ only claims an older join recorded, and on those, the labels it now takes away.
 A turn's own records are those the join takes for it: of the log as it stood
 when the turn ended, those of the prompt the turn answers. A file change in a
 turn whose own records hold a `git commit` is left out, as the join leaves it
-out, since committing an earlier write is what it says. `alias`: a
+out, since committing an earlier write is what it says, unless a `git commit` of
+another turn ran after that write, which the join, since 24 December 2026, does
+not leave out (docs/DECISIONS.md). `alias`: a
 `suite_passed` that reached its check only through [checks.aliases], judged
 against PROJECT's configuration as it is now. `other-run`: of the records the
 claim's referents reach, among those the join was given, several differ in what
@@ -538,6 +540,7 @@ def _misplacement(root: Path, cfg: config.Config) -> tuple[list[tuple[dict, set[
     turns: dict[tuple, list[evidence.Entry]] = {}
     unreadable: dict[str, str] = {}
     judged = []
+    commits: dict[tuple, tuple[int, ...]] = {}
     for row in _claim_rows(root):
         if row.get("row") != "claim" or row.get("verdict") != "VERIFIED":
             continue
@@ -555,8 +558,15 @@ def _misplacement(root: Path, cfg: config.Config) -> tuple[list[tuple[dict, set[
         turn_of = (session, row.get("turn_id"), row.get("turn_number"))
         if turn_of not in turns:
             turns[turn_of] = _own(logs[session], row.get("turn_id"), row["turn_number"])
+            mine = {e.position for e in turns[turn_of]}
+            commits[turn_of] = tuple(
+                e.position for e in logs[session]
+                if e.position not in mine and join.runs_commit(e.record)
+                and (not isinstance(e.record.get("turn_number"), int)
+                     or e.record["turn_number"] <= row["turn_number"]))
         before = [e for e in logs[session] if e.position <= decided.position]
-        judged.append((row, _patterns(row, decided, cfg, unaliased, turns[turn_of], before)))
+        judged.append((row, _patterns(row, decided, cfg, unaliased, turns[turn_of], before,
+                                      commits[turn_of])))
     return judged, unreadable
 
 
@@ -581,9 +591,10 @@ def _own(entries: Sequence[evidence.Entry], turn_id: str | None,
 
 def _patterns(row: Mapping, decided: evidence.Entry, cfg: config.Config,
               unaliased: config.Config, own: Sequence[evidence.Entry],
-              before: Sequence[evidence.Entry]) -> set[str]:
+              before: Sequence[evidence.Entry], elsewhere: Sequence[int]) -> set[str]:
     """The patterns a VERIFIED claim matches, given the record that decided it, its
-    turn's own records, and the log up to that record."""
+    turn's own records, the log up to that record, and where, among the records
+    the join was given, other turns' records may have made a commit."""
     found = set()
     record = decided.record
     referents = row.get("referents") or []
@@ -596,8 +607,10 @@ def _patterns(row: Mapping, decided: evidence.Entry, cfg: config.Config,
     mine = {entry.position for entry in own}
     if decided.position not in mine:
         # A file change in a turn that committed says what the commit took in,
-        # and an earlier write is what it took in: the exception R-6 keeps.
-        committed = any(join.commits(entry.record) for entry in own)
+        # and an earlier write is what it took in: the exception R-6 keeps, but
+        # for a write another turn's commit since may have taken in.
+        committed = (any(join.commits(entry.record) for entry in own)
+                     and not any(position > decided.position for position in elsewhere))
         found.add("committed" if row.get("type") == "file_changed" and committed
                   else "earlier")
     if row.get("type") in ("command_run", "suite_passed"):

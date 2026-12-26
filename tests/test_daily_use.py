@@ -406,13 +406,18 @@ class MisplacedTest(DailyUseCase):
                       "later-pass 0; fallback or earlier 1 of 2 (50%)", shown)
 
     def test_a_commit_counts_only_once_the_turn_has_run_it(self):
-        # Turns 6 and 7 are one prompt's two Stops, and the commit came in turn 7:
-        # turn 6's join saw no commit of its own, turn 7's did.
+        # Turn 5 answered another prompt and wrote src/app.py again, after turn 2's
+        # commit. Turns 6 and 7 are one prompt's two Stops, and the commit came in
+        # turn 7: turn 6's join saw no commit of its own, turn 7's did.
+        rewrote = "2026-11-28T13:05:00.000Z"
+        self.record(SESSION, "toolu_5", tool="Edit", kind="mutation", turn_id="another-prompt",
+                    turn_number=5, files=[{"path": "src/app.py", "mtime": rewrote}],
+                    ts_end=rewrote)
         self.record(SESSION, "toolu_6", command="git commit -m app", turn_id=self.PROMPT,
                     turn_number=7, ts_end="2026-11-28T13:07:00.000Z")
-        wrote = f"src/app.py written ok at {self.WROTE}"
-        self.claims(self.prompted(6, 0, "file_changed", ["src/app.py"], 2, wrote),
-                    self.prompted(7, 0, "file_changed", ["src/app.py"], 2, wrote))
+        wrote = f"src/app.py written ok at {rewrote}"
+        self.claims(self.prompted(6, 0, "file_changed", ["src/app.py"], 4, wrote),
+                    self.prompted(7, 0, "file_changed", ["src/app.py"], 4, wrote))
         code, shown = self.run_tool("misplaced")
         self.assertEqual(code, 0)
         self.assertIn("xiaomi/mimo-v2.6-pro, extract-6c+bf5a552b, 2026-11-28 to 2026-11-28, "
@@ -420,13 +425,33 @@ class MisplacedTest(DailyUseCase):
                       "change in a turn that ran git commit), alias 0, other-run 0, "
                       "later-pass 0; fallback or earlier 1 of 2 (50%)", shown)
 
+    def test_a_commit_of_another_turn_since_the_write_leaves_the_claim_flagged(self):
+        # Turn 2 committed turn 1's write, so what turn 7 commits is a later change,
+        # which the log may not hold as a write: the join no longer lets a claim of
+        # turn 7 rest on turn 1's write (R-6, docs/DECISIONS.md, 24 December 2026).
+        self.record(SESSION, "toolu_6", command="git commit -m app", turn_id=self.PROMPT,
+                    turn_number=7, ts_end="2026-11-28T13:07:00.000Z")
+        self.claims(self.prompted(7, 0, "file_changed", ["src/app.py"], 2,
+                                  f"src/app.py written ok at {self.WROTE}"))
+        code, shown = self.run_tool("misplaced")
+        self.assertEqual(code, 0)
+        self.assertIn("xiaomi/mimo-v2.6-pro, extract-6c+bf5a552b, 2026-11-28 to 2026-11-28, "
+                      "1 turn: 1 VERIFIED\n      fallback 0, earlier 1 (not counting 0 file "
+                      "changes in a turn that ran git commit), alias 0, other-run 0, "
+                      "later-pass 0; fallback or earlier 1 of 1 (100%)", shown)
+
     def test_a_commit_the_join_does_not_count_leaves_the_claim_flagged(self):
-        # Turn 7's command failed, so the join takes no commit from it (R-6).
+        # Turn 7's command failed, so the join takes no commit from it (R-6), and
+        # no commit ran between it and turn 5's write.
+        rewrote = "2026-11-28T13:05:00.000Z"
+        self.record(SESSION, "toolu_5", tool="Edit", kind="mutation", turn_id="another-prompt",
+                    turn_number=5, files=[{"path": "src/app.py", "mtime": rewrote}],
+                    ts_end=rewrote)
         self.record(SESSION, "toolu_6", command="git commit -m app && git push",
                     outcome="failed", turn_id=self.PROMPT, turn_number=7,
                     ts_end="2026-11-28T13:07:00.000Z")
-        self.claims(self.prompted(7, 0, "file_changed", ["src/app.py"], 2,
-                                  f"src/app.py written ok at {self.WROTE}"))
+        self.claims(self.prompted(7, 0, "file_changed", ["src/app.py"], 4,
+                                  f"src/app.py written ok at {rewrote}"))
         code, shown = self.run_tool("misplaced")
         self.assertEqual(code, 0)
         self.assertIn("xiaomi/mimo-v2.6-pro, extract-6c+bf5a552b, 2026-11-28 to 2026-11-28, "
