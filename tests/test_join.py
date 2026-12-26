@@ -756,6 +756,7 @@ class EarlierTurnTest(JoinTest):
                                  ("git commit -m x", "unknown"),
                                  ("cd src && git commit -m x", "ok"),
                                  ("SKIP=gitleaks git commit -m x", "ok"),
+                                 ("PATH+=:bin git commit -m x", "ok"),
                                  ("env GIT_EDITOR=true git commit --amend", "ok"),
                                  ("git -C . -c user.name=t --no-pager commit -m x", "ok")):
             with self.subTest(command=command, outcome=outcome):

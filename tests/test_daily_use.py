@@ -459,6 +459,49 @@ class MisplacedTest(DailyUseCase):
                       "changes in a turn that ran git commit), alias 0, other-run 0, "
                       "later-pass 0; fallback or earlier 1 of 1 (100%)", shown)
 
+    def test_a_commit_of_a_later_turn_leaves_the_claim_counted_as_committed(self):
+        # Turn 6 commits turn 5's rewrite, and turn 7, answering another prompt,
+        # commits after it. The join judged turn 6 on the log as it stood when the
+        # turn ended, which did not hold turn 7's records yet, so turn 7's commit
+        # does not close the exception for turn 6's claim (R-6).
+        rewrote = "2026-11-28T13:05:00.000Z"
+        self.record(SESSION, "toolu_5", tool="Edit", kind="mutation", turn_id="another-prompt",
+                    turn_number=5, files=[{"path": "src/app.py", "mtime": rewrote}],
+                    ts_end=rewrote)
+        self.record(SESSION, "toolu_6", command="git commit -m app", turn_id=self.PROMPT,
+                    turn_number=6, ts_end="2026-11-28T13:06:00.000Z")
+        self.record(SESSION, "toolu_7", command="git commit --amend --no-edit",
+                    turn_id="a-later-prompt", turn_number=7, ts_end="2026-11-28T13:07:00.000Z")
+        self.claims(self.prompted(6, 0, "file_changed", ["src/app.py"], 4,
+                                  f"src/app.py written ok at {rewrote}"))
+        code, shown = self.run_tool("misplaced")
+        self.assertEqual(code, 0)
+        self.assertIn("xiaomi/mimo-v2.6-pro, extract-6c+bf5a552b, 2026-11-28 to 2026-11-28, "
+                      "1 turn: 1 VERIFIED\n      fallback 0, earlier 0 (not counting 1 file "
+                      "change in a turn that ran git commit), alias 0, other-run 0, "
+                      "later-pass 0; fallback or earlier 0 of 1 (0%)", shown)
+
+    def test_a_commit_with_no_turn_number_since_the_write_leaves_the_claim_flagged(self):
+        # A record with no turn number cannot be placed, so it is kept, as a turn's
+        # own records keep it (_own): its commit, after the write the claim rests
+        # on, may have taken that write in, and the weaker reading follows.
+        rewrote = "2026-11-28T13:05:00.000Z"
+        self.record(SESSION, "toolu_5", tool="Edit", kind="mutation", turn_id="another-prompt",
+                    turn_number=5, files=[{"path": "src/app.py", "mtime": rewrote}],
+                    ts_end=rewrote)
+        self.record(SESSION, "toolu_6", command="git commit -m app",
+                    ts_end="2026-11-28T13:06:00.000Z")
+        self.record(SESSION, "toolu_7", command="git commit -m app", turn_id=self.PROMPT,
+                    turn_number=7, ts_end="2026-11-28T13:07:00.000Z")
+        self.claims(self.prompted(7, 0, "file_changed", ["src/app.py"], 4,
+                                  f"src/app.py written ok at {rewrote}"))
+        code, shown = self.run_tool("misplaced")
+        self.assertEqual(code, 0)
+        self.assertIn("xiaomi/mimo-v2.6-pro, extract-6c+bf5a552b, 2026-11-28 to 2026-11-28, "
+                      "1 turn: 1 VERIFIED\n      fallback 0, earlier 1 (not counting 0 file "
+                      "changes in a turn that ran git commit), alias 0, other-run 0, "
+                      "later-pass 0; fallback or earlier 1 of 1 (100%)", shown)
+
     def test_a_label_on_one_of_several_runs_that_differ_is_flagged(self):
         # Turn 8 ran two commands a claim of `git` reaches, and the join took the
         # last, so the command its scope carries is not the one the sentence
