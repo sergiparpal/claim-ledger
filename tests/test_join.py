@@ -699,6 +699,8 @@ class EarlierTurnTest(JoinTest):
                         "git add -u; git commit -q -F - <<'EOF'",
                         "git commit -m \"$(cat <<'EOF'",
                         "git commit -m 'Add --dry-run; say so' && git push",
+                        "git commit -m 'Take a || b' && git push",
+                        "git commit -m \"$(cat notes || echo none)\"",
                         "git -C . -c user.name=t --no-pager commit -m x"):
             with self.subTest(command=command):
                 self.restart()
@@ -730,6 +732,27 @@ class EarlierTurnTest(JoinTest):
                 self.assertEqual(judged.verdict, join.UNSUPPORTED)
                 self.assertTrue(judged.scope.endswith(join.EARLIER_NOTE))
 
+    def test_a_commit_on_a_line_with_an_or_does_not_open_the_exception(self):
+        """I-2: such a line ends well where its commit never ran, or failed. The
+        last two did make theirs, and the weaker verdict is the price."""
+        for command in ("git status || git commit -m x",
+                        "git status||git commit -m x",
+                        "git commit -m x || true",
+                        "git commit -m x && git push || true",
+                        "git diff --cached --quiet || git commit -m x",
+                        "git status || { git add -A; git commit -m x; }",
+                        "git status || (git add -A; git commit -m x)",
+                        "git add notes || true; git commit -m x",
+                        "git commit -m x || git commit -m x --no-verify"):
+            with self.subTest(command=command):
+                self.restart()
+                self.mutation("src/parser.py")
+                self.next_turn()
+                self.command(command)
+                judged = self.judge_one(self.fixed())
+                self.assertEqual(judged.verdict, join.UNSUPPORTED)
+                self.assertTrue(judged.scope.endswith(join.EARLIER_NOTE))
+
     def test_a_commit_since_the_earlier_write_closes_the_exception(self):
         """That commit may have taken the write in, and this turn's is then of a
         later change, made by a command the log does not keep as a write."""
@@ -755,6 +778,8 @@ class EarlierTurnTest(JoinTest):
         for command, outcome in (("git commit -m x && git push", "failed"),
                                  ("git commit -m x", "unknown"),
                                  ("cd src && git commit -m x", "ok"),
+                                 ("git status || git commit -m x", "ok"),
+                                 ("git commit -m x || true", "ok"),
                                  ("SKIP=gitleaks git commit -m x", "ok"),
                                  ("PATH+=:bin git commit -m x", "ok"),
                                  ("env GIT_EDITOR=true git commit --amend", "ok"),

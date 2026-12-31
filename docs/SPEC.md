@@ -363,7 +363,10 @@ line starts with `git`, one of the commands it chains is `git commit` without
 `--dry-run`, and its outcome is `ok`. Until then `commit` anywhere among the
 words was enough. The outcome is the whole command's and not the commit's, so a
 commit that was made does not count when a later step fails, and one that failed
-still counts when a later step succeeds (DECISIONS).
+still counts when a later step succeeds (DECISIONS). Since 31 December 2026 the
+line holds no `||` either, outside quotes and `$( )`. With one, the line can
+succeed where the commit never ran, as in `git status || git commit`, or where it
+failed, as in `git commit || true`, and the weaker verdict follows (I-2).
 
 **A commit of another turn since the write closes it** (since 24 December 2026).
 The exception does not stand when a record of another turn, after the earlier

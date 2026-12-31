@@ -378,6 +378,14 @@ def simple_commands(command: str) -> list[list[str]]:
     return commands
 
 
+def operators(command: str) -> list[str]:
+    """The operators on the first line, as _tokens reads them.
+
+    One inside a quoted text or a $( ) is part of its word, and is none.
+    """
+    return [operator for _, _, operator in _tokens(command) if operator is not None]
+
+
 def _word_end(text: str, i: int) -> int:
     """Index just past the shell word starting at i, quotes and $( ) included."""
     if text.startswith("(", i):  # NAME=(array values)
