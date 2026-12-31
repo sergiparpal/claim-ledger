@@ -11926,3 +11926,56 @@ the exception they test. The suite gives 730 OK on each of 3.11 to 3.14.
 Not checked: whether mimo's label that was not read holds; a `git commit` on
 a later line of a command, which the log does not keep, so it closes
 nothing; and a session under the new join, which no release holds yet.
+
+### A `git commit` on a line with an `||` no longer opens R-6's exception, and no label goes — 31 December 2026
+
+Since 19 December a record holds a `git commit` when its line starts with
+`git`, one of the commands it chains is `git commit` without `--dry-run`, and
+its outcome is `ok`. The commands were read without what joins them, so
+`git status || git commit -m x` counted, though its commit runs only when the
+status fails, and so did `git commit -m x || true` when the commit had
+failed. Either could have made a `file_changed` claim `VERIFIED` on an earlier
+turn's write that no commit took in. The user found both on 23 December, while
+judging what semantic-diff-weaver had said of the push of 19 December.
+
+**The rule taken.** A line with an `||` does not count, wherever the `||`
+stands. Quotes and `$( )` are read as the rest of the rule reads them, so
+`git commit -m 'Take a || b'` still counts. Every record that counts now
+counted before, so no verdict can become milder.
+
+**Why anywhere on the line.** Thirteen lines were run with git in throwaway
+repositories, each with a pre-commit hook that lets the commit through and
+with one that stops it. In eight of the twenty-six runs a line with an `||`
+succeeded without a commit, two of them with the commit inside braces and two
+inside parentheses, after a `;` of their own. Telling which `||` can hide a
+commit would take the shell's grammar. The price is a commit that was made
+and does not count, as in `git add notes || true; git commit -m x` or in
+`git commit -m x || git commit -m x --no-verify`: I-2 takes the weaker
+verdict.
+
+**What it changes.** Nothing so far. Distiller's log, up to 30 December, holds
+6,365 commands, 166 of them with an `||`. Of the 305 that counted as a commit
+none has one, so no verdict can change, and no claim was judged again.
+
+**What closes the exception stays as it was.** `git status || git commit -m x`
+in another turn may have made its commit, so it still closes it.
+
+**What was left as decided on 19 December.** A commit that failed still counts
+when its command goes on past a `;` or a `|` to a step that succeeds. At most
+7 of the 305 have such a line. The user was offered that change as well, and
+chose this one.
+
+**How it was decided.** The user asked for the fault to be fixed. Asked then
+whether to edit `src/ledger/join.py`, which is frozen, with this rule, its
+price and its effect on distiller stated, the user answered "Sí, edítalo".
+
+`join.commits` holds the rule and asks `record.operators`, which is new and
+reads the line with the same tokenizer. `tools/daily_use.py misplaced` asks
+the same function. SPEC and OPERATING say so, and REQUIREMENTS does not
+change. Two tests are new, and two older ones gain cases. The suite gives
+734 OK on each of 3.11 to 3.14.
+
+Not checked: an `||` that the log does not hold, on a later line of the
+command, as after a here-document's end, or past the length at which the
+recorder cuts the first; and a session under the new join, which no release
+holds yet.

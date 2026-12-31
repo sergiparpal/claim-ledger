@@ -293,9 +293,13 @@ def commits(written: Mapping) -> bool:
     The word is not enough: `git log --grep commit` has it, and a `--dry-run`
     commits nothing. The outcome is the whole command's, and the log keeps only
     its first line, so a command that failed leaves open whether the commit was
-    made, and that goes to the weaker verdict (I-2).
+    made, and that goes to the weaker verdict (I-2). So does an `||` anywhere on
+    the line, which lets it end well where the commit never ran, as in
+    `git status || git commit`, or failed, as in `git commit || true`.
     """
     if written.get("outcome") != "ok" or not names_command(["git commit"], written):
+        return False
+    if "||" in record.operators(written["command"]):
         return False
     return any(_is_commit(words) for words in record.simple_commands(written["command"]))
 

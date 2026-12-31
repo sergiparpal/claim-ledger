@@ -341,6 +341,19 @@ class SecretMaskTest(RecorderTest):
         self.assertNotIn("ASSIGN-SENTINEL", self.state_text())
 
 
+class OperatorTest(unittest.TestCase):
+    def test_the_operators_of_the_first_line_are_read_outside_words_alone(self):
+        for command, operators in (("git status || git commit -m x", ["||"]),
+                                   ("a||b;c", ["||", ";"]),
+                                   ("a && (b | c) 2>&1", ["&&", "(", "|", ")", ">&"]),
+                                   ("git commit -m 'a || b' && c", ["&&"]),
+                                   ('git commit -m "$(a || b)"', []),
+                                   ("git commit -F - <<'EOF'\na || b\nEOF", ["<<"]),
+                                   ("", [])):
+            with self.subTest(command=command):
+                self.assertEqual(record.operators(command), operators)
+
+
 class NoLeakTest(RecorderTest):
     SECRETS = {"CLAIM_LEDGER_TEST_TOKEN": "ENV-SENTINEL-4f1c",
                "ANTHROPIC_API_KEY": "sk-ant-ENV-SENTINEL-9b2e"}
